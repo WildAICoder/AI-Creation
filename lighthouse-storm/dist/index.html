@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>暴风雨中的海上灯塔 · 外面是末日，屋里是归处</title>
+    <script type="module" crossorigin src="./assets/index-CXLUG5Yh.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BRT24-DR.css">
+  </head>
+  <body>
+    <div id="app">
+      <div id="viewport-frame">
+        <canvas id="scene-canvas"></canvas>
+      </div>
+
+      <!-- Hover Interactive Tooltip & Action Toast -->
+      <div id="interact-tooltip" class="hidden"></div>
+      <div id="action-toast" class="hidden"></div>
+
+      <!-- Loading Overlay -->
+      <div id="loading-overlay">
+        <div class="loader-card">
+          <div class="loader-eyebrow">THREE.JS + BLENDER · 可交互 3D 电影环境</div>
+          <h1 class="loader-title">暴风雨中的海上灯塔</h1>
+          <p class="loader-sub">外面是末日，屋里是归处</p>
+          <div class="loader-bar-track"><div id="loader-bar-fill"></div></div>
+          <div id="loader-status">正在加载海蚀岩礁、灯塔与守塔人小屋模型…</div>
+        </div>
+      </div>
+
+      <!-- Top Translucent Cinematic HUD -->
+      <header id="hud-top">
+        <div class="brand-badge">
+          <span class="dot-amber"></span>
+          <span class="brand-title">暴风雨中的海上灯塔</span>
+          <span class="brand-sep">·</span>
+          <span id="shot-caption">漆黑风暴海面</span>
+        </div>
+        <div class="top-actions">
+          <button id="btn-free-mode" class="pill-btn" title="切换鼠标自由视角 (随时左键拖拽旋转/右键平移/滚轮缩放)">🖱️ 鼠标自由视角</button>
+          <button id="btn-director" class="pill-btn" title="展开/收起天气与灯光实时控制面板">⚙️ 场景控制</button>
+          <button id="btn-aspect" class="pill-btn" title="切换横屏 16:9 / 竖屏 9:16 预览">16:9 横屏</button>
+          <button id="btn-quality" class="pill-btn" title="切换画质档位">高画质</button>
+          <button id="btn-hide-ui" class="pill-btn" title="隐藏/显示界面 (H)">隐藏 UI</button>
+        </div>
+      </header>
+
+      <!-- Collapsible Real-Time Director & Environment Panel -->
+      <aside id="director-panel" class="hidden">
+        <div class="panel-header">
+          <span>天气、灯光与交互控制</span>
+          <button id="btn-close-panel" class="mini-close" title="关闭">✕</button>
+        </div>
+        <div class="panel-actions-grid">
+          <button id="btn-lightning" class="panel-action-btn">⚡ 触发闪电</button>
+          <button id="btn-toggle-door" class="panel-action-btn">🚪 开关木门</button>
+          <button id="btn-stoke-fire" class="panel-action-btn">🔥 壁炉添柴</button>
+          <button id="btn-toggle-radio" class="panel-action-btn">📻 复古收音机</button>
+        </div>
+        <label class="slider-item">
+          <span>🌊 风暴强度</span>
+          <input id="ctrl-storm" type="range" min="0.3" max="1.5" step="0.05" value="1.0" />
+        </label>
+        <label class="slider-item">
+          <span>🔦 光束转速</span>
+          <input id="ctrl-beam" type="range" min="0" max="2.5" step="0.05" value="1.0" />
+        </label>
+        <label class="slider-item">
+          <span>🔥 壁炉火势</span>
+          <input id="ctrl-fire" type="range" min="0.3" max="1.6" step="0.05" value="1.0" />
+        </label>
+        <label class="slider-item">
+          <span>🖱️ 旋转灵敏度</span>
+          <input id="ctrl-speed" type="range" min="3" max="15" step="0.5" value="7.5" />
+        </label>
+        <div class="panel-hint">
+          <div><b>纯鼠标控制：</b>左键拖拽 360° 旋转 · 右键拖拽平移 · 滚轮平滑缩放 · 双击任意位置重新聚焦中心</div>
+          <div><b>场景互动：</b>直接点击 3D 场景中的木门、铸铁壁炉、茶几提灯、屋顶吊灯、复古收音机或黄铜望远镜</div>
+        </div>
+      </aside>
+
+      <!-- Floating Restore UI Button when hidden -->
+      <button id="btn-show-ui" class="floating-show-btn hidden" title="显示界面 (H)">显示 UI</button>
+
+      <footer id="hud-bottom">
+        <div class="control-hint-strip">
+          <span>🖱️ <b>鼠标左键拖拽旋转</b> · <b>右键拖拽平移</b> · <b>滚轮缩放</b> · <b>双击任意处聚焦</b> · 直接 <b>点击门 / 壁炉 / 提灯 / 收音机 / 望远镜</b> 互动</span>
+        </div>
+        <div class="timeline-row">
+          <div class="transport-group">
+            <button id="btn-play" class="icon-btn primary" title="播放/暂停自动导览 (Space)">⏸ 暂停</button>
+            <button id="btn-restart" class="icon-btn" title="从头重播">↺ 重播</button>
+          </div>
+          <div class="scrubber-wrap">
+            <input id="tour-scrubber" type="range" min="0" max="45" step="0.05" value="0" />
+            <div class="time-readout"><span id="time-cur">00:00</span> / <span id="time-tot">00:45</span></div>
+          </div>
+          <div class="audio-group">
+            <button id="btn-audio" class="icon-btn" title="开启/静音程序化风暴与炉火音效">🔇 声音</button>
+            <input id="audio-volume" type="range" min="0" max="1" step="0.02" value="0.65" title="音量" />
+          </div>
+        </div>
+
+        <div class="presets-row">
+          <button class="preset-btn active" data-preset="tour">🎬 自动导览</button>
+          <button class="preset-btn" data-preset="exterior">🌊 外景全貌</button>
+          <button class="preset-btn" data-preset="stairs">🪜 石阶与门口</button>
+          <button class="preset-btn" data-preset="window_outside">🌧️ 窗外窥暖</button>
+          <button class="preset-btn" data-preset="interior">🔥 室内全景</button>
+          <button class="preset-btn" data-preset="window_closeup">☕ 窗边回望风暴</button>
+          <button class="preset-btn" data-preset="hearth">🪵 壁炉特写</button>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "lighthouse-storm",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "《暴风雨中的海上灯塔：外面是末日，屋里是归处》 — Unified Three.js + Blender 3D Cinematic Environment",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

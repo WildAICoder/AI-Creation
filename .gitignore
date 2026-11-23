@@ -1,0 +1,12 @@
+# Dependencies
+node_modules/
+
+# Build tool cache
+.vite/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+
+# Local WorkBuddy data
+.workbuddy/
