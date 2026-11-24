@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090c">
+    <title>宵雨小巷</title>
+    <link rel="icon" href="./assets/seal.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./style.css">
+    <script type="importmap">
+      { "imports": { "three": "./vendor/three.module.min.js" } }
+    </script>
+  </head>
+  <body>
+    <main class="viewer">
+      <div id="stage" aria-label="可旋转的拉面店微缩模型"></div>
+      <div class="poster" id="poster" aria-hidden="true"></div>
+      <header class="header">
+        <div class="identity">
+          <div class="seal" aria-hidden="true">宵</div>
+          <h1>宵雨小巷</h1>
+        </div>
+        <nav class="tools" aria-label="显示选项">
+          <button type="button" id="roof" aria-pressed="true" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m2 12 10-8 10 8M5 10v9h14v-9M5 15h14"/></svg><span>屋顶</span></button>
+          <button type="button" id="rain" aria-pressed="false" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 4-4 6m11-6-4 6m11-6-4 6M9 13l-4 6m11-6-4 6m11-6-4 6"/></svg><span>降雨</span></button>
+          <button type="button" id="reset" aria-label="复位视角" title="复位视角" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 1.5 5m-2-11V11h6"/></svg></button>
+        </nav>
+      </header>
+      <div class="status" id="status" role="status">正在载入场景</div>
+      <footer class="footer">
+        <p class="hint">拖拽旋转 <span>·</span> 滚轮缩放</p>
+        <div class="views" aria-label="预设视角">
+          <button type="button" data-view="hero" aria-pressed="true" disabled>街角</button>
+          <button type="button" data-view="interior" aria-pressed="false" disabled>店内</button>
+          <button type="button" data-view="rear" aria-pressed="false" disabled>后巷</button>
+        </div>
+        <a class="download" href="./assets/yoi-ame.glb" download="yoi-ame.glb">下载 GLB <span aria-hidden="true">↓</span></a>
+      </footer>
+    </main>
+    <script type="module" src="./viewer.js"></script>
+  </body>
+</html>

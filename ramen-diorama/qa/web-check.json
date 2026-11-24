@@ -1,0 +1,70 @@
+{
+  "results": {
+    "hero": {
+      "view": "hero",
+      "roof": true,
+      "rain": false,
+      "layers": 7,
+      "triangles": 1447762,
+      "draws": 182,
+      "camera": [
+        13.4,
+        12.48,
+        15.4
+      ],
+      "zoom": 1
+    },
+    "interior": {
+      "view": "interior",
+      "roof": false,
+      "rain": false,
+      "layers": 7,
+      "triangles": 574280,
+      "draws": 90,
+      "camera": [
+        7.700000000000002,
+        15.500000000000002,
+        8.4
+      ],
+      "zoom": 1
+    },
+    "rear": {
+      "view": "rear",
+      "roof": true,
+      "rain": false,
+      "layers": 7,
+      "triangles": 1447762,
+      "draws": 182,
+      "camera": [
+        -11.200000000000001,
+        13.100000000000001,
+        -20.6
+      ],
+      "zoom": 1
+    },
+    "mobile": {
+      "view": "hero",
+      "roof": true,
+      "rain": false,
+      "layers": 7,
+      "triangles": 1447762,
+      "draws": 182,
+      "camera": [
+        13.4,
+        12.48,
+        15.4
+      ],
+      "zoom": 1
+    }
+  },
+  "interactions": [
+    "roof",
+    "view presets",
+    "orbit drag",
+    "wheel zoom",
+    "reset",
+    "rain",
+    "mobile"
+  ],
+  "errors": []
+}

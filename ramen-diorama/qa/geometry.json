@@ -1,0 +1,1714 @@
+{
+  "units": "meters",
+  "mesh_objects": 1774,
+  "triangles": 1447742,
+  "invalid_geometry": [],
+  "checks": [
+    {
+      "test": "Patron A jacket × Front inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Return inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Front leading edge",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Front bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × East bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Front bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × East bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Bar front tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Bar front tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Bar front tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Bar return tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Bar return tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Bar return tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Front countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Front countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × Front countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × East countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × East countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A jacket × East countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Front inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Return inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Front leading edge",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Front bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × East bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Front bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × East bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Bar front tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Bar front tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Bar front tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Bar return tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Bar return tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Bar return tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Front countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Front countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × Front countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × East countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × East countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A trousers × East countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron A wrist 1 vertical clearance",
+      "measured_m": 0.138,
+      "minimum_m": 0.08,
+      "pass": true
+    },
+    {
+      "test": "Patron A wrist 2 vertical clearance",
+      "measured_m": 0.185,
+      "minimum_m": 0.08,
+      "pass": true
+    },
+    {
+      "test": "Bowl A seated on its counter",
+      "measured_m": 0.0,
+      "minimum_m": 0,
+      "pass": true,
+      "maximum_m": 0.001
+    },
+    {
+      "test": "Patron B jacket × Front inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Return inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Front leading edge",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Front bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × East bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Front bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × East bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Bar front tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Bar front tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Bar front tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Bar return tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Bar return tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Bar return tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Front countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Front countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × Front countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × East countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × East countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B jacket × East countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Front inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Return inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Front leading edge",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Front bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × East bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Front bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × East bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Bar front tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Bar front tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Bar front tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Bar return tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Bar return tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Bar return tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Front countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Front countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × Front countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × East countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × East countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B trousers × East countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron B wrist 1 vertical clearance",
+      "measured_m": 0.306,
+      "minimum_m": 0.08,
+      "pass": true
+    },
+    {
+      "test": "Patron B wrist 2 vertical clearance",
+      "measured_m": 0.177,
+      "minimum_m": 0.08,
+      "pass": true
+    },
+    {
+      "test": "Bowl B seated on its counter",
+      "measured_m": 0.0,
+      "minimum_m": 0,
+      "pass": true,
+      "maximum_m": 0.001
+    },
+    {
+      "test": "Patron C jacket × Front inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Return inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Front leading edge",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Front bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × East bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Front bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × East bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Bar front tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Bar front tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Bar front tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Bar return tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Bar return tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Bar return tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Front countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Front countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × Front countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × East countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × East countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C jacket × East countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Front inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Return inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Front leading edge",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Front bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × East bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Front bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × East bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Bar front tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Bar front tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Bar front tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Bar return tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Bar return tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Bar return tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Front countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Front countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × Front countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × East countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × East countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C trousers × East countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron C wrist 1 vertical clearance",
+      "measured_m": 0.186,
+      "minimum_m": 0.08,
+      "pass": true
+    },
+    {
+      "test": "Patron C wrist 2 vertical clearance",
+      "measured_m": 0.34,
+      "minimum_m": 0.08,
+      "pass": true
+    },
+    {
+      "test": "Bowl C seated on its counter",
+      "measured_m": 0.0,
+      "minimum_m": 0,
+      "pass": true,
+      "maximum_m": 0.001
+    },
+    {
+      "test": "Patron D jacket × Front inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Return inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Front leading edge",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Front bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × East bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Front bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × East bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Bar front tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Bar front tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Bar front tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Bar return tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Bar return tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Bar return tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Front countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Front countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × Front countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × East countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × East countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D jacket × East countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Front inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Return inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Front leading edge",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Front bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × East bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Front bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × East bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Bar front tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Bar front tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Bar front tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Bar return tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Bar return tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Bar return tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Front countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Front countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × Front countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × East countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × East countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D trousers × East countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patron D wrist 1 vertical clearance",
+      "measured_m": 0.119,
+      "minimum_m": 0.08,
+      "pass": true
+    },
+    {
+      "test": "Patron D wrist 2 vertical clearance",
+      "measured_m": 0.123,
+      "minimum_m": 0.08,
+      "pass": true
+    },
+    {
+      "test": "Bowl D seated on its counter",
+      "measured_m": 0.0,
+      "minimum_m": 0,
+      "pass": true,
+      "maximum_m": 0.001
+    },
+    {
+      "test": "chef_leg_-1 × Front inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Return inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Front leading edge",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Front bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × East bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Front bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × East bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Bar front tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Bar front tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Bar front tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Bar return tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Bar return tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Bar return tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Front countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Front countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × Front countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × East countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × East countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_-1 × East countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Front inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Return inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Front leading edge",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Front bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × East bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Front bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × East bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Bar front tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Bar front tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Bar front tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Bar return tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Bar return tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Bar return tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Front countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Front countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × Front countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × East countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × East countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_leg_1 × East countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Front inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Return inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Front leading edge",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Front bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × East bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Front bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × East bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Bar front tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Bar front tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Bar front tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Bar return tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Bar return tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Bar return tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Front countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Front countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × Front countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × East countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × East countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_-1 × East countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Front inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Return inner cabinet volume",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Front leading edge",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Front bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × East bar horizontal brace",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Front bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × East bar horizontal brace.001",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Bar front tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Bar front tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Bar front tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Bar return tabletop [Cedar / honey]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Bar return tabletop [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Bar return tabletop [Cedar / end grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Front countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Front countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × Front countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × East countertop front slats [Cedar / aged slat]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × East countertop front slats [Cedar / warm grain]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "chef_arm_1 × East countertop front slats [Cedar / umber]",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Front city bicycle wheel tread at paving level",
+      "measured_m": 0.0,
+      "minimum_m": 0,
+      "pass": true,
+      "maximum_m": 0.005
+    },
+    {
+      "test": "Front city bicycle / leather saddle within paved edge",
+      "measured_m": 2.24839,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Front city bicycle / reflector pedal within paved edge",
+      "measured_m": 2.47357,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Front city bicycle / reflector pedal.001 within paved edge",
+      "measured_m": 2.42987,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Front city bicycle / wheels and spokes [Rubber] within paved edge",
+      "measured_m": 1.75291,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Front city bicycle / wheels and spokes [Brushed steel] within paved edge",
+      "measured_m": 1.79884,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Front city bicycle / hubs [Brushed steel] within paved edge",
+      "measured_m": 2.15739,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Front city bicycle / frame and carrier [Ceramic indigo] within paved edge",
+      "measured_m": 2.17075,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Front city bicycle / frame and carrier [Brushed steel] within paved edge",
+      "measured_m": 2.37168,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Front city bicycle / frame and carrier [Rubber] within paved edge",
+      "measured_m": 2.98989,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Front city bicycle / painted mudguards [Ceramic indigo] within paved edge",
+      "measured_m": 1.78203,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Front city bicycle / frame and carrier [Antique brass] within paved edge",
+      "measured_m": 3.33247,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Green basket bicycle wheel tread at paving level",
+      "measured_m": 0.0,
+      "minimum_m": 0,
+      "pass": true,
+      "maximum_m": 0.005
+    },
+    {
+      "test": "Green basket bicycle / leather saddle within paved edge",
+      "measured_m": 1.54108,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Green basket bicycle / reflector pedal within paved edge",
+      "measured_m": 1.7137,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Green basket bicycle / reflector pedal.001 within paved edge",
+      "measured_m": 1.42218,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Green basket bicycle / wheels and spokes [Rubber] within paved edge",
+      "measured_m": 1.40582,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Green basket bicycle / wheels and spokes [Brushed steel] within paved edge",
+      "measured_m": 1.41083,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Green basket bicycle / hubs [Brushed steel] within paved edge",
+      "measured_m": 1.41374,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Green basket bicycle / frame and carrier [Ceramic celadon] within paved edge",
+      "measured_m": 1.40876,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Green basket bicycle / frame and carrier [Brushed steel] within paved edge",
+      "measured_m": 1.29642,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Green basket bicycle / frame and carrier [Rubber] within paved edge",
+      "measured_m": 1.27441,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Green basket bicycle / painted mudguards [Ceramic celadon] within paved edge",
+      "measured_m": 1.4133,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Green basket bicycle / frame and carrier [Antique brass] within paved edge",
+      "measured_m": 1.26709,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle wheel tread at paving level",
+      "measured_m": 0.0,
+      "minimum_m": 0,
+      "pass": true,
+      "maximum_m": 0.005
+    },
+    {
+      "test": "Red delivery bicycle / leather saddle within paved edge",
+      "measured_m": 1.18634,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle / reflector pedal within paved edge",
+      "measured_m": 1.36091,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle / reflector pedal.001 within paved edge",
+      "measured_m": 1.41243,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle / leather rack bag within paved edge",
+      "measured_m": 0.85341,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle / rear reflector within paved edge",
+      "measured_m": 0.78275,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle / chrome headlamp within paved edge",
+      "measured_m": 1.38997,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle / wheels and spokes [Rubber] within paved edge",
+      "measured_m": 0.69169,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle / wheels and spokes [Brushed steel] within paved edge",
+      "measured_m": 0.73736,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle / hubs [Brushed steel] within paved edge",
+      "measured_m": 1.0947,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle / frame and carrier [Lacquer red] within paved edge",
+      "measured_m": 1.10732,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle / frame and carrier [Brushed steel] within paved edge",
+      "measured_m": 0.79088,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle / frame and carrier [Rubber] within paved edge",
+      "measured_m": 1.1981,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle / painted mudguards [Lacquer red] within paved edge",
+      "measured_m": 0.7221,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle wheel tread at paving level",
+      "measured_m": 0.0,
+      "minimum_m": 0,
+      "pass": true,
+      "maximum_m": 0.005
+    },
+    {
+      "test": "West service bicycle / leather saddle within paved edge",
+      "measured_m": 0.6933,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle / reflector pedal within paved edge",
+      "measured_m": 0.87686,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle / reflector pedal.001 within paved edge",
+      "measured_m": 0.58346,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle / leather rack bag within paved edge",
+      "measured_m": 0.58551,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle / rear reflector within paved edge",
+      "measured_m": 0.75678,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle / chrome headlamp within paved edge",
+      "measured_m": 0.68296,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle / wheels and spokes [Rubber] within paved edge",
+      "measured_m": 0.65374,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle / wheels and spokes [Brushed steel] within paved edge",
+      "measured_m": 0.65672,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle / hubs [Brushed steel] within paved edge",
+      "measured_m": 0.63577,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle / frame and carrier [Ceramic indigo] within paved edge",
+      "measured_m": 0.62821,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle / frame and carrier [Brushed steel] within paved edge",
+      "measured_m": 0.49161,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle / frame and carrier [Rubber] within paved edge",
+      "measured_m": 0.46922,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "West service bicycle / painted mudguards [Ceramic indigo] within paved edge",
+      "measured_m": 0.65997,
+      "minimum_m": 0.085,
+      "pass": true
+    },
+    {
+      "test": "Sakura trunk and wall horizontal clearance",
+      "measured_m": 1.15,
+      "minimum_m": 0.45,
+      "pass": true
+    },
+    {
+      "test": "Sakura bed clearance to west facade",
+      "measured_m": 0.112,
+      "minimum_m": 0.075,
+      "pass": true
+    },
+    {
+      "test": "Cat paw support",
+      "measured_m": 0.001,
+      "minimum_m": 0,
+      "pass": true,
+      "maximum_m": 0.003
+    },
+    {
+      "test": "Vending cabinet clearance to main shop",
+      "measured_m": 1.244,
+      "minimum_m": 0.45,
+      "pass": true
+    },
+    {
+      "test": "Patrons A and B have separate garments",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patrons B and C have separate garments",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "Patrons C and D have separate garments",
+      "surface_crossings": 0,
+      "pass": true
+    },
+    {
+      "test": "West passage clear width",
+      "measured_m": 2.1,
+      "minimum_m": 1.6,
+      "pass": true
+    },
+    {
+      "test": "Rear passage clear width",
+      "measured_m": 0.67,
+      "minimum_m": 0.56,
+      "pass": true
+    },
+    {
+      "test": "West frontage length",
+      "measured_m": 6.09,
+      "minimum_m": 5.5,
+      "pass": true
+    },
+    {
+      "test": "Rear frontage length",
+      "measured_m": 11.1,
+      "minimum_m": 10.5,
+      "pass": true
+    },
+    {
+      "test": "小料理 masonry base full building depth",
+      "measured_m": 2.62,
+      "minimum_m": 2.6,
+      "pass": true
+    },
+    {
+      "test": "居酒屋 masonry base full building depth",
+      "measured_m": 2.89,
+      "minimum_m": 2.6,
+      "pass": true
+    },
+    {
+      "test": "やきとり masonry base full building depth",
+      "measured_m": 3.15,
+      "minimum_m": 2.6,
+      "pass": true
+    },
+    {
+      "test": "カラオケ masonry base full building depth",
+      "measured_m": 3.45,
+      "minimum_m": 2.6,
+      "pass": true
+    },
+    {
+      "test": "Shop roof × west wing",
+      "surface_crossings": 0,
+      "measured_pairs": 1050,
+      "intersecting_pairs": [],
+      "pass": true
+    },
+    {
+      "test": "Shop roof × rear wing",
+      "surface_crossings": 0,
+      "measured_pairs": 1080,
+      "intersecting_pairs": [],
+      "pass": true
+    },
+    {
+      "test": "West wing × rear wing",
+      "surface_crossings": 0,
+      "measured_pairs": 5040,
+      "intersecting_pairs": [],
+      "pass": true
+    },
+    {
+      "test": "Cherry tree × west wing",
+      "surface_crossings": 0,
+      "measured_pairs": 630,
+      "intersecting_pairs": [],
+      "pass": true
+    },
+    {
+      "test": "Utility cables × shop roof",
+      "surface_crossings": 0,
+      "measured_pairs": 15,
+      "intersecting_pairs": [],
+      "pass": true
+    },
+    {
+      "test": "Front city bicycle × neighbor foundations",
+      "surface_crossings": 0,
+      "measured_pairs": 44,
+      "intersecting_pairs": [],
+      "pass": true
+    },
+    {
+      "test": "Green basket bicycle × neighbor foundations",
+      "surface_crossings": 0,
+      "measured_pairs": 44,
+      "intersecting_pairs": [],
+      "pass": true
+    },
+    {
+      "test": "Red delivery bicycle × neighbor foundations",
+      "surface_crossings": 0,
+      "measured_pairs": 52,
+      "intersecting_pairs": [],
+      "pass": true
+    },
+    {
+      "test": "West service bicycle × neighbor foundations",
+      "surface_crossings": 0,
+      "measured_pairs": 52,
+      "intersecting_pairs": [],
+      "pass": true
+    },
+    {
+      "test": "menu × junction kerbs",
+      "surface_crossings": 0,
+      "measured_pairs": 24,
+      "intersecting_pairs": [],
+      "pass": true
+    },
+    {
+      "test": "corner lantern × junction kerbs",
+      "surface_crossings": 0,
+      "measured_pairs": 42,
+      "intersecting_pairs": [],
+      "pass": true
+    },
+    {
+      "test": "cat crate × junction kerbs",
+      "surface_crossings": 0,
+      "measured_pairs": 42,
+      "intersecting_pairs": [],
+      "pass": true
+    }
+  ],
+  "failed": 0,
+  "scope": "Defined non-contact pairs, support elevations and finite vertices. Intended joinery, facial details and segmented decoration are outside the pair list."
+}
