@@ -22,6 +22,16 @@
 - **运行**：双击 `ramen-diorama/preview.cmd`，浏览器访问 `http://127.0.0.1:4175/`
 - **详细**：[项目 README](./ramen-diorama/README.md) · [场景设计](./ramen-diorama/qa/scene-spec.md)
 
+## 黄金狂掉 MV
+
+![黄金狂掉 MV · 竖版封面](./gold-crash-mv/out/cover-3x4.png)
+
+用 Remotion + React 全代码生成的动态歌词 MV。126 BPM、1 分 52 秒，画面随音频频谱与节拍脉冲变化，逐句歌词字幕、场景皮肤和 HUD 指标都由代码驱动，主题是黄金价格暴跌与风险提示。
+
+- **技术**：Remotion · React · TypeScript
+- **运行**：`cd gold-crash-mv && npm install && npm run dev`
+- **详细**：[项目 README](./gold-crash-mv/README.md)
+
 ---
 
 新增项目时，在根目录新建同名文件夹，并在本页按同样格式加一段：标题、示意图、简介、运行方式、详细链接。
