@@ -1,0 +1,12 @@
+{
+  "name": "viral-mv-studio",
+  "displayName": "Viral MV Studio",
+  "version": "1.2.1",
+  "description": "End-to-end viral short-video music pipeline: 120 BPM Mandarin comedy duet Suno Custom Mode prompts (zero ad-speak, free-choice rhyming, scene-ready hooks), 0.1s frame-synced Editorial Tech-UI Remotion Code Motion MV (authentic brand logos, clean one-line-one-scene visual storytelling & line-by-line subtitles, live Studio preview & still QA before MP4 render), and high-CTR 3:4 & 4:3 3D hybrid social covers with title, bio, and 5 hashtags.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "帮我把今天的热点事件写成 1:15 男女戏精对唱风格的 Suno 爆款洗脑提示词",
+    "把我上传的 MP3 做成高还原图标、0.1秒级精准卡点、一句一幕的 1080p Editorial Tech-UI Remotion 动态 MV，先起网页预览确认后再导出视频",
+    "帮我生成这个主题的 3:4 和 4:3 高吸睛 3D 混排封面图，配上小于20字标题、50字内简介和5个话题"
+  ]
+}

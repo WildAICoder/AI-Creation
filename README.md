@@ -32,6 +32,46 @@
 - **运行**：`cd gold-crash-mv && npm install && npm run dev`
 - **详细**：[项目 README](./gold-crash-mv/README.md)
 
+## 克劳德拜拜，全员吉米乃 MV
+
+![克劳德拜拜 MV · 主视觉](./claude-to-gemini-mv/public/hero-3x4.jpg)
+
+123 BPM 戏精对唱 MV：吐槽 Claude 秒封号、换节点改时区，最后全员搬家投奔 Gemini。吉祥物角色、高亮字幕与频谱全部由代码生成，约 1 分 15 秒。
+
+- **技术**：Remotion · React · TypeScript
+- **运行**：`cd claude-to-gemini-mv && npm install && npm run studio`
+- **详细**：[项目 README](./claude-to-gemini-mv/README.md)
+
+## 2027 国考上岸好运曲 MV
+
+![国考 MV · 竖版封面](./guokao-2027-mv/out/cover-3x4.png)
+
+120 BPM 红金喜庆祝福 MV：鸿运当头、神笔加持、逢考必过，把考试焦虑做成一段可转发的上岸好运仪式，约 1 分 30 秒。
+
+- **技术**：Remotion · React · TypeScript
+- **运行**：`cd guokao-2027-mv && npm install && npm run studio`
+- **详细**：[项目 README](./guokao-2027-mv/README.md)
+
+## 英伟达逼空大阳线 MV
+
+![英伟达 MV · K 线静帧](./nvda-short-mv/out/prev_candle.png)
+
+123 BPM 股市戏精对唱 MV：从 $125 做空到 $165 垂直大阳线，十一天翻脸、大空头彻底栽，把盘面做成洗脑短视频，约 1 分 30 秒。
+
+- **技术**：Remotion · React · TypeScript
+- **运行**：`cd nvda-short-mv && npm install && npm run studio`
+- **详细**：[项目 README](./nvda-short-mv/README.md)
+
+## Viral MV Studio
+
+![Viral MV Studio](./viral-mv-studio/assets/logo.svg)
+
+爆款短视频 MV 创作插件：把 Suno 洗脑提示词、0.1 秒级卡点 Remotion MV、3:4 / 4:3 封面图与发布文案打包成一条流水线。仓库内保留了解压后的插件源码与原始 zip 安装包。
+
+- **技术**：Agent Skills · Python · Remotion
+- **安装**：解压 zip 后放入 `~/.gemini/config/plugins/`（详见插件 README）
+- **详细**：[插件 README](./viral-mv-studio/README.md) · [下载 v1.2.1](./viral-mv-studio-v1.2.1.zip)
+
 ---
 
 新增项目时，在根目录新建同名文件夹，并在本页按同样格式加一段：标题、示意图、简介、运行方式、详细链接。

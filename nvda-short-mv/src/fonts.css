@@ -1,0 +1,15 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: #0b0c10;
+  font-family: 'NotoSansSC', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
