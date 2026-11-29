@@ -72,6 +72,16 @@
 - **安装**：解压 zip 后放入 `~/.gemini/config/plugins/`（详见插件 README）
 - **详细**：[插件 README](./viral-mv-studio/README.md) · [下载 v1.2.1](./viral-mv-studio-v1.2.1.zip)
 
+## 雨夜前川站 · 龙猫
+
+![龙猫雨夜站台 · 竖版封面](./longmao/outputs/龙猫雨夜站台-竖版3比4.png)
+
+吉卜力风 Three.js 雨夜公交站微缩场景：龙猫撑伞陪小梅等车，路灯暖光、伞沿雨珠、水洼涟漪、萤火虫与公交进站动画全部实时生成，支持自由视角与物件点击互动。
+
+- **技术**：Three.js · TypeScript · Vite
+- **运行**：`cd longmao && npm install && npm run dev`
+- **详细**：[项目 README](./longmao/README.md)
+
 ---
 
 新增项目时，在根目录新建同名文件夹，并在本页按同样格式加一段：标题、示意图、简介、运行方式、详细链接。
