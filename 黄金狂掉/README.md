@@ -1,4 +1,4 @@
-# 黄金狂掉 MV
+# 黄金狂掉
 
 > 126 BPM · 1 分 52 秒 · 全代码生成的动态歌词 MV
 
@@ -15,7 +15,7 @@
 环境要求：Node.js 18+。依赖包不入库，首次运行需安装。
 
 ```bash
-cd gold-crash-mv
+cd 黄金狂掉
 npm install
 npm run dev      # 启动 Remotion Studio 预览
 npm run build    # 渲染到 out/gold-crash-mv.mp4（H.264, CRF 18）
@@ -50,7 +50,7 @@ npm run build    # 渲染到 out/gold-crash-mv.mp4（H.264, CRF 18）
 ## 工程结构
 
 ```text
-gold-crash-mv/
+黄金狂掉/
 ├── package.json / tsconfig.json / remotion.config.ts
 ├── src/
 │   ├── index.ts / Root.tsx        # Remotion 注册与合成定义

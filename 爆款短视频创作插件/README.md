@@ -1,4 +1,4 @@
-# Viral MV Studio (v1.2.1)
+# 爆款短视频创作插件 (v1.2.1)
 
 ![Viral MV Studio](./assets/logo.svg)
 
@@ -21,23 +21,23 @@
 
 ## 安装到其他机器
 
-将本压缩包解压后，把整个 **`viral-mv-studio`** 文件夹放进目标机器的 Antigravity 全局插件目录即可（无需改配置文件，打开即自动识别生效）：
+将本压缩包解压后，把整个 **`爆款短视频创作插件`**（zip 解压后为 `viral-mv-studio`） 文件夹放进目标机器的 Antigravity 全局插件目录即可（无需改配置文件，打开即自动识别生效）：
 
 * **Windows**：
   ```powershell
   Expand-Archive -Path ".\viral-mv-studio-v1.2.1.zip" -DestinationPath "$env:USERPROFILE\.gemini\config\plugins" -Force
   ```
-  *(最终目录结构应为：`C:\Users\<你的用户名>\.gemini\config\plugins\viral-mv-studio\plugin.json`)*
+  *(最终目录结构应为：`C:\Users\<你的用户名>\.gemini\config\plugins\爆款短视频创作插件\plugin.json`)*
 
 * **macOS / Linux**：
   ```bash
   mkdir -p ~/.gemini/config/plugins
   unzip -o viral-mv-studio-v1.2.1.zip -d ~/.gemini/config/plugins/
   ```
-  *(最终目录结构应为：`~/.gemini/config/plugins/viral-mv-studio/plugin.json`)*
+  *(最终目录结构应为：`~/.gemini/config/plugins/爆款短视频创作插件/plugin.json`)*
 
 * **或者通过 Antigravity CLI 安装（如有 `agy` CLI）**：
-  解压后运行 `agy plugin install ./viral-mv-studio`
+  解压后运行 `agy plugin install ./爆款短视频创作插件`
 
 ## 目标机器环境依赖（仅 Remotion 视频渲染需要）
 

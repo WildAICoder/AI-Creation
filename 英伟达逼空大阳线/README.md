@@ -1,4 +1,4 @@
-# 英伟达逼空大阳线 MV
+# 英伟达逼空大阳线
 
 > 123 BPM · 1 分 30 秒 · 股市戏精对唱 MV
 
@@ -11,7 +11,7 @@
 ## 预览与渲染
 
 ```bash
-cd nvda-short-mv
+cd 英伟达逼空大阳线
 npm install
 npm run studio       # Remotion Studio 预览
 npm run typecheck    # TypeScript 检查
@@ -50,7 +50,7 @@ npx remotion render src/index.ts NvdaShortMV out/nvda-short-mv.mp4 --codec=h264 
 ## 工程结构
 
 ```text
-nvda-short-mv/
+英伟达逼空大阳线/
 ├── package.json / tsconfig.json / remotion.config.ts
 ├── public/          # 音频、字体
 ├── src/

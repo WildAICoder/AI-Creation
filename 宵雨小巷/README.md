@@ -34,7 +34,7 @@
 ## 工程结构
 
 ```text
-ramen-diorama/
+宵雨小巷/
 ├── blender/    # bpy 生成脚本、贴图、.blend 源工程
 ├── web/        # index.html / style.css / viewer.js、GLB 与本地 three.js
 ├── renders/    # 成图、后巷、拆顶渲染

@@ -1,4 +1,4 @@
-# 雨夜前川站 · 龙猫
+# 龙猫雨夜站台
 
 ![竖版封面](./outputs/龙猫雨夜站台-竖版3比4.png)
 
@@ -9,7 +9,7 @@
 ## 快速开始
 
 ```bash
-cd longmao
+cd 龙猫雨夜站台
 npm install
 npm run dev      # http://localhost:5173
 npm run build    # 类型检查 + 构建到 dist/
@@ -34,7 +34,7 @@ npm run preview  # http://localhost:4173
 ## 工程结构
 
 ```text
-longmao/
+龙猫雨夜站台/
 ├── index.html / package.json / tsconfig.json / vite.config.ts
 ├── src/
 │   ├── main.ts                 # 渲染循环、后期、交互与 QA 钩子

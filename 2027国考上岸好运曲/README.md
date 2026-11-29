@@ -1,4 +1,4 @@
-# 2027 国考上岸好运曲 MV
+# 2027国考上岸好运曲
 
 > 120 BPM · 1 分 30 秒 · 红金喜庆上岸祝福 MV
 
@@ -13,7 +13,7 @@
 ## 预览与渲染
 
 ```bash
-cd guokao-2027-mv
+cd 2027国考上岸好运曲
 npm install
 npm run studio       # Remotion Studio 预览
 npm run typecheck    # TypeScript 检查
@@ -51,7 +51,7 @@ npx remotion render src/index.ts Guokao2027MV out/guokao-2027-mv.mp4 --codec=h26
 ## 工程结构
 
 ```text
-guokao-2027-mv/
+2027国考上岸好运曲/
 ├── package.json / tsconfig.json / remotion.config.ts
 ├── public/          # 音频、三套字体、横竖版主视觉
 ├── src/

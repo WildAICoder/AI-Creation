@@ -13,7 +13,7 @@
 环境要求：Node.js 18+。依赖包不入库，首次运行需安装。
 
 ```bash
-cd lighthouse-storm
+cd 暴风雨中的海上灯塔
 npm install
 npm run dev
 ```
@@ -51,7 +51,7 @@ URL 参数方便录屏与截图：`?preset=exterior|interior|stairs|window_outsi
 ## 工程结构
 
 ```text
-lighthouse-storm/
+暴风雨中的海上灯塔/
 ├── index.html / package.json / vite.config.js
 ├── blender/        # bpy 建模与贴图脚本、.blend 源工程
 ├── public/models/  # 礁石、灯塔、小屋、家具、栈道、木艇 GLB

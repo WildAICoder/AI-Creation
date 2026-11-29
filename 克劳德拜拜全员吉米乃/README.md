@@ -1,4 +1,4 @@
-# 克劳德拜拜，全员吉米乃 MV
+# 克劳德拜拜全员吉米乃
 
 > 123 BPM · 1 分 15 秒 · Nu-Disco Funk-Pop 戏精对唱 MV
 
@@ -11,7 +11,7 @@
 ## 预览与渲染
 
 ```bash
-cd claude-to-gemini-mv
+cd 克劳德拜拜全员吉米乃
 npm install
 npm run studio   # Remotion Studio，端口 3000
 npm run render   # 渲染到 out/claude-to-gemini-mv.mp4（H.264 + AAC）
@@ -45,7 +45,7 @@ npm run render   # 渲染到 out/claude-to-gemini-mv.mp4（H.264 + AAC）
 ## 工程结构
 
 ```text
-claude-to-gemini-mv/
+克劳德拜拜全员吉米乃/
 ├── package.json / tsconfig.json / remotion.config.ts
 ├── public/          # 音频、字体、横竖版主视觉
 ├── src/
