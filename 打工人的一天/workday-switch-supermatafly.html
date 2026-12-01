@@ -1,0 +1,3816 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#171d21">
+  <meta name="description" content="拖动水晶透镜，看看同一天的另一面。An interactive pixel artwork by SuperMataFly.">
+  <link rel="icon" href="data:,">
+  <title>打工人的一天 · Workday Switch — SuperMataFly</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #171d21;
+      --air: #302633;
+      --ink: #f4efeb;
+      --muted: #aeb9b9;
+      --quiet: #95a4a6;
+      --mint: #a5f1d8;
+      --warm: #ffca9f;
+      --edge: rgba(215, 238, 232, .16);
+      --glass: #253137;
+      --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+      --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(660px 390px at var(--lens-x, 14%) 24%, color-mix(in srgb, var(--mint) 18%, transparent), transparent 68%),
+        radial-gradient(980px 640px at 8% -8%, var(--air), transparent 62%),
+        radial-gradient(780px 540px at 94% 108%, color-mix(in srgb, var(--warm) 19%, transparent), transparent 64%),
+        var(--page);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    button { font: inherit; color: inherit; }
+    button:focus-visible, [role="slider"]:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+    button:disabled { opacity: .5; cursor: default; }
+    .shell { max-width: 1352px; margin: 0 auto; padding: 24px 48px 26px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 10px;
+      border: 1px solid var(--edge); border-radius: 999px;
+      background: color-mix(in srgb, var(--glass) 88%, #10171c);
+      font: 700 12px var(--mono); letter-spacing: .11em;
+      box-shadow: 0 4px 18px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.08);
+      transition: transform .35s cubic-bezier(.22, 1.45, .36, 1), border-color .25s ease;
+    }
+    .brand:hover { transform: translateY(-1px) scale(1.02); border-color: color-mix(in srgb, var(--mint) 48%, transparent); }
+    .wing {
+      width: 24px; height: 18px; display: inline-block; flex: none;
+      background: linear-gradient(155deg, #72f0d9 12%, #a78ff6 51%, #ffd38d 86%);
+      clip-path: polygon(0 0, 28% 0, 28% 12%, 40% 12%, 40% 25%, 60% 25%, 60% 12%, 72% 12%, 72% 0, 100% 0, 100% 38%, 90% 38%, 90% 60%, 73% 60%, 73% 87%, 60% 87%, 60% 100%, 40% 100%, 40% 87%, 27% 87%, 27% 60%, 10% 60%, 10% 38%, 0 38%);
+      animation: flutter var(--wing-speed, 2.8s) ease-in-out infinite;
+    }
+    @keyframes flutter {
+      0%, 100% { transform: translateY(0) scaleX(1) rotate(0deg); }
+      50% { transform: translateY(-2.5px) scaleX(.84) rotate(-3deg); }
+    }
+    .day-pill {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 6px 13px; border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--mint) 26%, var(--edge));
+      background: rgba(16, 26, 34, .54);
+      font: 600 11px var(--mono); letter-spacing: .10em; color: var(--muted);
+      box-shadow: 0 4px 16px rgba(0,0,0,.18);
+      will-change: transform;
+    }
+    .day-pill.is-kicking {
+      animation: pill-pop .46s cubic-bezier(.22, 1.62, .36, 1) both;
+    }
+    @keyframes pill-pop {
+      0% { transform: scale(.92) translateY(2px); border-color: var(--mint); box-shadow: 0 0 22px color-mix(in srgb, var(--mint) 55%, transparent); }
+      45% { transform: scale(1.1) translateY(-3px); border-color: var(--warm); box-shadow: 0 0 26px color-mix(in srgb, var(--mint) 65%, transparent); }
+      75% { transform: scale(.97) translateY(1px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .brand.is-kicking {
+      animation: brand-hop .44s cubic-bezier(.22, 1.58, .36, 1) both;
+    }
+    @keyframes brand-hop {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-4px) scale(1.05) rotate(-1.5deg); border-color: var(--mint); }
+      100% { transform: translateY(0) scale(1) rotate(0); }
+    }
+    .day-pill .phase-dot {
+      width: 6px; height: 6px; border-radius: 999px; background: var(--mint);
+      box-shadow: 0 0 10px var(--mint);
+      animation: lamp-pulse 1.8s ease-in-out infinite;
+    }
+    .day-pill strong { color: var(--mint); font-weight: 700; }
+    .day-pill .sep { opacity: .35; }
+    .masthead {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, auto); align-items: center; gap: 24px;
+      margin: 14px 0 16px;
+    }
+    .masthead h1 {
+      position: relative; display: inline-flex; align-items: center; gap: 14px;
+      margin: 0; font-size: clamp(2.15rem, 4.35vw, 3.85rem); line-height: 1.08; font-weight: 900;
+      letter-spacing: -.025em;
+    }
+    .title-spark {
+      display: inline-block; flex: none; color: var(--warm); font-size: .46em; line-height: 1;
+      text-shadow: 0 0 18px color-mix(in srgb, var(--warm) 82%, transparent);
+      animation: spark-spin 4.2s ease-in-out infinite;
+      will-change: transform;
+    }
+    .title-spark.is-kicking {
+      animation: spark-pop .56s cubic-bezier(.22, 1.6, .36, 1) both;
+    }
+    @keyframes spark-spin {
+      0%, 100% { transform: rotate(0deg) scale(1); opacity: .88; }
+      50% { transform: rotate(90deg) scale(1.28); opacity: 1; }
+    }
+    @keyframes spark-pop {
+      0% { transform: rotate(0deg) scale(.6); }
+      50% { transform: rotate(180deg) scale(1.65); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .scene-shout {
+      position: relative; display: inline-flex; justify-content: flex-start; align-items: baseline; flex-wrap: nowrap;
+      cursor: default;
+    }
+    .scene-shout::before {
+      content: ""; position: absolute; inset: -16% -8%; pointer-events: none; z-index: -1;
+      border-radius: 999px; opacity: 0;
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--mint) 48%, transparent), transparent 72%);
+      filter: blur(14px);
+    }
+    .scene-shout.is-switching::before { animation: title-flare .64s ease-out both; }
+    @keyframes title-flare {
+      0% { opacity: 0; transform: scale(.7); }
+      28% { opacity: .95; transform: scale(1.18); }
+      100% { opacity: 0; transform: scale(1.42); }
+    }
+    .scene-shout .ch {
+      display: inline-block; transform-origin: 50% 82%;
+      background: linear-gradient(112deg, #fffdf9 0%, var(--mint) 28%, #f8f2ee 52%, var(--warm) 76%, #e0ccff 100%);
+      background-size: 250% 100%;
+      background-position: calc(var(--i) * 15%) 50%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .32));
+      animation: prism-flow 5.6s ease-in-out infinite, shout-bounce 2.0s ease-in-out infinite;
+      animation-delay: calc(var(--i) * -.22s), calc(var(--i) * 90ms);
+      transition: transform .3s cubic-bezier(.22, 1.6, .36, 1);
+      will-change: transform;
+    }
+    .scene-shout .ch:hover { transform: translateY(-9px) rotate(calc((var(--i) - 2.5) * 2deg)) scale(1.1); }
+    body.is-playing .scene-shout:not(.is-switching):not(.is-rippling) .ch {
+      animation: prism-flow 4.0s ease-in-out infinite, title-groove .92s cubic-bezier(.3, 1.4, .4, 1) infinite;
+      animation-delay: calc(var(--i) * -.22s), calc(var(--i) * 70ms);
+    }
+    .scene-shout.is-switching .ch {
+      animation: prism-flow 5.6s ease-in-out infinite, ch-slam .38s cubic-bezier(.18, 1.56, .32, 1) both;
+      animation-delay: calc(var(--i) * -.22s), calc(var(--i) * 22ms);
+    }
+    .scene-shout.is-rippling .ch {
+      animation: prism-flow 5.6s ease-in-out infinite, title-wave .46s cubic-bezier(.22, 1.58, .36, 1) both;
+      animation-delay: calc(var(--i) * -.22s), calc(var(--i) * 26ms);
+    }
+    @keyframes prism-flow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes shout-bounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      45% { transform: translateY(-5.5px) rotate(-1.3deg) scale(1.03); }
+      75% { transform: translateY(1.2px) rotate(.5deg); }
+    }
+    @keyframes title-groove {
+      0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+      28% { transform: translateY(-9px) scale(1.07, .94) rotate(-2deg); }
+      55% { transform: translateY(2.5px) scale(.97, 1.03) rotate(.9deg); }
+    }
+    @keyframes ch-slam {
+      0% { opacity: .35; transform: translateY(14px) scale(.84, 1.18) rotate(-5deg); filter: brightness(1.55); }
+      35% { opacity: 1; transform: translateY(-9px) scale(1.09, .92) rotate(3deg); filter: brightness(1.22); }
+      70% { opacity: 1; transform: translateY(2.5px) scale(.97, 1.03) rotate(-1deg); filter: brightness(1.05); }
+      100% { opacity: 1; transform: translateY(0) scale(1, 1) rotate(0deg); filter: brightness(1); }
+    }
+    @keyframes title-wave {
+      0% { transform: translateY(0) scale(1); }
+      38% { transform: translateY(-11px) rotate(-3deg) scale(1.09); }
+      72% { transform: translateY(2px) rotate(1.2deg) scale(.97); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .mood-box {
+      position: relative; overflow: hidden; padding: 10px 18px 10px 18px; border-radius: 14px;
+      border: 1px solid color-mix(in srgb, var(--mint) 26%, rgba(255,255,255,.09));
+      background:
+        radial-gradient(220px 90px at 100% 0%, color-mix(in srgb, var(--mint) 18%, transparent), transparent 72%),
+        linear-gradient(135deg, color-mix(in srgb, var(--glass) 84%, transparent), rgba(15, 23, 28, .62));
+      backdrop-filter: blur(10px);
+      max-width: 460px; text-align: right;
+      box-shadow: 0 12px 32px rgba(8, 14, 19, .32), inset 0 1px 0 rgba(255,255,255,.10);
+      will-change: transform;
+    }
+    .mood-box::before {
+      content: ""; position: absolute; inset: -30% -50%; pointer-events: none;
+      background: linear-gradient(112deg, transparent 36%, color-mix(in srgb, var(--mint) 34%, #ffffff) 50%, transparent 64%);
+      transform: translateX(-90%); opacity: 0;
+    }
+    .mood-box.is-kicking {
+      animation: mood-kick .52s cubic-bezier(.2, 1.52, .34, 1) both;
+    }
+    .mood-box.is-kicking::before {
+      animation: mood-sheen .62s cubic-bezier(.22, 1, .36, 1) both;
+    }
+    @keyframes mood-kick {
+      0% { transform: translateX(16px) translateY(5px) scale(.94) rotate(.8deg); border-color: var(--mint); box-shadow: 0 0 28px color-mix(in srgb, var(--mint) 36%, transparent); }
+      48% { transform: translateX(-4px) translateY(-4px) scale(1.035) rotate(-.5deg); border-color: color-mix(in srgb, var(--warm) 65%, var(--mint)); }
+      78% { transform: translateX(1px) translateY(1px) scale(.99) rotate(.2deg); }
+      100% { transform: translateX(0) translateY(0) scale(1) rotate(0deg); }
+    }
+    @keyframes mood-sheen {
+      0% { transform: translateX(-90%); opacity: 0; }
+      25% { opacity: .68; }
+      100% { transform: translateX(95%); opacity: 0; }
+    }
+    .mood-box::after {
+      content: ""; position: absolute; right: 0; top: 16%; bottom: 16%; width: 3.5px; border-radius: 3px;
+      background: linear-gradient(180deg, var(--mint), #b49afc 55%, var(--warm));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--mint) 65%, transparent);
+    }
+    body.is-playing .mood-box::after {
+      animation: bar-beat 1.0s ease-in-out infinite;
+    }
+    @keyframes bar-beat {
+      0%, 100% { transform: scaleY(1); filter: brightness(1); }
+      50% { transform: scaleY(1.22); filter: brightness(1.35); }
+    }
+    .mood-cn {
+      margin: 0; font-size: .95rem; font-weight: 700; line-height: 1.38; color: color-mix(in srgb, #ffffff 82%, var(--mint));
+      letter-spacing: .01em;
+    }
+    .mood-en {
+      display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px;
+      margin-top: 4px; color: var(--muted); font-size: .76rem; letter-spacing: .03em;
+    }
+    .mood-en .glide-cue {
+      color: var(--mint); font: 700 .72rem var(--mono);
+      animation: cue-nudge 2.0s ease-in-out infinite;
+    }
+    @keyframes cue-nudge {
+      0%, 100% { transform: translateX(0); opacity: .78; }
+      50% { transform: translateX(4px); opacity: 1; }
+    }
+    .is-pop {
+      animation: text-pop .44s cubic-bezier(.2, 1.48, .34, 1) both;
+    }
+    @keyframes text-pop {
+      0% { opacity: .15; transform: translateY(10px) scale(.92); filter: blur(1.5px); }
+      55% { opacity: 1; transform: translateY(-2px) scale(1.04); filter: blur(0); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    .instrument {
+      position: relative; padding: 13px 15px 12px; border: 1px solid var(--edge); border-radius: 23px;
+      background: linear-gradient(173deg, var(--glass) -45%, #151e23 75%);
+      box-shadow: 0 18px 60px #0a11165c, inset 0 1px 0 #e3fffa14;
+      overflow: hidden;
+    }
+    .instrument::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+      background: radial-gradient(280px 90px at var(--lens-x, 14%) 0%, color-mix(in srgb, var(--mint) 26%, transparent), transparent 72%);
+      opacity: .85;
+    }
+    .view-head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 13px; padding: 0 5px 11px; }
+    .current { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .lamp {
+      background: var(--mint); width: 7px; height: 7px; border-radius: 2px;
+      box-shadow: 0 0 13px var(--mint); flex: none;
+      animation: lamp-pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes lamp-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: .72; }
+    }
+    .current b { font-size: .92rem; font-weight: 700; white-space: nowrap; }
+    .current [lang] { color: var(--muted); font: .73rem var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .06em; }
+    .view-hint {
+      display: inline-flex; align-items: center; gap: 6px; flex: none;
+      padding: 2px 9px; border: 1px solid color-mix(in srgb, var(--mint) 34%, transparent);
+      border-radius: 999px; background: color-mix(in srgb, var(--mint) 11%, #101a24);
+      color: var(--mint); font-size: .72rem; font-weight: 600; letter-spacing: .03em; white-space: nowrap;
+      box-shadow: 0 0 14px color-mix(in srgb, var(--mint) 16%, transparent);
+    }
+    .view-hint::before {
+      content: ""; width: 6px; height: 6px; border-radius: 999px; flex: none;
+      background: linear-gradient(135deg, var(--mint), #b49afc 58%, var(--warm));
+      animation: lamp-pulse 2.6s ease-in-out infinite;
+    }
+    .view-time {
+      flex: none; padding: 3px 8px; border: 1px solid color-mix(in srgb, var(--mint) 28%, var(--edge)); border-radius: 6px;
+      background: #101a247a; color: var(--mint); font: 700 .8rem var(--mono);
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .legend { display: flex; align-items: center; gap: 17px; color: var(--muted); font: .73rem var(--mono); white-space: nowrap; }
+    .legend i { width: 8px; height: 8px; margin-right: 6px; display: inline-block; border-radius: 2px; vertical-align: 1px; }
+    .legend .reality { border: 1px solid #b1c0bf; }
+    .legend .truth { background: linear-gradient(140deg, var(--mint), #b49afc 63%, var(--warm)); }
+    .viewport {
+      position: relative; width: 100%; aspect-ratio: 176 / 50; min-height: 132px;
+      border: 1px solid #0e171b; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 0 0 1px #e0fff320, 0 3px 10px #090e13aa;
+      isolation: isolate; cursor: grab; touch-action: pan-y; background: #2e4549;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .viewport:active { cursor: grabbing; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .viewport::after {
+      position: absolute; inset: 0; pointer-events: none; content: "";
+      border-radius: inherit; box-shadow: inset 0 0 0 1px #f1fff52b, inset 0 0 24px #0a18242f;
+    }
+    .rail {
+      position: relative; height: 14px; margin-top: 8px; display: flex; align-items: center;
+      cursor: pointer; touch-action: none; user-select: none;
+    }
+    .rail-track {
+      position: relative; width: 100%; height: 3px; border-radius: 999px;
+      background: #0e161b; box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .rail-fill {
+      position: absolute; top: 0; bottom: 0; border-radius: 999px;
+      left: 11.36%; width: 0%;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--mint) 36%, transparent), var(--mint));
+    }
+    .rail-ticks {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    .rail-ticks i {
+      position: absolute; top: 50%; width: 1px; height: 7px; transform: translate(-50%, -50%);
+      background: rgba(215, 238, 232, .22);
+    }
+    .rail-thumb {
+      position: absolute; top: 50%; left: 11.36%; width: 11px; height: 11px;
+      transform: translate(-50%, -50%); border-radius: 999px; pointer-events: none;
+      background: radial-gradient(circle at 35% 35%, #f4fff9, var(--mint) 62%, #7cc4b5);
+      box-shadow: 0 0 0 2px #131c22, 0 0 12px color-mix(in srgb, var(--mint) 65%, transparent);
+    }
+    .controls { display: flex; align-items: center; gap: 18px; padding-top: 7px; }
+    .controls .help { color: var(--muted); font-size: .75rem; white-space: nowrap; }
+    .controls .help span { color: var(--quiet); padding-left: 6px; }
+    .transport { display: flex; gap: 8px; margin-left: auto; }
+    .action {
+      position: relative; overflow: hidden;
+      display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 36px;
+      padding: 0 12px; background: #1c2a30; border: 1px solid #cbf3e526;
+      font-size: .77rem; font-weight: 650; cursor: pointer; border-radius: 9px; white-space: nowrap;
+      transition: transform .28s cubic-bezier(.22, 1.45, .36, 1), border-color .22s ease, background-color .22s ease, box-shadow .22s ease;
+    }
+    .action:hover { transform: translateY(-1.5px); border-color: #bde9dc8c; background: #2b3e43; box-shadow: 0 6px 18px rgba(0,0,0,.22); }
+    .action:active { transform: translateY(0) scale(.96); }
+    .action small { color: var(--muted); font: .69rem var(--mono); }
+    .action[aria-pressed="true"]:not(.primary) {
+      border-color: color-mix(in srgb, var(--mint) 55%, transparent);
+      background: color-mix(in srgb, var(--mint) 14%, #1c2a30);
+      color: var(--ink);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--mint) 16%, transparent);
+    }
+    .action[aria-pressed="true"]:not(.primary) .sound-icon { color: var(--mint); }
+    .eq {
+      display: none; align-items: flex-end; gap: 2px; height: 11px; margin-left: -2px;
+    }
+    .action[aria-pressed="true"] .eq { display: inline-flex; }
+    .eq i {
+      width: 2px; height: 4px; border-radius: 1px; background: var(--mint);
+      animation: eq-bounce .78s ease-in-out infinite;
+    }
+    .eq i:nth-child(2) { animation-delay: -.26s; }
+    .eq i:nth-child(3) { animation-delay: -.52s; }
+    @keyframes eq-bounce {
+      0%, 100% { height: 3px; opacity: .65; }
+      50% { height: 11px; opacity: 1; }
+    }
+    .action.primary {
+      color: #132a28; background: linear-gradient(135deg, color-mix(in srgb, var(--mint) 92%, #ffffff), var(--mint));
+      border-color: var(--mint);
+      box-shadow: 0 4px 18px color-mix(in srgb, var(--mint) 26%, transparent);
+    }
+    .action.primary small { color: #244f48; }
+    .action.primary:hover {
+      background: linear-gradient(135deg, #d7fff0, var(--mint));
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--mint) 38%, transparent);
+    }
+    .play-icon { display: inline-block; flex: none; width: 11px; height: 12px; background: currentColor; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
+    .action[aria-pressed="true"] .play-icon { clip-path: polygon(0 0, 33% 0, 33% 100%, 0 100%, 0 0, 67% 0, 100% 0, 100% 100%, 67% 100%, 67% 0); }
+    .sound-icon {
+      display: inline-block; flex: none; width: 14px; height: 13px; background: currentColor;
+      clip-path: polygon(0 33%, 26% 33%, 60% 0, 60% 100%, 26% 67%, 0 67%);
+    }
+    .action[aria-pressed="true"] .sound-icon { clip-path: polygon(0 33%, 26% 33%, 60% 0, 60% 100%, 26% 67%, 0 67%, 0 33%, 70% 33%, 85% 14%, 100% 32%, 100% 68%, 85% 86%, 70% 67%, 82% 59%, 82% 41%, 70% 33%); }
+    .chapters {
+      display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 8px;
+      margin-top: 15px; padding-top: 4px;
+    }
+    .chapter {
+      --c: var(--mint);
+      --lift: 0;
+      position: relative; overflow: hidden;
+      display: grid; grid-template-rows: auto 1fr auto; align-items: end; gap: 3px;
+      min-height: 76px; padding: 8px 9px 9px; text-align: left; cursor: pointer;
+      border: 1px solid color-mix(in srgb, var(--c) calc(12% + var(--lift) * 44%), rgba(215, 238, 232, .12));
+      border-radius: 13px;
+      background:
+        radial-gradient(96px 56px at 85% 0%, color-mix(in srgb, var(--c) calc(5% + var(--lift) * 20%), transparent), transparent 72%),
+        linear-gradient(165deg, color-mix(in srgb, var(--glass) 62%, #141d23), rgba(18, 26, 32, .72));
+      transform: translateY(calc(var(--lift) * -5px)) scale(calc(1 + var(--lift) * .028));
+      box-shadow:
+        0 calc(4px + var(--lift) * 10px) calc(12px + var(--lift) * 18px) rgba(6, 11, 15, calc(.22 + var(--lift) * .25)),
+        inset 0 1px 0 rgba(255, 255, 255, calc(.04 + var(--lift) * .12));
+      transition: transform .34s cubic-bezier(.22, 1.45, .36, 1), border-color .24s ease, background .24s ease, box-shadow .28s ease;
+    }
+    .chapter::before {
+      content: ""; position: absolute; inset: -40% -70%; pointer-events: none;
+      background: linear-gradient(115deg, transparent 38%, color-mix(in srgb, var(--c) 24%, #ffffff) 50%, transparent 62%);
+      transform: translateX(-85%); opacity: 0;
+      transition: transform .62s cubic-bezier(.22, 1, .36, 1), opacity .25s ease;
+    }
+    .chapter:hover::before { transform: translateX(85%); opacity: .55; }
+    .chapter:hover {
+      border-color: color-mix(in srgb, var(--c) 72%, #ffffff);
+      transform: translateY(-6px) scale(1.035);
+      box-shadow: 0 12px 26px rgba(6, 12, 17, .42), 0 0 22px color-mix(in srgb, var(--c) 20%, transparent), inset 0 1px 0 rgba(255,255,255,.16);
+      z-index: 2;
+    }
+    .chapter:active { transform: translateY(-1px) scale(.97); }
+    .chapter[aria-current="true"] {
+      border-color: color-mix(in srgb, var(--c) 76%, var(--mint));
+      background:
+        radial-gradient(110px 64px at 85% 0%, color-mix(in srgb, var(--c) 28%, transparent), transparent 74%),
+        linear-gradient(165deg, color-mix(in srgb, var(--c) 12%, var(--glass)), #18232a);
+      box-shadow: 0 12px 28px rgba(6, 11, 16, .45), 0 0 24px color-mix(in srgb, var(--c) 22%, transparent), inset 0 1px 0 rgba(255,255,255,.18);
+      z-index: 1;
+    }
+    .chapter[aria-current="true"]::after {
+      content: ""; position: absolute; bottom: 0; left: 8px; right: 8px; height: 2.5px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--c), var(--mint));
+      box-shadow: 0 0 12px color-mix(in srgb, var(--c) 70%, var(--mint));
+      transform-origin: left center; transform: scaleX(calc(.18 + var(--progress, 0) * .82));
+    }
+    .ch-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 4px;
+    }
+    .ch-ico {
+      width: 12px; height: 12px; flex: none; fill: color-mix(in srgb, var(--c) 62%, var(--muted));
+      opacity: .72; transition: transform .36s cubic-bezier(.22, 1.55, .36, 1), fill .22s ease, opacity .22s ease;
+    }
+    .chapter:hover .ch-ico { transform: scale(1.2) rotate(-8deg); fill: var(--c); opacity: 1; }
+    .chapter[aria-current="true"] .ch-ico {
+      fill: var(--c); opacity: 1;
+      filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 65%, transparent));
+      animation: icon-float 2.4s ease-in-out infinite;
+    }
+    @keyframes icon-float {
+      0%, 100% { transform: translateY(0) scale(1.08); }
+      50% { transform: translateY(-2px) scale(1.18) rotate(4deg); }
+    }
+    .chapter time { color: var(--quiet); font: 600 .72rem var(--mono); letter-spacing: .02em; transition: color .2s ease; }
+    .chapter:hover time, .chapter[aria-current="true"] time { color: var(--c); }
+    .chapter b {
+      font-size: .95rem; font-weight: 800; line-height: 1.15; letter-spacing: .01em;
+      color: color-mix(in srgb, var(--ink) 88%, var(--muted));
+      transition: color .2s ease, transform .28s cubic-bezier(.22, 1.4, .36, 1);
+    }
+    .chapter:hover b, .chapter[aria-current="true"] b { color: #ffffff; transform: translateX(1px); }
+    .chapter small {
+      color: var(--muted); font: 600 .66rem var(--mono); line-height: 1.15; letter-spacing: .03em; opacity: .82;
+      transition: color .2s ease, opacity .2s ease;
+    }
+    .chapter[aria-current="true"] small { color: color-mix(in srgb, var(--c) 58%, #f4efeb); opacity: 1; }
+    @media (max-width: 1110px) {
+      .chapters { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    @media (max-width: 890px) {
+      .shell { padding-inline: 28px; }
+      .masthead { grid-template-columns: 1fr; gap: 10px; }
+      .mood-box { max-width: none; text-align: left; }
+      .mood-box::after { right: auto; left: 0; }
+      .mood-en { justify-content: flex-start; }
+      .controls .help span { display: none; }
+    }
+    @media (max-width: 600px) {
+      .shell { padding: 14px 13px 20px; }
+      .day-pill .day-range, .day-pill .sep { display: none; }
+      .masthead { display: block; margin: 12px 0 12px; }
+      .masthead h1 { gap: 9px; font-size: clamp(1.85rem, 7.6vw, 2.4rem); letter-spacing: -.025em; }
+      .mood-box { margin-top: 10px; padding: 8px 11px 8px 13px; }
+      .mood-cn { font-size: .86rem; }
+      .mood-en { font-size: .71rem; }
+      .instrument { padding: 9px 8px; border-radius: 15px; }
+      .view-head { padding: 0 1px 7px; gap: 5px; }
+      .current { gap: 6px; }
+      .current b { font-size: .78rem; }
+      .current [lang] { display: none; }
+      .view-hint { font-size: .64rem; padding: 1px 6px; gap: 4px; }
+      .view-time { font-size: .7rem; padding-inline: 5px; }
+      .legend { gap: 9px; font-size: .67rem; }
+      .legend i { width: 6px; height: 6px; margin-right: 4px; }
+      .legend span span { display: none; }
+      .viewport { border-radius: 9px; }
+      .controls { flex-wrap: wrap; gap: 7px; padding-top: 6px; }
+      .controls .help { margin-right: auto; }
+      .action { gap: 5px; min-height: 42px; padding-inline: 9px; }
+      .action small { display: none; }
+      .chapters { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+      .chapter { min-height: 66px; padding: 6px 6px 7px; gap: 2px; border-radius: 10px; }
+      .chapter[aria-current="true"]::after { left: 6px; right: 6px; }
+      .chapter time { font-size: .66rem; }
+      .ch-ico { width: 10px; height: 10px; }
+      .chapter b { font-size: .82rem; }
+      .chapter small { font-size: .61rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wing, .scene-shout .ch, .scene-shout::before,
+      .title-spark, .lamp, .day-pill, .day-pill .phase-dot,
+      .brand, .mood-box, .mood-box::before, .mood-box::after, .view-hint::before, .mood-en .glide-cue,
+      .eq i, .chapter[aria-current="true"] .ch-ico, .is-pop {
+        animation: none !important;
+      }
+      .chapter { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand" id="brand"><span class="wing" aria-hidden="true"></span> SUPERMATAFLY</div>
+      <div class="day-pill" id="day-pill" aria-live="off"><span class="phase-dot" aria-hidden="true"></span><strong id="phase-tag">01/11 · DAWN</strong><span class="sep" aria-hidden="true">|</span><span class="day-range">07:00–23:30</span></div>
+    </header>
+    <section class="masthead" aria-labelledby="title">
+      <h1 id="title"><span class="title-spark" id="title-spark" aria-hidden="true">✦</span><span class="scene-shout" id="scene-shout" aria-label="再睡两分钟！"><span class="ch" style="--i:0" aria-hidden="true">再</span><span class="ch" style="--i:1" aria-hidden="true">睡</span><span class="ch" style="--i:2" aria-hidden="true">两</span><span class="ch" style="--i:3" aria-hidden="true">分</span><span class="ch" style="--i:4" aria-hidden="true">钟</span><span class="ch" style="--i:5" aria-hidden="true">！</span></span></h1>
+      <div class="mood-box" id="mood-box">
+        <p class="mood-cn" id="mood-cn">闹钟又响了，再赖床两分钟…</p>
+        <div class="mood-en"><span id="mood-en" lang="en">Snoozing through the first warm light.</span><span class="glide-cue" aria-hidden="true">‹ 拖透镜 ›</span></div>
+      </div>
+    </section>
+    <section class="instrument" aria-label="时间开关 · Time switch">
+      <div class="view-head">
+        <div class="current" id="current-bar"><span class="lamp" aria-hidden="true"></span><time class="view-time" id="time" datetime="07:00">07:00</time><b id="view-cn">清晨公寓</b><span id="view-en" lang="en">DAWN APARTMENT</span><span class="view-hint" id="view-hint">晨光补给</span></div>
+        <div class="legend">
+          <span><i class="reality" aria-hidden="true"></i>现实 <span lang="en">Reality</span></span>
+          <span><i class="truth" aria-hidden="true"></i>透镜 <span lang="en">Lens</span></span>
+        </div>
+      </div>
+      <div class="viewport" id="viewport" role="slider" tabindex="0" aria-label="拖动透镜调整时间 · Scrub the workday" aria-valuemin="420" aria-valuemax="1410" aria-valuenow="420" aria-valuetext="07:00 清晨公寓" aria-describedby="interaction-help">
+        <canvas id="art" aria-hidden="true"></canvas>
+      </div>
+      <div class="rail" id="rail" aria-hidden="true">
+        <div class="rail-track">
+          <div class="rail-fill" id="rail-fill"></div>
+          <div class="rail-ticks" id="rail-ticks"></div>
+          <div class="rail-thumb" id="rail-thumb"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <span class="help" id="interaction-help">拖动 · 滚动 · 方向键 · 空格播放<span lang="en">Drag · Scroll · Keys · Space</span></span>
+        <div class="transport">
+          <button class="action" id="sound" type="button" aria-pressed="false"><i class="sound-icon" aria-hidden="true"></i><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="sound-cn">声音关闭</span><small id="sound-en" lang="en">Sound off</small></button>
+          <button class="action primary" id="play" type="button" aria-pressed="false"><i class="play-icon" aria-hidden="true"></i><span id="play-cn">循环播放</span><small id="play-en" lang="en">Play day</small></button>
+        </div>
+      </div>
+    </section>
+    <nav class="chapters" aria-label="时段 · Chapters">
+      <button class="chapter" type="button" data-minute="420" aria-current="true" style="--c:#ffbe88"><span class="ch-top"><time datetime="07:00">07:00</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="4" width="4" height="4"/><rect x="5" y="1" width="2" height="2"/><rect x="5" y="9" width="2" height="2"/><rect x="1" y="5" width="2" height="2"/><rect x="9" y="5" width="2" height="2"/></svg></span><b>赖床</b><small lang="en">Wake up</small></button>
+      <button class="chapter" type="button" data-minute="455" style="--c:#ffd680"><span class="ch-top"><time datetime="07:35">07:35</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5" width="6" height="5"/><rect x="8" y="6" width="2" height="3"/><rect x="3" y="2" width="1" height="2"/><rect x="6" y="1" width="1" height="3"/></svg></span><b>早餐</b><small lang="en">Toast</small></button>
+      <button class="chapter" type="button" data-minute="495" style="--c:#76f0d8"><span class="ch-top"><time datetime="08:15">08:15</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="6" width="2" height="4"/><rect x="5" y="3" width="2" height="7"/><rect x="8" y="5" width="2" height="5"/></svg></span><b>早地铁</b><small lang="en">AM Ride</small></button>
+      <button class="chapter" type="button" data-minute="570" style="--c:#8ee5cf"><span class="ch-top"><time datetime="09:30">09:30</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="1" width="2" height="10"/><rect x="1" y="5" width="10" height="2"/><rect x="3" y="3" width="6" height="6" opacity=".45"/></svg></span><b>开工</b><small lang="en">Focus</small></button>
+      <button class="chapter" type="button" data-minute="720" style="--c:#bce98a"><span class="ch-top"><time datetime="12:00">12:00</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="6" width="8" height="3"/><rect x="3" y="9" width="6" height="2"/><rect x="4" y="3" width="4" height="2"/><rect x="6" y="1" width="3" height="1"/></svg></span><b>干饭</b><small lang="en">Lunch</small></button>
+      <button class="chapter" type="button" data-minute="765" style="--c:#c6abff"><span class="ch-top"><time datetime="12:45">12:45</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="3" width="6" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="3" y="7" width="2" height="1"/><rect x="2" y="8" width="6" height="2"/></svg></span><b>午休</b><small lang="en">Nap</small></button>
+      <button class="chapter" type="button" data-minute="810" style="--c:#ffbd84"><span class="ch-top"><time datetime="13:30">13:30</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="1" width="4" height="2"/><rect x="4" y="3" width="3" height="2"/><rect x="3" y="5" width="6" height="2"/><rect x="5" y="7" width="3" height="2"/><rect x="4" y="9" width="2" height="2"/></svg></span><b>冲刺</b><small lang="en">Overtime</small></button>
+      <button class="chapter" type="button" data-minute="1110" style="--c:#c9a6ff"><span class="ch-top"><time datetime="18:30">18:30</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="3" width="8" height="5"/><rect x="3" y="4" width="2" height="2" opacity=".35"/><rect x="7" y="4" width="2" height="2" opacity=".35"/><rect x="3" y="9" width="2" height="2"/><rect x="7" y="9" width="2" height="2"/></svg></span><b>晚地铁</b><small lang="en">PM Ride</small></button>
+      <button class="chapter" type="button" data-minute="1230" style="--c:#ffb496"><span class="ch-top"><time datetime="20:30">20:30</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="1" width="2" height="2"/><rect x="3" y="3" width="6" height="2"/><rect x="2" y="5" width="8" height="6"/><rect x="5" y="7" width="2" height="4" opacity=".35"/></svg></span><b>归家</b><small lang="en">Home</small></button>
+      <button class="chapter" type="button" data-minute="1275" style="--c:#ff9fb5"><span class="ch-top"><time datetime="21:15">21:15</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="3" width="3" height="3"/><rect x="7" y="3" width="3" height="3"/><rect x="2" y="5" width="8" height="2"/><rect x="3" y="7" width="6" height="2"/><rect x="5" y="9" width="2" height="2"/></svg></span><b>热饭</b><small lang="en">Dinner</small></button>
+      <button class="chapter" type="button" data-minute="1365" style="--c:#9abaff"><span class="ch-top"><time datetime="22:45">22:45</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="1" width="4" height="2"/><rect x="3" y="3" width="3" height="6"/><rect x="5" y="9" width="4" height="2"/><rect x="8" y="3" width="2" height="2" opacity=".4"/></svg></span><b>入梦</b><small lang="en">Dream</small></button>
+    </nav>
+    <noscript>请启用 JavaScript 以使用透镜。 Enable JavaScript to use the lens.</noscript>
+  </main>
+  <script>
+  "use strict";
+  function workdayStage(scene, minute, x) {
+    const clamp01 = v => Math.min(1, Math.max(0, v));
+    const lerp = (a, b, t) => a + (b - a) * clamp01(t);
+    if (scene === 0) {
+      if (minute < 428) return { pose: "sleep", x: 42, truthX: 78 };
+      if (minute < 436) return { pose: "yawn", x: 88, truthX: 88 };
+      if (minute < 444) {
+        const bx = lerp(88, 122, (minute - 436) / 8);
+        return { pose: "walk", x: bx, truthX: bx };
+      }
+      return { pose: "coffee", x: 122, truthX: 122 };
+    }
+    if (scene === 1) {
+      if (minute < 507) {
+        const bx = lerp(196, 240, (minute - 495) / 12);
+        return { pose: "walk", x: bx, truthX: bx };
+      }
+      if (minute < 556) return { pose: "strap", x: 240, truthX: 240 };
+      const bx = lerp(240, 296, (minute - 556) / 14);
+      return { pose: "walk", x: bx, truthX: bx };
+    }
+    if (scene === 2) {
+      if (minute < 594) {
+        const bx = lerp(296, 334, (minute - 570) / 24);
+        return { pose: "walk", x: bx, truthX: bx };
+      }
+      if (minute < 1080) return { pose: "desk", x: 334, truthX: 344 };
+      const bx = lerp(334, 408, (minute - 1080) / 30);
+      return { pose: "walk", x: bx, truthX: bx };
+    }
+    if (scene === 3) {
+      if (minute < 1128) {
+        const bx = lerp(408, 450, (minute - 1110) / 18);
+        return { pose: "walk", x: bx, truthX: bx };
+      }
+      if (minute < 1212) return { pose: "commute", x: 450, truthX: 450 };
+      const bx = lerp(450, 508, (minute - 1212) / 18);
+      return { pose: "walk", x: bx, truthX: bx };
+    }
+    if (scene === 4) {
+      if (minute >= 1365) return { pose: "sleep", x: 654, truthX: 622 };
+      if (minute < 1257) {
+        const bx = lerp(508, 545, (minute - 1230) / 27);
+        return { pose: "walk", x: bx, truthX: bx };
+      }
+      return { pose: "into-home", x: 545, truthX: 545 };
+    }
+    if (scene === 5) {
+      if (minute >= 480) {
+        const bx = lerp(143, 196, (minute - 480) / 15);
+        return { pose: "walk", x: bx, truthX: bx, walking: true, finished: true };
+      }
+      return { pose: "meal", x: 143, truthX: 143, walking: false, finished: false };
+    }
+    if (scene === 6) return { pose: "meal", x: 343, truthX: 343, walking: false, finished: false };
+    if (scene === 7) return { pose: "rest", x: 358, truthX: 358, walking: false, finished: false };
+    if (scene === 8) {
+      return { pose: "meal", x: 565, truthX: 565, walking: false, finished: minute >= 1340 };
+    }
+    return { pose: "walk", x, truthX: x };
+  }
+  function workdayPose(scene, minute, x) {
+    return workdayStage(scene, minute, x).pose;
+  }
+  const drawWorkdayWorld = (() => {
+  const width = 704;
+  const height = 200;
+  const dawn = [
+    ['#615954','#ba8470','#ddaa8c','#edba9c','#495454','#233b40','#e7b290','#e6cdb2','#b67668','#eeae79'],
+    ['#554954','#faab7f','#ffd093','#ffe2ac','#406364','#1b4148','#ffbd77','#ffe8a6','#cb7779','#ffe177']
+  ];
+  const metro = [
+    ['#55625e','#9babb0','#bec0b0','#dbd4b5','#667c7e','#293b44','#83a69b','#d7d2a4','#6d7173','#cad09f'],
+    ['#356868','#8fccc0','#c6daca','#fff4ba','#608f8b','#1e4653','#7ae3c9','#f4efb4','#5b91ab','#d9f58f']
+  ];
+  const work = [
+    ['#566566','#909b95','#aeb1a4','#d3c5a6','#6a827f','#34474e','#c0a581','#d4c9a6','#747d7e','#d9be83'],
+    ['#476270','#8eaea6','#c6c7ac','#eed1a1','#699c97','#294e58','#ddaf7d','#ffe3a5','#688e98','#ffd480']
+  ];
+  const evening = [
+    ['#494454','#675364','#8b6d72','#bf8c72','#5d6374','#262a3f','#ab816e','#d6a27c','#847184','#e1b283'],
+    ['#443759','#785576','#ad7389','#fca978','#666c93','#2c2d52','#e79280','#ffd08c','#a07eac','#ffce93']
+  ];
+  const night = [
+    ['#2c3c46','#43535b','#596368','#9c8c88','#526570','#23323e','#a2847f','#d4aa88','#826d78','#e7ba93'],
+    ['#30374f','#46536a','#626783','#c4a0ad','#526a87','#242d49','#bc8d9a','#fbcb9b','#a184ad','#ffe1a4']
+  ];
+  const letters = {
+    S: ['111','100','111','001','111'], M: ['101','111','111','101','101'],
+    F: ['111','100','110','100','100'], W: ['101','101','111','111','101'],
+    A: ['010','101','111','101','101'], K: ['101','110','100','110','101'],
+    E: ['111','100','110','100','111'], U: ['101','101','101','101','111'],
+    P: ['110','101','110','100','100'], L: ['100','100','100','100','111'],
+    I: ['111','010','010','010','111'], N: ['1001','1101','1011','1001','1001'],
+    R: ['110','101','110','101','101'], G: ['111','100','101','101','111'],
+    H: ['101','101','111','101','101'], T: ['111','010','010','010','010'],
+    O: ['111','101','101','101','111'], C: ['111','100','100','100','111'],
+    Y: ['101','101','010','010','010'], B: ['110','101','110','101','110'],
+    '0': ['111','101','101','101','111'], '1': ['010','110','010','010','111'],
+    '2': ['111','001','111','100','111'], '5': ['111','100','111','001','111'],
+    '7': ['111','001','010','010','010'], '8': ['111','101','111','101','111']
+  };
+
+  const rect = (ctx, color, x, y, w, h) => {
+    if (w <= 0 || h <= 0) return;
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+  };
+
+  function poly(ctx, color, ...coords) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(coords[0], coords[1]);
+    for (let i = 2; i < coords.length; i += 2) ctx.lineTo(coords[i], coords[i + 1]);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function gradient(ctx, x, y, w, h, start, end) {
+    const paint = ctx.createLinearGradient(x, y, x, y + h);
+    paint.addColorStop(0, start);
+    paint.addColorStop(1, end);
+    rect(ctx, paint, x, y, w, h);
+  }
+
+  function write(ctx, text, x, y, size, color) {
+    let cursor = 0;
+    for (const char of Array.from(text)) {
+      const glyph = letters[char];
+      if (!glyph) { cursor += 3; continue; }
+      const cols = glyph[0].length;
+      for (let row = 0; row < glyph.length; row++) {
+        for (let col = 0; col < cols; col++) {
+          if (glyph[row][col] === '1') rect(ctx, color, x + (cursor + col) * size, y + row * size, size, size);
+        }
+      }
+      cursor += cols + 1;
+    }
+  }
+
+  function glow(emissive, color, x, y, w, h) {
+    if (emissive) rect(emissive, color, x, y, w, h);
+  }
+
+  function floor(ctx, p, type) {
+    const y = 149;
+    rect(ctx, p[5], 0, y, width, 51);
+    rect(ctx, p[0], 0, y, width, 3);
+    rect(ctx, '#ffffff21', 0, y + 3, width, 1);
+    if (type === 'car') {
+      rect(ctx, '#070c162b', 0, 169, width, 2);
+      rect(ctx, '#070c1640', 0, 186, width, 14);
+      rect(ctx, p[4], 0, 187, width, 2);
+      for (let x = 0; x < width; x += 24) rect(ctx, p[0], x, 187, 7, 1);
+      return;
+    }
+    for (const yLine of [160, 176, 195]) rect(ctx, '#09101629', 0, yLine, width, 1);
+    for (let x = -35; x < 750; x += 53) {
+      const drift = (x - 350) * .13;
+      poly(ctx, '#0e202e38', x, y, x + 1, y, x + drift + 2, 200, x + drift, 200);
+    }
+  }
+
+  function skyline(ctx, x, y, w, h, offset, dark, shades, lights) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+    for (let layer = 0; layer < 2; layer++) {
+      const stride = layer ? 26 : 17;
+      const travel = offset * (layer ? 1 : .42);
+      for (let index = -2; index <= w / stride + 2; index++) {
+        const key = index + Math.floor(travel / stride);
+        const building = x + index * stride - (travel % stride);
+        const footprint = stride - 3 + Math.abs(key * 7 % 9);
+        const tall = 12 + Math.abs(key * 131 + layer * 23) % (layer ? 51 : 69);
+        const roof = y + h - tall;
+        rect(ctx, shades[layer], building, roof, footprint, tall);
+        rect(ctx, shades[layer], building + 3, roof - 3, footprint - 8, 3);
+        if (layer && key % 4 === 2) rect(ctx, shades[layer], building + 6, roof - 11, 2, 12);
+        if (layer) {
+          for (let row = roof + 5; row < y + h - 3; row += 8) {
+            for (let col = 3; col < footprint - 4; col += 6) {
+              const signal = (key + row * 3 + col * 13) % 11;
+              if (signal >= (dark ? 3 : 7)) rect(ctx, lights[signal % lights.length], building + col, row, 2, 2);
+            }
+          }
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function plant(ctx, x, y, p, scale = 1) {
+    const s = scale;
+    poly(ctx, p[4], x, y - 5*s, x - 3*s, y - 35*s, x + 1*s, y - 37*s, x + 3*s, y - 4*s);
+    poly(ctx, p[4], x, y - 14*s, x - 18*s, y - 29*s, x - 21*s, y - 38*s, x - 11*s, y - 39*s, x - 4*s, y - 33*s);
+    poly(ctx, p[5], x + 1*s, y - 18*s, x + 10*s, y - 38*s, x + 22*s, y - 43*s, x + 20*s, y - 32*s);
+    poly(ctx, p[4], x + 1*s, y - 13*s, x + 11*s, y - 24*s, x + 24*s, y - 23*s, x + 18*s, y - 16*s);
+    poly(ctx, p[6], x - 12*s, y - 10*s, x + 14*s, y - 10*s, x + 10*s, y + 5*s, x - 8*s, y + 5*s);
+    rect(ctx, p[3], x - 13*s, y - 12*s, 28*s, 3*s);
+  }
+
+  function picture(ctx, p, x, y, inner, emissive) {
+    rect(ctx, '#0a141b42', x + 3, y + 3, 37, 29);
+    rect(ctx, p[0], x, y, 37, 29);
+    rect(ctx, p[7], x + 2, y + 2, 33, 25);
+    rect(ctx, p[5], x + 5, y + 5, 27, 19);
+    write(ctx, 'SMF', x + 8, y + 9, 2, inner ? '#a9ecda' : p[6]);
+    if (inner) glow(emissive, '#116e6b', x + 4, y + 4, 29, 21);
+  }
+
+  function door(ctx, p, x, y, w, h, time) {
+    rect(ctx, p[0], x - 4, y - 4, w + 8, h + 4);
+    rect(ctx, p[4], x - 2, y - 2, w + 4, h + 2);
+    gradient(ctx, x, y, w, h, p[6], p[8]);
+    rect(ctx, '#171e292a', x + 4, y + 4, w - 8, h - 8);
+    rect(ctx, '#ffe1b147', x + 5, y + 5, w - 10, 1);
+    rect(ctx, '#ffe1b12b', x + 5, y + 8, 1, h - 13);
+    for (const py of [16, 42]) rect(ctx, '#0a162321', x + 11, y + py, w - 22, 1);
+    rect(ctx, p[0], x + w - 13, y + h * .54, 7, 9);
+    rect(ctx, p[9], x + w - 15, y + h * .54 + 2, 9, 3);
+    if (time) rect(ctx, time, x, y + h - 2, w, 2);
+  }
+
+  function bed(ctx, p, x, y, w, pillow, rose, occupied = false) {
+    rect(ctx, '#15273451', x - 5, y + 20, w + 13, 5);
+    rect(ctx, p[0], x, y + 8, w, 15);
+    rect(ctx, p[4], x, y + 8, w, 3);
+    rect(ctx, p[0], x + 4, y + 20, 4, 8);
+    rect(ctx, p[0], x + w - 8, y + 20, 4, 8);
+    rect(ctx, p[7], x, y - 3, w, 13);
+    rect(ctx, p[3], x, y + 7, w, 3);
+    // Soft plush pillow nestled near headboard
+    rect(ctx, p[0], pillow - 13, y - 7, 27, 9);
+    rect(ctx, p[8], pillow - 12, y - 6, 25, 8);
+    rect(ctx, p[7], pillow - 11, y - 9, 23, 9);
+    rect(ctx, '#ffffff45', pillow - 9, y - 8, 17, 2);
+    if (!occupied) {
+      // Unoccupied bed: neatly folded or casually tossed-back duvet
+      const quiltX = rose ? x : x + w - 30;
+      const quiltW = rose ? w - 34 : 30;
+      rect(ctx, p[0], quiltX - 1, y, quiltW + 2, 13);
+      rect(ctx, p[8], quiltX, y + 1, quiltW, 11);
+      rect(ctx, p[7], rose ? quiltX + quiltW - 5 : quiltX, y + 1, 5, 11);
+      rect(ctx, '#e6b5a338', quiltX, y + 2, quiltW, 2);
+      for (let col = 4; col < quiltW - 3; col += 6) rect(ctx, '#251c3529', quiltX + col, y + 5, 1, 6);
+    }
+  }
+
+  function apartment(ctx, p, minute, seconds, inner, emissive, actorX) {
+    gradient(ctx, 0, 0, width, 149, p[2], p[1]);
+    poly(ctx, p[0], 0, 0, 704, 0, 704, 19, 0, 32);
+    rect(ctx, p[5], 0, 18, 704, 4);
+    rect(ctx, '#ffffff31', 0, 22, 704, 2);
+    rect(ctx, '#283e413b', 0, 115, 704, 34);
+    for (const x of [5, 213, 228, 577, 690]) {
+      rect(ctx, p[0], x, 25, 3, 124);
+      rect(ctx, '#ffffff42', x + 3, 25, 2, 120);
+    }
+    rect(ctx, p[3], 229, 39, 345, 100);
+    rect(ctx, p[0], 237, 42, 328, 91);
+    gradient(ctx, 242, 47, 318, 81, inner ? '#e99e91' : '#e8b29a', inner ? '#ffdf94' : '#f7d8a3');
+    rect(ctx, '#fff4bc', 424, 68, 32, 33);
+    rect(ctx, '#fff4bc', 430, 62, 20, 43);
+    skyline(ctx, 242, 84, 318, 44, 4, false, ['#d98a75','#987a76'], ['#f3b08d','#e2a68d']);
+    rect(ctx, '#ffd7ad55', 242, 87, 318, 3);
+    for (const x of [323, 398, 472]) {
+      rect(ctx, p[0], x, 47, 3, 81);
+      rect(ctx, p[7], x + 3, 47, 1, 81);
+    }
+    for (let y = 47; y < 81; y += 7) {
+      rect(ctx, p[5], 242, y, 318, 3);
+      rect(ctx, p[6], 242, y + 3, 318, 1);
+    }
+    rect(ctx, '#f4c696', 546, 52, 1, 70);
+    rect(ctx, '#f4c696', 544, 120, 5, 4);
+    rect(ctx, p[7], 230, 129, 344, 5);
+    rect(ctx, p[6], 239, 134, 325, 4);
+    floor(ctx, p);
+    for (let i = 0; i < 4; i++) {
+      poly(ctx, inner ? '#ffd5903a' : '#ffce9a29', 292 + i * 55, 133, 326 + i * 55, 133, 182 + i * 62, 200, 130 + i * 62, 200);
+    }
+    rect(ctx, p[0], 22, 125, 9, 39);
+    rect(ctx, p[6], 20, 124, 13, 3);
+    bed(ctx, p, 22, 147, 79, 43, false, workdayPose(0, minute, actorX) === "sleep");
+    picture(ctx, p, 40, 68, inner, emissive);
+    rect(ctx, p[0], 96, 138, 18, 25);
+    rect(ctx, p[6], 95, 137, 20, 3);
+    const alarmShake = minute < 432 ? Math.round(Math.sin(seconds * 34)) : 0;
+    rect(ctx, p[0], 100 + alarmShake, 129, 10, 7);
+    rect(ctx, inner ? '#ff8d7a' : '#cb877c', 102 + alarmShake, 131, 6, 2);
+    if (inner) glow(emissive, '#742626', 102 + alarmShake, 130, 6, 4);
+    rect(ctx, p[0], 116, 136, 40, 4);
+    rect(ctx, p[6], 115, 135, 42, 2);
+    rect(ctx, p[0], 121, 140, 3, 26);
+    rect(ctx, p[0], 149, 140, 3, 26);
+    if (workdayPose(0, minute, Math.round(actorX)) !== "coffee") {
+      rect(ctx, p[7], 133, 128, 9, 7);
+      rect(ctx, p[7], 142, 129, 3, 4);
+      rect(ctx, p[5], 143, 130, 1, 2);
+      for (let i = 0; i < 3; i++) {
+        const steamY = 124 - ((seconds * 7 + i * 4) % 11);
+        rect(ctx, i % 2 ? '#fff1d176' : '#fff1d19a', 135 + i * 2 + Math.sin(seconds * 2 + i), steamY, 2, 3);
+      }
+    }
+    door(ctx, p, 173, 73, 40, 79, inner ? '#ffc787' : '#bd9980');
+    rect(ctx, p[5], 237, 156, 151, 19);
+    rect(ctx, '#dcb49154', 243, 157, 140, 15);
+    for (let x = 250; x < 378; x += 8) rect(ctx, '#e8c9ac31', x, 160, 4, 8);
+    rect(ctx, p[0], 283, 129, 114, 35);
+    rect(ctx, p[4], 287, 128, 110, 23);
+    rect(ctx, p[5], 286, 138, 112, 12);
+    rect(ctx, p[4], 278, 144, 128, 15);
+    rect(ctx, p[6], 280, 144, 126, 2);
+    rect(ctx, p[4], 277, 137, 7, 20);
+    rect(ctx, p[4], 401, 137, 7, 20);
+    rect(ctx, p[8], 294, 132, 17, 12);
+    rect(ctx, p[3], 315, 133, 15, 11);
+    rect(ctx, p[0], 419, 159, 76, 3);
+    rect(ctx, p[6], 423, 157, 68, 2);
+    rect(ctx, p[0], 428, 162, 3, 12);
+    rect(ctx, p[0], 483, 162, 3, 12);
+    rect(ctx, p[7], 440, 153, 20, 3);
+    rect(ctx, p[8], 445, 150, 15, 3);
+    plant(ctx, 542, 146, p, 1.13);
+    rect(ctx, p[0], 598, 50, 77, 102);
+    rect(ctx, p[1], 603, 56, 67, 88);
+    rect(ctx, p[4], 603, 105, 67, 3);
+    const bookColors = [p[6],p[4],p[2],p[8],p[7]];
+    for (let row = 0; row < 2; row++) {
+      for (let i = 0; i < 9; i++) {
+        const height = 8 + (i * 3 + row * 3) % 12;
+        rect(ctx, bookColors[(i + row) % 5], 609 + i * 6, 105 + row * 38 - height, 4, height);
+      }
+    }
+    rect(ctx, p[0], 600, 92, 72, 3);
+    plant(ctx, 688, 152, p, .72);
+  }
+
+  function trainWindow(ctx, p, x, y, w, h, seconds, isEvening, inner) {
+    rect(ctx, p[0], x - 3, y - 3, w + 6, h + 6);
+    rect(ctx, p[7], x - 2, y + 1, 1, h - 4);
+    if (isEvening) {
+      gradient(ctx, x, y, w, h, inner ? '#34386c' : '#343449', inner ? '#733e79' : '#70556d');
+      skyline(ctx, x, y, w, h, seconds * 10 + x, true, [inner ? '#3d3565' : '#4f465b', '#222c46'], [p[8], p[7], '#9b9db8']);
+      for (let i = 0; i < 9; i++) {
+        const px = x + ((i * 87 + 15) % w);
+        rect(ctx, inner ? '#eaa5e5' : '#a78fa3', px, y + 3 + (i * 13) % 21, 1, 1);
+      }
+      poly(ctx, '#f4b49921', x + 4, y, x + 18, y, x + 45, y + h, x + 39, y + h);
+    } else {
+      gradient(ctx, x, y, w, h, '#334853', inner ? '#4fb7ad' : '#708a8a');
+      rect(ctx, '#233947', x, y + 7, w, 11);
+      rect(ctx, '#e0f0c629', x, y + h - 13, w, 2);
+      for (let i = 0; i < 9; i++) {
+        const line = (i * 53 + x + 50000 - seconds * (24 + i * 2)) % (w + 42) - 37;
+        const start = Math.max(0, line);
+        const end = Math.min(w, line + 30 + i % 4 * 9);
+        const shade = i % 3 === 0 ? p[7] : '#d8ebbd6c';
+        rect(ctx, shade, x + start, y + 12 + (i * 17) % 33, end - start, i % 3 === 0 ? 2 : 1);
+      }
+    }
+    rect(ctx, '#141e2955', x, y + h - 3, w, 3);
+  }
+
+  function bench(ctx, p, x, y, w) {
+    rect(ctx, p[0], x + 3, y + 7, w - 6, 16);
+    rect(ctx, p[4], x, y - 15, w, 15);
+    rect(ctx, p[8], x + 2, y - 15, w - 4, 3);
+    rect(ctx, p[5], x, y, w, 2);
+    rect(ctx, p[4], x, y + 2, w, 6);
+    rect(ctx, '#ffffff28', x + 1, y + 2, w - 2, 1);
+    rect(ctx, p[0], x - 3, y - 10, 3, 19);
+    rect(ctx, p[0], x + w, y - 10, 3, 19);
+    for (let dx = 13; dx < w - 8; dx += 16) rect(ctx, p[0], x + dx, y - 11, 1, 10);
+  }
+
+  function rider(ctx, p, x, y, size, coat, skin, flipped = false) {
+    const d = flipped ? -1 : 1;
+    const s = size;
+    poly(ctx, '#171d2b58', x - 8 * s, y + 1, x + 15 * s, y + 1, x + 17 * s, y + 5, x - 10 * s, y + 5);
+    // Legs & subtle shoes
+    rect(ctx, p[0], x - 5 * s, y - 11 * s, 5 * s, 11 * s);
+    rect(ctx, p[5], x - 4 * s, y - 10 * s, 3 * s, 9 * s);
+    rect(ctx, p[0], x + 2 * s, y - 10 * s, 6 * s, 10 * s);
+    rect(ctx, p[5], x + 3 * s, y - 9 * s, 4 * s, 8 * s);
+    rect(ctx, p[7], x + 3 * s, y - 2 * s, 5 * s, 2 * s);
+    // Coat & shoulders with collar + light rim
+    rect(ctx, p[0], x - 6 * s, y - 25 * s, 15 * s, 16 * s);
+    rect(ctx, coat, x - 5 * s, y - 24 * s, 13 * s, 14 * s);
+    rect(ctx, '#ffffff2c', x - 4 * s, y - 23 * s, 2 * s, 11 * s);
+    rect(ctx, '#0e172638', x + 5 * s, y - 23 * s, 3 * s, 12 * s);
+    rect(ctx, p[7], x - 1 * s, y - 25 * s, 4 * s, 2 * s);
+    // Neck, head & layered hair
+    rect(ctx, skin, x - 1 * s, y - 26 * s, 4 * s, 2 * s);
+    rect(ctx, p[0], x - 5 * s, y - 35 * s, 12 * s, 11 * s);
+    rect(ctx, skin, x - 4 * s, y - 33 * s, 10 * s, 9 * s);
+    rect(ctx, '#ffffff22', x + (d > 0 ? 1 : -4) * s, y - 32 * s, 5 * s, 5 * s);
+    rect(ctx, p[5], x - 5 * s, y - 36 * s, 12 * s, 5 * s);
+    rect(ctx, p[5], x + (d > 0 ? -5 : 3) * s, y - 33 * s, 4 * s, 7 * s);
+    rect(ctx, '#ffffff1f', x - 3 * s, y - 35 * s, 6 * s, 1.5 * s);
+    rect(ctx, p[0], x + (d > 0 ? 3 : -2) * s, y - 29 * s, 1.5 * s, 1.5 * s);
+    // Arm & hand
+    rect(ctx, coat, x + (d > 0 ? 5 : -7) * s, y - 21 * s, 4 * s, 8 * s);
+    rect(ctx, skin, x + (d > 0 ? 6 : -7) * s, y - 14 * s, 3 * s, 3 * s);
+  }
+
+  function carriage(ctx, p, minute, seconds, inner, emissive, isEvening, actorX) {
+    gradient(ctx, 0, 0, width, 149, p[2], p[0]);
+    rect(ctx, p[5], 0, 0, width, 19);
+    poly(ctx, p[1], 0, 17, 704, 17, 695, 31, 12, 31);
+    rect(ctx, p[0], 0, 29, 704, 3);
+    rect(ctx, p[2], 0, 31, 704, 17);
+    rect(ctx, p[4], 0, 126, 704, 23);
+    for (let i = 0; i < 5; i++) {
+      const x = i * 145 + 22;
+      rect(ctx, p[0], x, 12, 91, 7);
+      rect(ctx, p[7], x + 3, 13, 85, 3);
+      rect(ctx, p[3], x + 3, 16, 85, 1);
+      if (inner) glow(emissive, isEvening ? '#59351e' : '#456739', x + 3, 13, 85, 4);
+    }
+    const openings = isEvening ? [[18,115],[166,112],[325,66],[414,92],[534,145]] : [[16,108],[201,93],[344,106],[477,79],[579,107]];
+    for (const [x,w] of openings) trainWindow(ctx, p, x, 57, w, 62, seconds, isEvening, inner);
+    for (const x of isEvening ? [136, 287, 512] : [135, 304, 455, 562]) {
+      const w = isEvening ? (x === 287 ? 33 : 26) : (x === 135 ? 58 : 32);
+      rect(ctx, p[0], x - 2, 47, w + 4, 101);
+      rect(ctx, p[1], x, 49, w, 100);
+      rect(ctx, p[4], x + 2, 52, w - 4, 87);
+      rect(ctx, p[2], x + 3, 54, w - 6, 17);
+      rect(ctx, p[5], x + 4, 58, w - 8, 34);
+      rect(ctx, '#d3dfe141', x + 6, 61, w - 12, 2);
+      rect(ctx, p[0], x + Math.floor(w / 2), 52, 1, 92);
+      rect(ctx, p[3], x + Math.floor(w / 2) - 2, 106, 5, 2);
+      rect(ctx, p[0], x, 139, w, 1);
+      rect(ctx, p[3], x + 2, 144, w - 4, 2);
+    }
+    const routeX = isEvening ? 73 : 369;
+    rect(ctx, p[0], routeX, 22, 226, 21);
+    rect(ctx, isEvening ? '#242637' : '#263e42', routeX + 4, 25, 218, 14);
+    write(ctx, isEvening ? 'NIGHT LINE' : 'MORNING LINE', routeX + 11, 28, 2, p[9]);
+    const dotX = routeX + 121;
+    rect(ctx, p[4], dotX, 32, 84, 1);
+    const station = Math.floor(seconds / 2.2) % 6;
+    for (let index = 0; index < 6; index++) {
+      const x = dotX + index * 16;
+      rect(ctx, index === station ? p[9] : p[8], x, 30, 4, 4);
+      if (inner && index === station) glow(emissive, '#785533', x, 30, 4, 4);
+    }
+    floor(ctx, p, 'car');
+    for (const [x, w] of isEvening ? [[26, 93], [181, 78], [420, 70], [553, 119]] : [[25, 90], [352, 84], [494, 54], [588, 84]]) bench(ctx, p, x, 141, w);
+    const crowd = isEvening ? [[72,.8,p[8]],[221,.96,p[5]],[607,1.18,p[4]]] : [[56,1,p[8]],[89,.92,p[4]],[377,1.06,p[5]],[407,.84,p[8]],[520,.92,p[4]],[622,1.08,p[8]],[654,.83,p[5]]];
+    crowd.forEach(([x, scale, coat], i) => rider(ctx, p, x, i % 3 === 1 ? 166 : 157, scale, coat, i % 2 ? p[6] : p[3], i % 2 === 1));
+    const straps = isEvening ? [54, 89, 191, 229, 364, 435, 476, 593, 630] : [37, 72, 105, 226, 258, 290, 369, 400, 525, 614, 650];
+    rect(ctx, p[4], 13, 72, 678, 2);
+    rect(ctx, p[3], 13, 71, 678, 1);
+    const stage = !isEvening ? workdayStage(1, minute, actorX) : null;
+    const held = stage?.pose === "strap";
+    const sway = Math.round(Math.sin(seconds * 2.4) * 2);
+    const grip = held ? Math.round(stage.x) + 18 + sway : 0;
+    const nearest = held ? 258 : null;
+    straps.forEach((anchor, i) => {
+      const attached = anchor === nearest;
+      const dx = Math.round(Math.sin(seconds * (isEvening ? 1.8 : 3.2) + i * .42) * (isEvening ? 1 : 3));
+      const ringX = attached ? grip : anchor + dx;
+      const ringY = attached ? 100 + Math.round(Math.sin(seconds * 3) * 2) : 98;
+      poly(ctx, p[0], anchor - 1, 73, anchor + 1, 73, ringX + 1, ringY, ringX - 1, ringY);
+      rect(ctx, p[7], ringX - 5, ringY, 10, 10);
+      rect(ctx, p[1], ringX - 3, ringY + 2, 6, 5);
+      rect(ctx, p[0], ringX - 3, ringY + 9, 6, 1);
+    });
+    for (const x of [11, 130, 331, 569, 693]) {
+      if (x === 569 && isEvening) continue;
+      rect(ctx, p[0], x, 47, 3, 119);
+      rect(ctx, p[6], x + 1, 47, 1, 119);
+    }
+  }
+
+  function interpolateColor(from, to, amount) {
+    const source = Number.parseInt(from.slice(1), 16);
+    const target = Number.parseInt(to.slice(1), 16);
+    return '#' + [16, 8, 0].map(shift => {
+      const channel = Math.round((source >> shift & 255) * (1 - amount) + (target >> shift & 255) * amount);
+      return channel.toString(16).padStart(2, '0');
+    }).join('');
+  }
+
+  function officeDesk(ctx, p, x, y, w, active, main, inner, seconds, minute, emissive) {
+    const center = x + w / 2;
+    rect(ctx, '#121a294d', x + 4, y + 30, w - 7, 6);
+    rect(ctx, p[0], x + 3, y + 4, 5, 33);
+    rect(ctx, p[0], x + w - 8, y + 4, 5, 33);
+    rect(ctx, p[4], x + 8, y + 7, w - 16, 4);
+    rect(ctx, p[0], x, y, w, 5);
+    rect(ctx, p[6], x, y - 2, w, 2);
+    const screenW = main ? 38 : 25;
+    const screenH = main ? 23 : 17;
+    const displayY = y - screenH - (main ? 27 : 8);
+    rect(ctx, p[4], center - 2, displayY + screenH, 4, y - displayY - screenH - 1);
+    rect(ctx, p[5], center - screenW / 2 - 1, displayY - 1, screenW + 2, screenH + 2);
+    rect(ctx, active ? inner && main ? '#3c7779' : '#526972' : '#46565b', center - screenW / 2 + 1, displayY + 1, screenW - 2, screenH - 2);
+    rect(ctx, p[0], center - 7, y - 2, 14, 1);
+    if (active) {
+      for (let i = 0; i < (main ? 5 : 3); i++) {
+        rect(ctx, i % 2 ? '#dfa68a' : '#9bc2b8', center - screenW / 2 + 4 + i % 3, displayY + 5 + i * 3, 6 + i * 7 % 10, 1);
+        rect(ctx, '#cfcca9', center - screenW / 2 + 16 + i % 3, displayY + 5 + i * 3, 5 + i * 3 % 7, 1);
+      }
+      if (main) rect(ctx, Math.sin(seconds * 6) > 0 ? p[7] : '#526972', center - 10, displayY + 19, 3, 1);
+    }
+    if (main) {
+      const mugX = x + 51;
+      rect(ctx, p[0], mugX - 1, y - 9, 10, 8);
+      rect(ctx, p[7], mugX, y - 8, 7, 6);
+      rect(ctx, '#8cd0bd', mugX + 1, y - 7, 5, 2);
+      rect(ctx, p[7], mugX + 7, y - 7, 2, 4);
+      if (minute < 960) {
+        for (let i = 0; i < 3; i++) {
+          const sy = y - 12 - ((seconds * 6 + i * 4) % 11);
+          rect(ctx, inner ? '#f5fff3b8' : '#f2eedc8c', mugX + i * 2 + Math.round(Math.sin(seconds * 2.2 + i)), sy, 2, 3);
+        }
+      }
+      const lampX = x + w - 12;
+      rect(ctx, p[5], lampX - 3, y - 4, 12, 2);
+      poly(ctx, p[5], lampX + 2, y - 3, lampX + 1, y - 15, lampX + 6, y - 28, lampX + 8, y - 27, lampX + 3, y - 14, lampX + 4, y - 3);
+      poly(ctx, p[0], lampX - 5, y - 23, lampX - 3, y - 29, lampX + 5, y - 30, lampX + 9, y - 24);
+      if (minute >= 1020) {
+        poly(ctx, '#f9be7154', lampX - 5, y - 23, lampX + 9, y - 23, lampX + 14, y - 1, lampX - 19, y - 1);
+        rect(ctx, p[9], lampX - 5, y - 24, 13, 2);
+        if (inner) glow(emissive, '#684820', lampX - 6, y - 24, 14, 5);
+      }
+    } else if (active) {
+      rider(ctx, p, x + w * .72, y + 23, .72, p[8], p[7], x > 350);
+    } else {
+      rect(ctx, p[5], x + w * .73, y - 5, 10, 20);
+      rect(ctx, p[4], x + w * .73, y - 5, 10, 3);
+    }
+  }
+
+  function office(ctx, p, minute, seconds, inner, emissive) {
+    gradient(ctx, 0, 0, width, 150, p[2], p[1]);
+    rect(ctx, p[5], 0, 0, width, 20);
+    poly(ctx, p[0], 0, 17, 704, 17, 675, 31, 25, 31);
+    for (const x of [58, 248, 440, 618]) {
+      rect(ctx, p[7], x, 22, 63, 2);
+      rect(ctx, p[1], x - 4, 24, 71, 2);
+    }
+    const sunset = Math.min(1, Math.max(0, (minute - 860) / 175));
+    const dusk = Math.min(1, Math.max(0, (minute - 1030) / 80));
+    const noon = Math.min(1, Math.max(0, (minute - 570) / 150));
+    const dayTop = interpolateColor(inner ? '#67babe' : '#79a3ab', inner ? '#8cd1c3' : '#97b8be', noon);
+    const dayHorizon = interpolateColor('#d2e1c5', '#eee0b7', noon);
+    const lateTop = interpolateColor('#c77d83', '#4c627c', dusk);
+    const lateHorizon = interpolateColor('#ffc38c', '#9e7784', dusk);
+    const top = sunset < 1 ? interpolateColor(dayTop, '#c77d83', sunset) : lateTop;
+    const horizon = sunset < 1 ? interpolateColor(dayHorizon, '#ffc38c', sunset) : lateHorizon;
+    rect(ctx, p[0], 18, 35, 668, 91);
+    gradient(ctx, 21, 38, 662, 84, top, horizon);
+    if (sunset > .15) {
+      const sunX = 542 + sunset * 14;
+      const sunY = 47 + sunset * 34;
+      rect(ctx, '#ffde9d', sunX, sunY, 20, 14);
+      rect(ctx, '#ffde9d', sunX + 4, sunY - 4, 12, 22);
+    }
+    skyline(ctx, 21, 72, 662, 50, 4, dusk > .3, [interpolateColor('#9fb2ad', '#5b5d78', sunset), interpolateColor('#748c94', '#4e5268', sunset)], ['#dbb88f', '#d3d1a6']);
+    for (let x = 22; x < 684; x += 83) {
+      rect(ctx, p[0], x, 37, 3, 87);
+      rect(ctx, '#e9e1c55c', x + 3, 37, 1, 86);
+      poly(ctx, '#fff6da19', x + 10, 38, x + 21, 38, x + 48, 122, x + 44, 122);
+    }
+    rect(ctx, p[3], 17, 123, 671, 2);
+    rect(ctx, p[0], 0, 130, 704, 2);
+    floor(ctx, p);
+    rect(ctx, p[1], 283, 31, 14, 94);
+    rect(ctx, p[3], 284, 31, 1, 94);
+    rect(ctx, p[0], 282, 47, 16, 14);
+    rect(ctx, p[7], 284, 49, 12, 10);
+    const hourAngle = (minute % 720) / 720 * Math.PI * 2;
+    const minAngle = (minute % 60) / 60 * Math.PI * 2;
+    poly(ctx, p[0], 290, 54, 290 + Math.sin(minAngle) * 4.5, 54 - Math.cos(minAngle) * 4.2, 291, 54);
+    poly(ctx, p[5], 290, 54, 290 + Math.sin(hourAngle) * 3, 54 - Math.cos(hourAngle) * 2.8, 291, 55);
+    rect(ctx, p[0], 289, 53, 2, 2);
+    officeDesk(ctx, p, 74, 135, 58, minute < 1058, false, inner, seconds, minute);
+    officeDesk(ctx, p, 146, 145, 71, minute < 1039, false, inner, seconds, minute);
+    officeDesk(ctx, p, 318, 134, 78, true, true, inner, seconds, minute, emissive);
+    officeDesk(ctx, p, 461, 139, 59, minute < 1032, false, inner, seconds, minute);
+    officeDesk(ctx, p, 543, 149, 70, minute < 1074, false, inner, seconds, minute);
+    plant(ctx, 30, 150, p, 1.15);
+    plant(ctx, 659, 148, p, 1.22);
+  }
+
+  function home(ctx, p, minute, seconds, inner, emissive) {
+    const off = minute >= 1365;
+    gradient(ctx, 0, 0, width, 149, p[2], p[1]);
+    rect(ctx, p[5], 0, 0, width, 22);
+    rect(ctx, p[4], 0, 22, width, 4);
+    rect(ctx, p[0], 0, 132, width, 18);
+    for (const x of [21, 371, 473, 552, 688]) rect(ctx, '#17233769', x, 26, 2, 105);
+    rect(ctx, p[0], 42, 43, 319, 90);
+    gradient(ctx, 48, 48, 307, 76, inner ? '#292448' : '#2d374d', inner ? '#625478' : '#596271');
+    for (let i = 0; i < 26; i++) {
+      const x = 49 + (i * 39 + 5) % 302;
+      const y = 51 + (i * 17) % 46;
+      rect(ctx, (i + Math.round(seconds * 2)) % 5 === 0 ? p[7] : '#d3c4e18d', x, y, i % 7 === 0 ? 2 : 1, 1);
+    }
+    poly(ctx, '#efd2a0', 222, 57, 214, 57, 208, 63, 207, 70, 210, 76, 216, 80, 225, 79, 229, 74, 220, 75, 215, 70, 214, 64);
+    skyline(ctx, 48, 86, 307, 38, 6, true, ['#485369','#333f57'], [p[7],p[8],'#8c9eb1']);
+    for (const x of [52, 118, 198, 273, 347]) {
+      rect(ctx, p[0], x, 47, 3, 78);
+      rect(ctx, p[4], x + 3, 47, 1, 78);
+    }
+    rect(ctx, p[0], 48, 92, 307, 2);
+    rect(ctx, p[6], 42, 125, 319, 4);
+    for (let x = 43; x < 78; x += 8) {
+      poly(ctx, x % 3 === 0 ? p[0] : p[8], x, 43, x + 8, 43, x + 6, 81, x - 3, 121, x - 11, 122, x - 5, 85);
+    }
+    for (let x = 331; x < 364; x += 7) {
+      poly(ctx, x % 3 === 0 ? p[0] : p[8], x, 44, x + 7, 44, x + 8, 83, x + 15, 122, x + 8, 122, x + 1, 86);
+    }
+    floor(ctx, p);
+    door(ctx, p, 496, 68, 42, 84, off ? '' : '#d5a685');
+    rect(ctx, p[4], 458, 154, 103, 14);
+    rect(ctx, p[8], 464, 155, 90, 11);
+    for (let x = 471; x < 550; x += 8) rect(ctx, p[6], x, 158, 4, 4);
+    rect(ctx, p[0], 90, 132, 140, 29);
+    rect(ctx, p[8], 89, 128, 141, 18);
+    rect(ctx, p[4], 89, 144, 141, 13);
+    rect(ctx, p[6], 90, 144, 139, 2);
+    rect(ctx, p[8], 82, 138, 10, 19);
+    rect(ctx, p[8], 224, 138, 10, 19);
+    rect(ctx, p[6], 97, 132, 16, 12);
+    rect(ctx, p[1], 204, 132, 14, 12);
+    rect(ctx, p[0], 133, 169, 123, 5);
+    rect(ctx, p[8], 137, 166, 115, 4);
+    rect(ctx, p[0], 141, 174, 4, 7);
+    rect(ctx, p[0], 245, 174, 4, 7);
+    rect(ctx, p[7], 174, 163, 18, 3);
+    rect(ctx, p[4], 177, 160, 14, 3);
+    plant(ctx, 298, 146, p, .9);
+    rect(ctx, p[0], 388, 99, 59, 51);
+    rect(ctx, p[8], 385, 97, 65, 3);
+    for (const y of [105, 120, 135]) {
+      rect(ctx, p[1], 392, y, 51, 11);
+      rect(ctx, p[6], 412, y + 4, 9, 1);
+    }
+    rect(ctx, p[0], 394, 84, 14, 14);
+    rect(ctx, p[4], 397, 87, 8, 7);
+    picture(ctx, p, 634, 56, inner && !off, emissive);
+    rect(ctx, p[0], 676, 125, 8, 37);
+    rect(ctx, p[8], 673, 123, 14, 3);
+    rect(ctx, p[0], 567, 137, 23, 25);
+    rect(ctx, p[6], 565, 135, 27, 3);
+    rect(ctx, p[4], 573, 142, 11, 2);
+    rect(ctx, p[6], 578, 121, 2, 13);
+    rect(ctx, p[4], 571, 133, 16, 2);
+    if (!off) {
+      const light = ctx.createRadialGradient(579, 119, 1, 579, 121, 82);
+      light.addColorStop(0, '#ffb77562');
+      light.addColorStop(1, '#ffae6500');
+      rect(ctx, light, 494, 39, 167, 155);
+    }
+    poly(ctx, off ? p[1] : p[7], 572, 111, 585, 111, 590, 123, 567, 123);
+    if (!off) {
+      rect(ctx, p[9], 567, 122, 23, 1);
+      if (inner) glow(emissive, '#8b5325', 571, 113, 16, 10);
+    }
+    bed(ctx, p, 591, 148, 90, 656, true, off);
+    rect(ctx, p[0], 575, 174, 122, 4);
+    rect(ctx, p[8], 578, 173, 117, 2);
+    if (off) rect(ctx, inner ? '#161d342f' : '#121b3154', 0, 0, width, height);
+  }
+
+  function extraKitchen(ctx, scene, minute, seconds, inner, emissive, actorX) {
+    const breakfast = scene === 5;
+    const p = breakfast ? (inner
+      ? ['#444b4f','#d9a082','#ffdbac','#f4bd76','#588f83','#304952','#c49b7c','#f9e4ab','#af7771','#ffe7a1']
+      : ['#474f4f','#b79379','#dec09c','#c7a47c','#6e8980','#354950','#a9917a','#e1cdaa','#a17670','#e7cb9b']) : (inner
+      ? ['#433b55','#7e5971','#ab777a','#c89a76','#7b7491','#2c344e','#b98579','#ffd49c','#a06d83','#ffe2ab']
+      : ['#3d3849','#675663','#8e7073','#a48271','#6f7181','#2c3547','#9a7b77','#e1ba96','#876f80','#dfb788']);
+    const tableX = breakfast ? 157 : 579;
+    const tableW = breakfast ? 77 : 83;
+    const lightX = breakfast ? 195 : 621;
+    const engaged = !workdayStage(scene, minute, actorX).walking;
+
+    gradient(ctx, 0, 0, width, 149, p[2], p[1]);
+    poly(ctx, p[0], 0, 0, width, 0, width, 18, 0, 29);
+    rect(ctx, p[5], 0, 18, width, 4);
+    rect(ctx, '#f5dab840', 0, 22, width, 1);
+    rect(ctx, '#2d30432c', 0, 113, width, 37);
+    rect(ctx, p[0], 0, 116, width, 3);
+    rect(ctx, '#ffdfb92a', 0, 119, width, 2);
+    for (const x of [12, 300, 476, 687]) {
+      rect(ctx, p[0], x, 27, 3, 122);
+      rect(ctx, '#e6c1a338', x + 3, 27, 1, 119);
+    }
+
+    const windowX = breakfast ? 32 : 35;
+    const windowW = breakfast ? 249 : 223;
+    rect(ctx, p[3], windowX - 7, 38, windowW + 14, 73);
+    rect(ctx, p[0], windowX - 3, 42, windowW + 6, 63);
+    gradient(ctx, windowX, 46, windowW, 55, breakfast ? (inner ? '#e0a498' : '#d9ada0') : (inner ? '#524673' : '#535268'), breakfast ? '#f6d69c' : '#96738b');
+    if (breakfast) {
+      const sunX = 91 + Math.min(15, Math.max(0, (minute - 440) * .4));
+      rect(ctx, '#fff0ae', sunX - 9, 57, 19, 21);
+      rect(ctx, '#fff0ae', sunX - 13, 61, 27, 13);
+      rect(ctx, '#e3b991', windowX, 78, windowW, 2);
+      skyline(ctx, windowX, 78, windowW, 23, 7, false, ['#b48d82','#8d8780'], ['#e3bca0','#c3a08e']);
+    } else {
+      poly(ctx, '#f2d4a6', 172, 52, 164, 51, 158, 56, 157, 62, 161, 67, 168, 68, 173, 65, 166, 65, 163, 61, 165, 55);
+      for (let i = 0; i < 17; i++) {
+        const starX = windowX + 9 + (i * 37) % (windowW - 18);
+        const starY = 50 + (i * 11) % 28;
+        rect(ctx, i % 3 ? '#bba7c9' : '#ebc2a8', starX, starY, i % 5 ? 1 : 2, 1);
+      }
+      skyline(ctx, windowX, 71, windowW, 30, 18, true, ['#675c78','#43455c'], ['#af89a0','#e0ae8e','#c0a0ba']);
+    }
+    for (const bar of [.28, .65]) {
+      const x = windowX + windowW * bar;
+      rect(ctx, p[0], x, 45, 4, 57);
+      rect(ctx, p[3], x + 4, 45, 1, 57);
+    }
+    rect(ctx, p[4], windowX - 7, 81, windowW + 13, 2);
+    rect(ctx, p[7], windowX - 8, 103, windowW + 16, 4);
+    rect(ctx, p[6], windowX - 5, 107, windowW + 10, 3);
+    if (breakfast) {
+      for (let y = 46; y < 61; y += 5) {
+        rect(ctx, p[0], windowX, y, windowW, 2);
+        rect(ctx, '#fff4c678', windowX, y + 2, windowW, 1);
+      }
+    } else {
+      poly(ctx, p[8], 29, 37, 72, 37, 68, 72, 58, 106, 26, 106);
+      poly(ctx, p[8], 230, 37, 264, 37, 267, 106, 240, 106, 232, 73);
+      rect(ctx, p[6], 28, 102, 29, 2);
+      rect(ctx, p[6], 240, 102, 25, 2);
+    }
+
+    floor(ctx, p);
+    if (breakfast) {
+      for (let i = 0; i < 3; i++) {
+        poly(ctx, inner ? '#fff0a52e' : '#ffdbab25', 52 + i * 63, 109, 66 + i * 63, 109, 115 + i * 74, 200, 89 + i * 74, 200);
+      }
+      picture(ctx, p, 263, 49, inner, emissive);
+      door(ctx, p, 649, 63, 34, 89, inner ? '#efd287' : '#bc9d79');
+      plant(ctx, 56, 152, p, .93);
+    } else {
+      picture(ctx, p, 518, 56, inner, emissive);
+      door(ctx, p, 460, 65, 43, 87, inner ? '#d79887' : '#937d87');
+      plant(ctx, 279, 147, p, 1.07);
+    }
+
+    const counterX = breakfast ? 329 : 108;
+    const counterW = breakfast ? 272 : 192;
+    rect(ctx, '#121d2c38', counterX - 3, 158, counterW + 6, 5);
+    rect(ctx, p[0], counterX, 119, counterW, 38);
+    rect(ctx, p[4], counterX + 2, 123, counterW - 4, 29);
+    rect(ctx, p[3], counterX - 4, 117, counterW + 8, 4);
+    rect(ctx, p[7], counterX - 3, 116, counterW + 6, 1);
+    for (let i = 0; i < 5; i++) {
+      const x = counterX + i * counterW / 5 + 5;
+      rect(ctx, p[0], x, 126, counterW / 5 - 9, 23);
+      rect(ctx, p[4], x + 1, 127, counterW / 5 - 11, 21);
+      rect(ctx, p[7], x + 5, 130, 11, 1);
+    }
+
+    const shelfX = breakfast ? 347 : 311;
+    rect(ctx, p[0], shelfX, 70, 114, 5);
+    rect(ctx, p[6], shelfX - 2, 69, 118, 2);
+    for (let i = 0; i < 4; i++) {
+      const x = shelfX + 9 + i * 26;
+      const jarH = 11 + i % 3 * 3;
+      rect(ctx, p[0], x, 70 - jarH, 13, jarH);
+      rect(ctx, i % 2 ? p[7] : p[8], x + 2, 72 - jarH, 9, jarH - 3);
+      rect(ctx, p[3], x + 2, 68 - jarH, 9, 2);
+    }
+    rect(ctx, p[4], shelfX + 7, 75, 2, 8);
+    rect(ctx, p[4], shelfX + 104, 75, 2, 8);
+    if (breakfast) {
+      rect(ctx, p[0], 511, 55, 87, 53);
+      rect(ctx, p[4], 515, 58, 80, 46);
+      rect(ctx, p[5], 555, 59, 2, 45);
+      rect(ctx, p[3], 549, 81, 2, 7);
+      rect(ctx, p[3], 562, 81, 2, 7);
+      rect(ctx, p[7], 462, 103, 22, 13);
+      rect(ctx, p[0], 464, 101, 18, 3);
+      rect(ctx, p[4], 472, 108, 7, 4);
+      rect(ctx, p[3], 371, 111, 31, 5);
+      rect(ctx, p[8], 375, 107, 16, 4);
+      rect(ctx, p[7], 390, 108, 8, 3);
+    } else {
+      rect(ctx, p[0], 306, 91, 93, 3);
+      rect(ctx, p[6], 308, 90, 90, 1);
+      for (let i = 0; i < 4; i++) {
+        const x = 320 + i * 20;
+        rect(ctx, p[0], x, 93, 2, 17 - i % 2 * 4);
+        rect(ctx, i % 2 ? p[7] : p[5], x - 3, 104 - i % 2 * 2, 7, 8 - i % 2 * 3);
+      }
+      rect(ctx, p[0], 217, 110, 30, 6);
+      rect(ctx, p[6], 222, 104, 25, 7);
+      rect(ctx, p[0], 220, 102, 29, 2);
+      rect(ctx, p[3], 231, 100, 8, 2);
+      for (let i = 0; i < 3; i++) {
+        const y = 95 - (seconds * 7 + i * 4) % 19;
+        rect(ctx, '#ffe3c277', 226 + i * 6 + Math.sin(seconds * 2 + i), y, 2, 3);
+      }
+    }
+
+    const shadeY = breakfast ? 57 : 63;
+    rect(ctx, p[0], lightX, 23, 2, shadeY - 23);
+    if (!breakfast || inner) {
+      const light = ctx.createRadialGradient(lightX, shadeY + 5, 2, lightX, shadeY + 22, engaged ? 84 : 75);
+      light.addColorStop(0, inner ? '#ffcb7a71' : '#f8bc784e');
+      light.addColorStop(1, '#ffbd7800');
+      rect(ctx, light, lightX - 93, shadeY - 9, 186, 133);
+      if (inner) glow(emissive, '#98624b', lightX - 8, shadeY + 7, 16, 3);
+    }
+    poly(ctx, p[0], lightX - 8, shadeY - 4, lightX + 8, shadeY - 4, lightX + 16, shadeY + 7, lightX - 16, shadeY + 7);
+    poly(ctx, breakfast ? p[4] : p[8], lightX - 7, shadeY - 3, lightX + 7, shadeY - 3, lightX + 13, shadeY + 5, lightX - 13, shadeY + 5);
+    rect(ctx, p[9], lightX - 10, shadeY + 7, 21, 1);
+
+    rect(ctx, '#141e2a46', tableX - 6, 171, tableW + 13, 6);
+    rect(ctx, p[0], tableX + 4, 139, 4, 34);
+    rect(ctx, p[0], tableX + tableW - 8, 139, 4, 34);
+    rect(ctx, p[6], tableX + 5, 144, 1, 26);
+    rect(ctx, p[6], tableX + tableW - 7, 144, 1, 26);
+    rect(ctx, p[0], tableX, 134, tableW, 7);
+    rect(ctx, p[6], tableX, 134, tableW, 2);
+    rect(ctx, p[3], tableX + 1, 134, tableW - 2, 1);
+    rect(ctx, p[8], tableX + 38, 138, tableW - 49, 1);
+    const pitcherX = tableX + tableW - 19;
+    rect(ctx, p[0], pitcherX, 119, 12, 15);
+    rect(ctx, breakfast ? p[4] : p[8], pitcherX + 1, 120, 9, 12);
+    rect(ctx, p[7], pitcherX + 2, 124, 2, 7);
+    rect(ctx, p[0], pitcherX + 10, 122, 4, 8);
+    rect(ctx, p[6], pitcherX + 11, 124, 2, 4);
+    rect(ctx, p[7], pitcherX - 16, 132, 13, 2);
+  }
+
+  function extraDayroom(ctx, scene, minute, seconds, inner, emissive, actorX) {
+    const lunch = scene === 6;
+    const p = lunch
+      ? inner
+        ? ['#654e41','#b0bc91','#d5d6a8','#f5db9e','#618b75','#555c4c','#da9563','#fff0b1','#97ab7d','#ffdc79']
+        : ['#615748','#a1a88d','#c7c5a2','#e2cc9a','#6d8776','#50574c','#b98865','#f0deb1','#86987a','#e6be74']
+      : inner
+        ? ['#41455e','#6e7890','#8496a4','#b9b497','#65898d','#394b62','#966f8c','#f2ceaa','#7e86a6','#fbe1b3']
+        : ['#474a5c','#6f7788','#939ba4','#bab7a1','#697e86','#404c5b','#82748a','#dac3a5','#767d92','#e6c392'];
+
+    function pendant(x, y, warm) {
+      rect(ctx, p[0], x - 1, 25, 2, y - 25);
+      rect(ctx, p[6], x + 1, 28, 1, y - 28);
+      poly(ctx, p[0], x - 13, y + 9, x - 5, y, x + 6, y, x + 13, y + 9);
+      rect(ctx, warm ? p[6] : p[4], x - 6, y + 1, 13, 3);
+      rect(ctx, p[7], x - 11, y + 8, 22, 2);
+      if (inner) glow(emissive, warm ? '#9d6424' : '#63495a', x - 10, y + 8, 20, 3);
+    }
+
+    function shelf(x, y, w) {
+      rect(ctx, p[0], x, y, w, 4);
+      rect(ctx, p[6], x + 1, y, w - 2, 1);
+      rect(ctx, p[0], x + 6, y + 4, 3, 8);
+      rect(ctx, p[0], x + w - 10, y + 4, 3, 8);
+    }
+
+    gradient(ctx, 0, 0, width, 149, p[2], p[1]);
+    rect(ctx, p[5], 0, 0, width, 20);
+    poly(ctx, p[0], 0, 18, 704, 18, 687, 29, 17, 29);
+    rect(ctx, p[3], 25, 26, 653, 1);
+    for (const x of [54, 214, 474, 612]) {
+      rect(ctx, '#1a253729', x, 29, 1, 120);
+      rect(ctx, '#ffffff28', x + 1, 29, 1, 120);
+    }
+
+    if (lunch) {
+      rect(ctx, p[0], 220, 37, 267, 75);
+      gradient(ctx, 223, 40, 261, 68, inner ? '#90c4ae' : '#9cbcb0', inner ? '#f2d8a0' : '#dac9a1');
+      const sunX = 370 + Math.max(0, Math.min(7, (minute - 720) * .18));
+      rect(ctx, inner ? '#fbebb2' : '#f1deb1', sunX - 5, 48, 10, 16);
+      rect(ctx, inner ? '#fbebb2' : '#f1deb1', sunX - 8, 51, 16, 10);
+      skyline(ctx, 223, 80, 261, 28, 3, false, ['#a0ac86', '#879a80'], ['#d8c790','#c1ba90']);
+      for (const x of [223, 288, 353, 418, 481]) {
+        rect(ctx, p[0], x, 40, 2, 69);
+        rect(ctx, '#fff8ca73', x + 2, 40, 1, 68);
+      }
+      rect(ctx, p[3], 217, 111, 273, 3);
+      if (inner) glow(emissive, '#7b6431', sunX - 6, 50, 12, 11);
+      rect(ctx, p[4], 0, 116, width, 33);
+      for (let y = 119; y < 148; y += 8) {
+        rect(ctx, '#182e2d57', 0, y, width, 1);
+        for (let x = (y % 3) * 5; x < width; x += 16) rect(ctx, '#e7e4b03e', x, y + 1, 1, 7);
+      }
+      floor(ctx, p);
+      poly(ctx, inner ? '#fbe5a340' : '#f0dba137', 287, 112, 376, 113, 470, 194, 283, 194);
+      poly(ctx, '#fff0b532', 371, 113, 374, 113, 459, 194, 452, 194);
+
+      for (const [x, sign] of [[44, 'MENU'], [548, 'LUNCH']]) {
+        rect(ctx, '#111d2440', x + 3, 46, 102, 34);
+        rect(ctx, p[0], x, 43, 102, 34);
+        rect(ctx, p[6], x + 1, 44, 100, 3);
+        rect(ctx, p[5], x + 4, 48, 94, 25);
+        write(ctx, sign, x + 10, 53, 2, p[7]);
+        rect(ctx, p[8], x + 53, 53, 33, 2);
+        rect(ctx, p[8], x + 53, 59, 23, 2);
+        rect(ctx, p[3], x + 53, 65, 29, 1);
+      }
+      pendant(261, 48, true);
+      pendant(442, 48, true);
+
+      for (const [x, counterW] of [[22, 176], [506, 178]]) {
+        rect(ctx, p[0], x, 110, counterW, 45);
+        rect(ctx, p[8], x + 5, 118, counterW - 10, 30);
+        rect(ctx, p[4], x + 5, 137, counterW - 10, 11);
+        for (let dx = 12; dx < counterW - 10; dx += 24) {
+          rect(ctx, p[4], x + dx, 120, 1, 17);
+          rect(ctx, p[3], x + dx + 2, 124, 15, 1);
+        }
+        rect(ctx, p[6], x - 3, 106, counterW + 6, 5);
+        rect(ctx, p[3], x - 3, 106, counterW + 6, 2);
+        rect(ctx, '#20392e4d', x + 20, 81, 119, 25);
+        rect(ctx, '#dbddbd70', x + 21, 82, 117, 17);
+        rect(ctx, p[0], x + 19, 80, 2, 26);
+        rect(ctx, p[0], x + 137, 80, 2, 26);
+        rect(ctx, p[3], x + 20, 80, 118, 2);
+        for (let t = 29; t <= 118; t += 28) {
+          rect(ctx, p[0], x + t, 98, 21, 6);
+          rect(ctx, p[7], x + t, 97, 21, 1);
+          rect(ctx, t % 3 ? p[6] : p[8], x + t + 4, 94, 11, 3);
+        }
+        poly(ctx, '#fff8c636', x + 27, 82, x + 36, 82, x + 26, 102, x + 22, 102);
+      }
+
+      function table(x, y, w, main) {
+        rect(ctx, '#17221e46', x + 3, y + 41, w - 3, 4);
+        rect(ctx, p[0], x + 7, y + 5, 4, 36);
+        rect(ctx, p[0], x + w - 13, y + 5, 4, 36);
+        rect(ctx, p[6], x + 5, y + 6, 2, 32);
+        rect(ctx, p[6], x + w - 15, y + 6, 2, 32);
+        rect(ctx, p[0], x, y, w, 6);
+        rect(ctx, p[6], x, y - 2, w, 4);
+        rect(ctx, p[3], x + 1, y - 2, w - 2, 1);
+        rect(ctx, p[4], x + w - 19, y - 9, 8, 7);
+        rect(ctx, p[7], x + w - 19, y - 10, 8, 2);
+        if (main) {
+          rect(ctx, p[8], x + 29, y - 4, 21, 2);
+          rect(ctx, p[7], x + 32, y - 4, 9, 1);
+          rect(ctx, p[4], x + 56, y - 12, 5, 10);
+          rect(ctx, p[7], x + 56, y - 13, 5, 1);
+        }
+      }
+      rider(ctx, p, 223, 151, 1.02, '#789085', '#baa684');
+      rider(ctx, p, 486, 155, 1.04, '#b58d72', '#ceb290', true);
+      table(183, 132, 74, false);
+      table(455, 136, 71, false);
+      rect(ctx, '#202b214a', 319, 173, 35, 4);
+      table(355, 135, 76, true);
+      plant(ctx, 698, 159, p, .87);
+      if (inner) {
+        for (let i = 0; i < 5; i++) {
+          const mx = 360 + i * 8;
+          const my = 93 + (i * 7 % 16) + Math.sin(seconds * 2 + i) * 2;
+          rect(ctx, i % 2 ? p[7] : p[9], mx, my, 2 + i % 2, 1);
+        }
+      }
+      return;
+    }
+
+    rect(ctx, p[0], 192, 44, 304, 72);
+    gradient(ctx, 195, 47, 298, 65, inner ? '#689397' : '#829b9e', inner ? '#b0b6a5' : '#adb7ad');
+    skyline(ctx, 195, 85, 298, 27, 4, false, ['#929b9b','#758a91'], ['#d0c3a6', '#adb4a0']);
+    for (const x of [195, 294, 393, 490]) rect(ctx, p[0], x, 47, 3, 66);
+    rect(ctx, p[0], 197, 46, 294, 4);
+    for (let y = 50; y < 101; y += 7) {
+      rect(ctx, p[3], 197, y, 294, 3);
+      rect(ctx, '#101e2e64', 197, y + 3, 294, 2);
+    }
+    rect(ctx, p[0], 487, 49, 1, 63);
+    rect(ctx, p[3], 486, 109, 3, 6);
+    rect(ctx, p[6], 189, 114, 310, 3);
+    rect(ctx, p[0], 0, 143, width, 3);
+    floor(ctx, p);
+    poly(ctx, inner ? '#fff1c71f' : '#fff0bd18', 276, 110, 316, 110, 389, 182, 320, 182);
+
+    rect(ctx, p[0], 31, 68, 118, 83);
+    rect(ctx, p[4], 37, 73, 106, 69);
+    for (const y of [83, 106, 128]) {
+      shelf(34, y + 11, 114);
+      for (let i = 0; i < 7; i++) {
+        const h = 5 + (i * 9 + y) % 6;
+        rect(ctx, [p[8],p[6],p[3]][i % 3], 44 + i * 8, y + 11 - h, 5 + i % 2, h);
+        rect(ctx, '#f2dcc052', 45 + i * 8, y + 12 - h, 3, 1);
+      }
+    }
+    rect(ctx, p[3], 28, 67, 124, 3);
+    rect(ctx, p[0], 534, 51, 64, 29);
+    rect(ctx, p[3], 537, 54, 58, 23);
+    rect(ctx, p[8], 540, 57, 52, 17);
+    write(ctx, 'REST', 551, 61, 2, p[7]);
+    for (const x of [570, 621, 673]) {
+      rect(ctx, p[0], x, 91, 44, 61);
+      rect(ctx, p[4], x + 3, 94, 38, 54);
+      rect(ctx, p[2], x + 4, 95, 1, 51);
+      for (let j = 0; j < 3; j++) rect(ctx, p[0], x + 17, 103 + j * 3, 12, 1);
+      rect(ctx, p[3], x + 30, 122, 5, 2);
+    }
+    pendant(171, 63, false);
+    pendant(519, 62, false);
+    plant(ctx, 180, 148, p, .89);
+
+    poly(ctx, '#182b425e', 289, 167, 425, 167, 462, 188, 258, 188);
+    poly(ctx, p[6], 288, 165, 426, 165, 451, 181, 263, 181);
+    rect(ctx, p[8], 283, 172, 149, 1);
+    rect(ctx, p[3], 278, 176, 160, 1);
+    for (let x = 270; x < 451; x += 7) rect(ctx, p[8], x, 181, 4, 2);
+    rect(ctx, p[0], 316, 129, 93, 36);
+    rect(ctx, p[4], 319, 127, 87, 25);
+    rect(ctx, p[8], 321, 128, 83, 2);
+    rect(ctx, p[0], 363, 132, 1, 17);
+    rect(ctx, p[0], 316, 153, 94, 11);
+    rect(ctx, p[8], 319, 151, 88, 5);
+    rect(ctx, p[2], 320, 151, 86, 1);
+    rect(ctx, p[4], 320, 156, 86, 5);
+    rect(ctx, p[6], 314, 141, 11, 18);
+    rect(ctx, p[6], 401, 141, 11, 18);
+    rect(ctx, p[8], 314, 140, 11, 2);
+    rect(ctx, p[8], 401, 140, 11, 2);
+    rect(ctx, p[0], 320, 163, 5, 6);
+    rect(ctx, p[0], 402, 163, 5, 6);
+    rect(ctx, p[0], 323, 139, 24, 11);
+    rect(ctx, p[3], 325, 138, 20, 10);
+    rect(ctx, p[7], 326, 139, 17, 2);
+    rect(ctx, p[6], 325, 146, 20, 2);
+
+    rect(ctx, '#19233863', 424, 168, 34, 4);
+    rect(ctx, p[0], 427, 146, 4, 21);
+    rect(ctx, p[0], 450, 146, 4, 21);
+    rect(ctx, p[6], 423, 143, 35, 4);
+    rect(ctx, p[3], 425, 143, 31, 1);
+    rect(ctx, p[0], 436, 139, 11, 3);
+    rect(ctx, p[6], 441, 122, 2, 17);
+    poly(ctx, p[7], 435, 114, 449, 114, 453, 126, 431, 126);
+    rect(ctx, p[9], 432, 125, 20, 2);
+    if (inner) {
+      glow(emissive, '#97662f', 432, 115, 20, 13);
+      for (let i = 0; i < 4; i++) {
+        const px = actorX + 18 + i * 8 + Math.sin(seconds + i) * 1.5;
+        const py = 110 - i * 7 + Math.cos(seconds * 1.2 + i) * 2;
+        rect(ctx, i % 2 ? '#e9cdba' : '#bdcfce', px, py, i === 3 ? 1 : 2, 1);
+      }
+    }
+  }
+
+  return (ctx, scene, minute, seconds, inner, emissiveCtx, actorX) => {
+    const variant = inner ? 1 : 0;
+    switch (scene) {
+      case 0: apartment(ctx, dawn[variant], minute, seconds, inner, emissiveCtx, actorX); break;
+      case 1: carriage(ctx, metro[variant], minute, seconds, inner, emissiveCtx, false, actorX); break;
+      case 2: office(ctx, work[variant], minute, seconds, inner, emissiveCtx); break;
+      case 3: carriage(ctx, evening[variant], minute, seconds, inner, emissiveCtx, true, actorX); break;
+      case 4: home(ctx, night[variant], minute, seconds, inner, emissiveCtx); break;
+      case 5:
+      case 8: extraKitchen(ctx, scene, minute, seconds, inner, emissiveCtx, actorX); break;
+      case 6:
+      case 7: extraDayroom(ctx, scene, minute, seconds, inner, emissiveCtx, actorX); break;
+    }
+  };
+})();
+
+const drawWorkdayActor = (() => {
+  const ink = '#151f34';
+  const skin = '#d99571';
+  const light = '#ffd2a5';
+  const hair = '#243148';
+  const teal = '#65bdb7';
+  const pale = '#a9ded4';
+  const shade = '#376c7d';
+  const rust = '#b34f44';
+  const orange = '#df6e57';
+  const cream = '#f6edd6';
+  const cyan = '#63fae0';
+  const violet = '#b697ff';
+  const gold = '#ffd27a';
+  const pink = '#ff91b5';
+
+  function rect(g, color, x, y, width, height) {
+    if (!g) return;
+    g.fillStyle = color;
+    g.fillRect(Math.round(x), Math.round(y), width, height);
+  }
+
+  function shape(g, color, points) {
+    if (!g) return;
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(Math.round(points[0]), Math.round(points[1]));
+    for (let i = 2; i < points.length; i += 2) {
+      g.lineTo(Math.round(points[i]), Math.round(points[i + 1]));
+    }
+    g.closePath();
+    g.fill();
+  }
+
+  function pixelWing(g, x, y, size, flap, center, left, right) {
+    const span = flap ? 1 : 2;
+    rect(g, left, x - (span + 1) * size, y - 2 * size, (span + 1) * size, size);
+    rect(g, left, x - (span + 1) * size, y - size, span * size, size);
+    rect(g, right, x + size, y - 2 * size, (span + 1) * size, size);
+    rect(g, right, x + 2 * size, y - size, span * size, size);
+    rect(g, left, x - size, y + size, size, size);
+    rect(g, right, x + size, y + size, size, size);
+    rect(g, center, x, y - size, size, 3 * size);
+  }
+
+  function backpack(g, x, y, mark = true) {
+    shape(g, ink, [x + 5, y, x + 13, y, x + 17, y + 5, x + 17, y + 23, x + 1, y + 23, x, y + 19, x, y + 7]);
+    rect(g, orange, x + 3, y + 5, 11, 13);
+    rect(g, rust, x + 2, y + 16, 13, 5);
+    rect(g, '#f39368', x + 3, y + 6, 3, 9);
+    rect(g, '#ffad79', x + 5, y + 2, 7, 3);
+    rect(g, '#9a433d', x + 4, y + 15, 10, 1);
+    rect(g, cream, x + 9, y + 17, 3, 2);
+    if (mark) pixelWing(g, x + 7, y + 11, 1, false, gold, cyan, cyan);
+  }
+
+  function head(g, x, y, opts = {}) {
+    const {
+      closed = false, yawn = false, happy = false, blush = false,
+      earbuds = false, bedhead = false, warm = false, cool = false
+    } = typeof opts === 'boolean' ? { closed: opts } : opts;
+    // Neck connecting cleanly to collar
+    rect(g, ink, x - 5, y + 7, 9, 5);
+    rect(g, '#c57f68', x - 4, y + 7, 7, 4);
+    rect(g, skin, x - 2, y + 8, 4, 3);
+    // Crisp rounded profile silhouette
+    shape(g, ink, [
+      x - 10, y - 8, x - 7, y - 14, x + 5, y - 14, x + 10, y - 9,
+      x + 11, y - 2, x + 13, y + 1, x + 11, y + 4, x + 10, y + 7,
+      x + 6, y + 10, x - 6, y + 10, x - 10, y + 5
+    ]);
+    // Face & sunlit planes
+    rect(g, skin, x - 6, y - 6, 15, 13);
+    rect(g, light, x + 1, y - 5, 8, 8);
+    rect(g, light, x + 9, y, 2, 3);
+    rect(g, '#f0a980', x - 5, y + 3, 6, 5);
+    rect(g, '#c27a68', x - 3, y + 7, 9, 2);
+    if (warm) rect(g, '#ffe3a858', x + 6, y - 5, 4, 11);
+    if (cool) rect(g, '#8ffce840', x + 6, y - 3, 5, 9);
+    // Layered hair with bangs & top sheen
+    shape(g, hair, [
+      x - 9, y - 8, x - 6, y - 13, x + 5, y - 13, x + 9, y - 9,
+      x + 9, y - 5, x + 5, y - 6, x + 2, y - 4, x - 1, y - 5,
+      x - 3, y - 1, x - 4, y + 5, x - 8, y + 4, x - 9, y - 1
+    ]);
+    rect(g, '#3d546f', x - 6, y - 11, 9, 2);
+    rect(g, '#557191', x - 4, y - 12, 5, 1);
+    rect(g, '#1a2438', x - 8, y + 1, 3, 4);
+    if (bedhead) {
+      rect(g, ink, x - 5, y - 16, 4, 2);
+      rect(g, hair, x - 4, y - 15, 3, 2);
+      rect(g, '#3d546f', x - 2, y - 15, 2, 1);
+    }
+    // Ear & optional wireless earbud
+    rect(g, '#f3af87', x - 6, y - 1, 3, 4);
+    rect(g, '#c77f67', x - 5, y, 1, 2);
+    if (earbuds) {
+      rect(g, '#ecfffb', x - 5, y, 2, 2);
+      rect(g, cyan, x - 4, y + 1, 1, 1);
+    }
+    // Eyebrow
+    rect(g, '#293a54', x + 5, y - (yawn ? 6 : 4), 4, 1);
+    // Eyes
+    const ey = y - (yawn ? 3 : 1);
+    if (happy) {
+      rect(g, ink, x + 5, ey + 1, 1, 1);
+      rect(g, ink, x + 6, ey, 2, 1);
+      rect(g, ink, x + 8, ey + 1, 1, 1);
+    } else if (closed || yawn) {
+      rect(g, ink, x + 5, ey + 1, 3, 1);
+      rect(g, ink, x + 8, ey, 1, 1);
+    } else {
+      rect(g, ink, x + 6, ey - 1, 2, 3);
+      rect(g, '#f6f9fc', x + 6, ey - 1, 1, 1);
+    }
+    // Subtle cheek blush
+    if (blush || happy || warm) {
+      rect(g, '#eb8e828c', x + 4, y + 2, 3, 2);
+    }
+    // Mouth
+    if (yawn) {
+      rect(g, '#6c3442', x + 6, y + 4, 3, 3);
+      rect(g, '#d87a82', x + 7, y + 5, 2, 2);
+    } else if (happy) {
+      rect(g, '#965156', x + 6, y + 5, 3, 1);
+      rect(g, '#965156', x + 9, y + 4, 1, 1);
+    } else {
+      rect(g, '#965358', x + 6, y + 5, 3, 1);
+    }
+  }
+
+  function sleepingHead(g, x, y, night = false) {
+    // Soft indentation shadow under head into pillow
+    shape(g, '#1b243850', [x - 10, y + 4, x + 8, y + 4, x + 6, y + 8, x - 8, y + 8]);
+    // Horizontally resting head (crown/hair LEFT, face 3/4 UP-FRONT, neck RIGHT)
+    shape(g, ink, [
+      x - 10, y - 3, x - 7, y - 8, x + 4, y - 8, x + 9, y - 4,
+      x + 9, y + 4, x + 5, y + 7, x - 6, y + 7, x - 10, y + 3
+    ]);
+    // Warm resting face on the right/front half
+    rect(g, skin, x - 3, y - 5, 11, 11);
+    rect(g, light, x - 2, y - 5, 8, 6);
+    rect(g, '#c9806b', x - 2, y + 3, 9, 3);
+    // Hair draped naturally over the crown (left) and sweeping across forehead
+    shape(g, hair, [
+      x - 9, y - 3, x - 6, y - 7, x + 3, y - 7, x + 5, y - 4,
+      x + 1, y - 4, x - 1, y - 2, x - 2, y + 1, x - 3, y + 5,
+      x - 7, y + 5, x - 9, y + 2
+    ]);
+    // Soft sleeping hair sheen & tiny bedhead strand
+    rect(g, '#3e5673', x - 7, y - 5, 2, 7);
+    rect(g, '#567294', x - 5, y - 6, 4, 1);
+    rect(g, hair, x - 10, y - 2, 2, 2);
+    // Peaceful curved closed eyes (aligned horizontally with lying posture)
+    rect(g, '#293a54', x, y - 3, 1, 2);
+    rect(g, ink, x + 1, y - 2, 1, 2);
+    rect(g, ink, x + 2, y - 1, 1, 2);
+    rect(g, ink, x + 2, y + 1, 2, 1);
+    // Soft cheek blush & relaxed mouth
+    rect(g, night ? '#d98a9270' : '#eb8f8488', x + 1, y + 2, 3, 2);
+    rect(g, '#965358', x + 5, y + 2, 2, 1);
+  }
+
+  function shoe(g, x, y, foreground) {
+    rect(g, ink, x - 5, y - 6, 15, 6);
+    rect(g, foreground ? '#f5edd8' : '#a8b1ba', x - 3, y - 5, 11, 3);
+    rect(g, foreground ? gold : '#8b909e', x + 4, y - 5, 4, 2);
+    rect(g, foreground ? '#e8eef0' : '#96a0ab', x - 4, y - 2, 13, 1);
+  }
+
+  function arm(g, elbowX, elbowY, handX, handY, x, y, back = false) {
+    const sleeve = back ? '#285263' : shade;
+    const cuff = back ? '#468287' : pale;
+    shape(g, ink, [x - 4, y - 4, x + 4, y - 4, elbowX + 4, elbowY - 4, handX + 4, handY - 3, handX + 4, handY + 5, elbowX - 4, elbowY + 4, x - 4, y + 4]);
+    shape(g, sleeve, [x - 2, y - 3, x + 2, y - 3, elbowX + 2, elbowY - 3, handX + 2, handY - 1, handX + 2, handY + 3, elbowX - 2, elbowY + 2, x - 2, y + 3]);
+    rect(g, cuff, handX - 3, handY - 2, 2, 4);
+    rect(g, back ? skin : light, handX - 2, handY - 2, 5, 5);
+    rect(g, back ? '#bc7963' : skin, handX - 2, handY + 2, 5, 2);
+  }
+
+  function phone(g, x, y, inner) {
+    rect(g, ink, x, y, 8, 12);
+    rect(g, inner ? '#9bfcdd' : '#72b8b7', x + 1, y + 1, 6, 8);
+    rect(g, '#e4faeb', x + 2, y + 2, 4, 1);
+    rect(g, '#d6f2e2', x + 2, y + 4, 3, 1);
+    rect(g, '#65768b', x + 3, y + 10, 2, 1);
+  }
+
+  function standing(g, x, seconds, speed, pose, inner, blink) {
+    const walking = pose === 'walk' && Math.abs(speed) > .08;
+    const step = walking ? Math.sin(seconds * 12) : 0;
+    const bob = walking ? Math.round(Math.abs(step) * 2) : 0;
+    const stance = Math.round(step * 8);
+    const stride = Math.abs(stance) > 2 ? stance : 0;
+    const breath = pose === 'yawn' ? Math.round(Math.sin(seconds * 2.2) * 1.5) : 0;
+    const sip = pose === 'coffee' ? Math.max(0, Math.sin(seconds * 1.8)) : 0;
+    const slouch = pose === 'into-home' ? 1 : 0;
+    const hip = 151 - bob;
+    const up = 132 - bob + slouch - Math.round(breath * .5);
+
+    g.save();
+    g.translate(x, 0);
+    // Floor shadow
+    shape(g, '#1c263385', [-15, 173, 14, 173, 18, 177, -19, 177]);
+    if (pose === 'into-home') {
+      shape(g, '#1c263370', [12, 172, 32, 172, 34, 176, 10, 176]);
+    }
+    // Far leg & shoe
+    shape(g, ink, [-8, hip - 2, 0, hip, 1 - stride, 169, -7 - stride, 169]);
+    shape(g, '#3d5069', [-7, hip, -1, hip + 1, -1 - stride, 166, -6 - stride, 166]);
+    shoe(g, -3 - stride, 174 - Math.max(0, Math.round(step * 4)), false);
+    // Near leg & shoe with subtle thigh highlight
+    shape(g, ink, [-3, hip, 8, hip - 1, 8 + stride, 169, -1 + stride, 169]);
+    shape(g, '#586882', [-1, hip + 1, 6, hip + 1, 6 + stride, 166, 1 + stride, 166]);
+    rect(g, '#7989a4', 2 + Math.round(stride / 2), hip + 4, 4, 7);
+    shoe(g, 3 + stride, 174 - Math.max(0, Math.round(-step * 4)), true);
+
+    // Far arm drawn behind torso
+    if (pose === 'strap') {
+      const sway = Math.round(Math.sin(seconds * 2.4) * 2);
+      arm(g, 14 + Math.round(sway * .5), 123, 18 + sway, 110 + Math.round(Math.sin(seconds * 3) * 2), 6, up + 1, true);
+    } else if (pose === 'yawn') {
+      arm(g, -16, 124 - breath, -20, 115 - breath, -6, up + 3, true);
+    } else if (pose === 'walk') {
+      arm(g, 7 + Math.round(stance * .55), up + 8, 8 + Math.round(stance * .8), up + 15, 5, up + 1, true);
+    } else if (pose === 'coffee') {
+      arm(g, 9, up + 9, 12, up + 14, 5, up + 2, true);
+    }
+
+    // Backpack (worn on back or placed down upon returning home)
+    if (pose !== 'yawn' && pose !== 'coffee' && pose !== 'into-home') backpack(g, -17, up + 1);
+    if (pose === 'into-home') backpack(g, 14, 151);
+
+    // Torso: teal jacket with undershirt collar, lanyard, pocket & hem shading
+    shape(g, ink, [-8, up - 6, 4, up - 7, 10, up, 11, hip + 3, -10, hip + 3, -12, up + 4]);
+    shape(g, teal, [-7, up - 4, 4, up - 5, 8, up + 1, 9, hip, -8, hip, -10, up + 4]);
+    rect(g, shade, -8, hip - 5, 16, 4);
+    rect(g, '#27495b', -8, hip - 1, 16, 1);
+    shape(g, pale, [-7, up - 4, 0, up - 4, -2, up + 2, -7, up + 3, -9, up + 8, -9, up + 3]);
+    rect(g, '#2d5a6e', 2, up + 1, 2, 13);
+    rect(g, cream, 4, up + 5, 4, 2);
+    rect(g, '#244757', 4, up + 7, 4, 1);
+    rect(g, cream, -2, up - 6, 6, 2);
+    rect(g, rust, -3, up - 5, 8, 3);
+    rect(g, orange, 0, up - 3, 4, 7);
+
+    // Head with contextual expression
+    head(g, slouch, 116 - bob + slouch + (pose === 'coffee' ? 1 : 0) - Math.round(breath * .5), {
+      closed: blink,
+      yawn: pose === 'yawn',
+      happy: pose === 'coffee' && sip > .45,
+      blush: pose === 'coffee',
+      earbuds: pose === 'strap',
+      bedhead: pose === 'yawn',
+      cool: pose === 'strap'
+    });
+
+    // Near arm & handheld props
+    if (pose === 'strap') {
+      arm(g, 2, up + 9, 10, up + 4, -4, up + 2);
+      phone(g, 11, up - 5, inner);
+    } else if (pose === 'coffee') {
+      const mugX = 14 - Math.round(sip * 3);
+      const mugY = 123 - Math.round(sip * 4);
+      arm(g, 10, up + 8, mugX, mugY + 5, 4, up + 3);
+      rect(g, ink, mugX - 1, mugY - 2, 10, 9);
+      rect(g, cream, mugX, mugY - 1, 7, 7);
+      rect(g, '#90574d', mugX + 2, mugY - 1, 4, 1);
+      rect(g, cream, mugX + 8, mugY, 2, 4);
+      for (let i = 0; i < 3; i++) {
+        const sy = mugY - 4 - ((seconds * 6.5 + i * 4) % 11);
+        rect(g, inner ? '#fff5d8d0' : '#fff1d1a8', mugX + i * 2 + Math.round(Math.sin(seconds * 2.4 + i)), sy, 2, 3);
+      }
+    } else if (pose === 'yawn') {
+      arm(g, 13, 125 - breath, 17, 113 - breath, 5, up + 1);
+    } else if (pose === 'into-home') {
+      arm(g, 9, up + 11, 16, 152, 4, up + 3);
+    } else {
+      arm(g, 4 + Math.round(-stance * .55), up + 8, 4 - Math.round(stance * .8), up + 15, -2, up + 2);
+    }
+    g.restore();
+  }
+
+  function seated(g, x, scene, seconds, inner, blink, dozing, overtime = false) {
+    const desk = scene === 2;
+    const home = scene === 4;
+    const baseline = desk ? 155 : 145;
+    const nod = dozing ? Math.round((Math.sin(seconds * 1.45) + 1) * 1.3) : 0;
+    g.save();
+    g.translate(x, 0);
+    if (desk) {
+      // Sleek ergonomic swivel chair
+      shape(g, ink, [-19, 134, -14, 134, -10, 155, 7, 155, 7, 162, -15, 162]);
+      shape(g, '#294054', [-17, 136, -15, 136, -12, 155, -14, 155]);
+      rect(g, '#46657b', -12, 156, 18, 4);
+      rect(g, '#66879c', -11, 156, 15, 1);
+      rect(g, ink, -6, 161, 4, 10);
+      rect(g, '#213b50', -14, 170, 19, 3);
+      rect(g, '#b8b6a1', -15, 173, 4, 2);
+      rect(g, '#b8b6a1', -5, 173, 4, 2);
+      rect(g, '#b8b6a1', 3, 173, 4, 2);
+    }
+    // Far leg & shoe for grounded depth
+    shape(g, ink, [-5, baseline - 7, 9, baseline - 8, 21, baseline - 2, 19, 169, 11, 169, 10, baseline + 4, -4, baseline + 4]);
+    shape(g, '#3e516a', [-4, baseline - 5, 8, baseline - 6, 18, baseline - 1, 16, 166, 12, 166, 12, baseline + 2, -3, baseline + 2]);
+    shoe(g, 14, 173, false);
+    // Near leg & shoe
+    shape(g, ink, [-8, baseline - 8, 6, baseline - 9, 18, baseline - 2, 15, 170, 7, 170, 7, baseline + 5, -7, baseline + 5]);
+    shape(g, '#586b85', [-6, baseline - 6, 6, baseline - 7, 15, baseline - 1, 13, 167, 9, 167, 9, baseline + 3, -6, baseline + 3]);
+    rect(g, '#798da6', 7, baseline - 2, 4, 5);
+    shoe(g, 10, 174, true);
+
+    // Far typing arm in office
+    if (desk) {
+      const keyFar = Math.round(Math.sin(seconds * (overtime ? 11 : 16) + 2.4));
+      arm(g, 13, baseline - 14, 26, baseline - 24 + keyFar, 6, baseline - 19, true);
+    }
+
+    // Torso
+    shape(g, ink, [-8, baseline - 22, 3, baseline - 23, 9, baseline - 18, 11, baseline - 5, -9, baseline - 5, -11, baseline - 12]);
+    shape(g, teal, [-7, baseline - 21, 3, baseline - 21, 7, baseline - 17, 9, baseline - 7, -7, baseline - 7, -9, baseline - 13]);
+    rect(g, pale, -7, baseline - 20, 8, 2);
+    rect(g, shade, -7, baseline - 9, 14, 2);
+    rect(g, cream, -1, baseline - 23, 5, 2);
+    rect(g, orange, 0, baseline - 22, 6, 3);
+    rect(g, '#2c586b', 3, baseline - 17, 2, 8);
+
+    // Head with contextual posture & lighting
+    head(g, (dozing ? 3 : -1) + (overtime ? 1 : 0), baseline - (dozing ? 28 - nod : 32) + (overtime ? 1 : 0), {
+      closed: blink || dozing,
+      earbuds: scene === 3,
+      warm: overtime,
+      cool: scene === 3 && !dozing
+    });
+
+    if (desk) {
+      const key = Math.round(Math.sin(seconds * (overtime ? 11 : 16)));
+      rect(g, '#223345', 17, baseline - 22, 16, 3);
+      rect(g, overtime ? '#f9dca8' : '#b7c8bb', 19, baseline - 23, 12, 1);
+      arm(g, 9, baseline - 11, 22, baseline - 24 + key, 3, baseline - 17);
+      if (overtime) {
+        rect(g, '#ffd98a38', 5, baseline - 37, 9, 12);
+        rect(g, '#ffca7a2e', 14, baseline - 25, 19, 5);
+      }
+    } else if (home) {
+      arm(g, 9, baseline - 11, 16, baseline - 13, 5, baseline - 17);
+      phone(g, 17, baseline - 23, inner);
+    } else {
+      backpack(g, 3, baseline - 21);
+      if (dozing) {
+        // Arms cozily hugging backpack while nodding off
+        arm(g, 0, baseline - 8, 11, baseline - 12, -5, baseline - 16);
+      } else {
+        arm(g, 1, baseline - 8, 13, baseline - 12, -5, baseline - 16);
+        phone(g, 14, baseline - 22, inner);
+      }
+    }
+    g.restore();
+  }
+
+  function sleeping(g, x, y, seconds, home) {
+    const breath = (Math.sin(seconds * 2.1) + 1) * .5;
+    const lift = Math.round(breath * 1.6);
+    const headLift = Math.round(breath * .6);
+    const duvet = home ? '#6588b3' : '#e27762';
+    const duvetLight = home ? '#93bbe0' : '#fca887';
+    const duvetDark = home ? '#46658d' : '#b25046';
+    const cuff = home ? '#dae4f2' : '#f5ebd6';
+    const cuffShade = home ? '#b4c5de' : '#d8c9b0';
+    g.save();
+    g.translate(x, y);
+    if (home) g.scale(-1, 1);
+    // Horizontally resting head nestled into the pillow
+    sleepingHead(g, -2, -6 + headLift, home);
+    // Soft pajama/shirt shoulder peeking behind folded sheet cuff
+    rect(g, ink, 5, -9 - lift, 7, 8);
+    rect(g, home ? '#5f7ea0' : '#58a3a0', 6, -8 - lift, 5, 6);
+    // Full-length breathing duvet spanning bed with soft shoulder, waist & knee contour
+    shape(g, ink, [
+      8, -11 - lift, 15, -13 - lift, 26, -12 - lift, 35, -9,
+      43, -11, 50, -8, 54, -3, 54, 4, 8, 4
+    ]);
+    shape(g, duvet, [
+      10, -10 - lift, 16, -12 - lift, 26, -11 - lift, 35, -8,
+      43, -10, 49, -7, 52, -3, 52, 2, 10, 2
+    ]);
+    // Upper light fold over chest & bent knee
+    shape(g, duvetLight, [
+      12, -10 - lift, 17, -11 - lift, 26, -10 - lift, 34, -7,
+      25, -7 - lift, 14, -8 - lift
+    ]);
+    shape(g, duvetLight, [39, -8, 43, -9, 48, -7, 45, -6, 40, -6]);
+    // Lower draped shadow & subtle quilt stitching
+    rect(g, duvetDark, 10, 0, 42, 3);
+    for (let dx = 18; dx <= 46; dx += 8) rect(g, duvetDark, dx, -5, 3, 1);
+    // Crisp folded-back sheet cuff under chin
+    shape(g, ink, [7, -11 - lift, 13, -12 - lift, 15, -3, 14, 4, 8, 4, 7, -3]);
+    shape(g, cuff, [8, -10 - lift, 12, -11 - lift, 14, -3, 13, 2, 9, 2, 8, -3]);
+    rect(g, cuffShade, 12, -8 - lift, 2, 9);
+    // Cozy tucked hand resting on the folded duvet cuff near cheek
+    rect(g, ink, 4, -5, 7, 5);
+    rect(g, light, 5, -4, 5, 3);
+    rect(g, skin, 5, -2, 5, 1);
+    g.restore();
+  }
+
+  function spark(g, x, y, size, color) {
+    rect(g, color, x - size, y, size * 2 + 1, 1);
+    rect(g, color, x, y - size, 1, size * 2 + 1);
+  }
+
+  function butterfly(g, emit, x, y, seconds, trailing) {
+    const flap = Math.floor(seconds * 9) % 2 === 0;
+    if (trailing) {
+      for (let i = 5; i >= 1; i--) {
+        const dx = i * 6;
+        const dy = Math.sin(seconds * 2 - i * .5) * 4;
+        const trailColor = i % 2 ? '#b497f6' : '#ffdcab';
+        spark(g, x - dx, y + dy, i < 3 ? 2 : 1, trailColor);
+        if (i < 3) rect(emit, trailColor, x - dx, y + dy, 2, 2);
+      }
+    }
+    rect(g, '#393051', x - 9, y - 5, 20, 3);
+    rect(g, '#393051', x - 3, y - 2, 8, 8);
+    pixelWing(g, x, y, 3, flap, '#fff4b2', cyan, violet);
+    rect(g, gold, x - 6, y - 6, 3, 2);
+    rect(g, gold, x + 6, y - 6, 3, 2);
+    rect(emit, '#fff5b2', x, y - 2, 3, 6);
+    rect(emit, '#6afff0', x - 6, y - 5, 6, 2);
+    rect(emit, '#ba8aff', x + 3, y - 5, 6, 2);
+  }
+
+  function zeds(g, x, y, seconds, inner) {
+    for (let i = 0; i < 3; i++) {
+      const lift = (seconds * 6 + i * 11) % 33;
+      const scale = i === 2 ? 2 : 1;
+      const left = x + Math.round(lift * .44) + i * 5;
+      const top = y - lift * .65;
+      const color = inner ? (i === 2 ? violet : '#e0d8ff') : '#dbd7e5';
+      rect(g, color, left, top, 5 * scale, scale);
+      rect(g, color, left + 3 * scale, top + scale, scale, scale);
+      rect(g, color, left + 2 * scale, top + 2 * scale, scale, scale);
+      rect(g, color, left + scale, top + 3 * scale, scale, scale);
+      rect(g, color, left, top + 4 * scale, 5 * scale, scale);
+    }
+  }
+
+  function glassEggRise(g, emit, x, y, minute, seconds) {
+    const warmth = Math.min(1, Math.max(0, (minute - 420) / 39));
+    const sun = Math.round(y - 2 - warmth * 5);
+    const flare = Math.sin(seconds * 4) > 0 ? '#fff1bb' : gold;
+    shape(g, '#573746', [x - 13, y + 6, x - 12, y - 2, x - 6, y - 9, x + 6, y - 9, x + 12, y - 2, x + 13, y + 6]);
+    rect(g, '#e28868', x - 9, y - 1, 18, 6);
+    rect(g, '#ffb36a', x - 5, sun, 11, Math.max(2, y + 4 - sun));
+    rect(g, flare, x - 3, sun - 2, 7, 2);
+    rect(g, '#ffe1a1', x - 2, sun + 1, 5, 3);
+    rect(emit, gold, x - 4, sun, 9, 4);
+    rect(g, '#ffc09a', x - 14, y + 6, 29, 2);
+    rect(g, '#fa9d75', x - 9, y + 10, 19, 1);
+    rect(g, '#ffe0a5', x - 4, y + 13, 9, 1);
+    spark(g, x - 10, y - 11, 2, flare);
+    if (warmth > .65) spark(g, x + 10, y - 10, 3, '#fff0b9');
+  }
+
+  function glassEggStereo(g, emit, x, y, seconds) {
+    rect(g, '#203047', x - 15, y - 10, 30, 20);
+    rect(g, '#426f79', x - 14, y - 9, 28, 15);
+    rect(g, '#1e3c4f', x - 13, y - 8, 26, 13);
+    for (let band = 0; band < 6; band++) {
+      const height = Math.round(3 + 7 * Math.abs(Math.sin(seconds * (4.6 + band * .23) + band * 1.27)));
+      const left = x - 11 + band * 4;
+      const color = ['#78dbc1', '#90edca', '#c6f0c9', '#bcbafa', '#a991e8', '#ecafe5'][band];
+      rect(g, color, left, y + 3 - height, 3, height);
+      rect(g, '#efffee', left, y + 3 - height, 3, 1);
+      rect(emit, color, left, y + 3 - height, 3, 2);
+    }
+    rect(g, '#97dbc8', x - 9, y + 7, 5, 1);
+    rect(g, '#a88fe1', x + 6, y + 7, 4, 1);
+    rect(g, '#d3efdc', x + Math.floor((seconds * 9) % 22) - 11, y - 12, 2, 1);
+  }
+
+  function glassEggFold(g, emit, x, y, pose, seconds) {
+    const drift = Math.round(Math.sin(seconds * 2.4) * 2);
+    const top = y + drift;
+    if (pose === 'desk') {
+      shape(g, '#493549', [x - 10, top - 8, x - 3, top - 5, x + 4, top - 5, x + 10, top - 8, x + 11, top + 6, x + 7, top + 9, x - 7, top + 9, x - 11, top + 5]);
+      shape(g, '#f3a277', [x - 8, top - 6, x - 3, top - 3, x + 4, top - 3, x + 8, top - 6, x + 9, top + 5, x + 6, top + 7, x - 6, top + 7, x - 9, top + 4]);
+      rect(g, '#ffd1a8', x - 6, top + 2, 13, 5);
+      rect(g, '#694757', x - 5, top, 2, 2);
+      rect(g, '#694757', x + 4, top + (seconds % 3.6 > 3.2 ? 2 : 0), 2, seconds % 3.6 > 3.2 ? 1 : 2);
+      rect(g, '#d8717c', x - 1, top + 3, 3, 2);
+      rect(emit, '#ffc39d', x - 5, top + 3, 11, 3);
+    }
+    shape(g, '#493549', [x - 14, top + 5, x + 16, top + 2, x + 8, top + 15, x + 1, top + 12, x - 6, top + 13]);
+    shape(g, '#e5b5e5', [x - 12, top + 6, x + 14, top + 3, x + 7, top + 13, x, top + 10, x - 6, top + 11]);
+    shape(g, '#fff4d2', [x - 12, top + 6, x + 14, top + 3, x - 2, top + 9]);
+    rect(g, '#f4ccad', x - 15, top + 13, 5, 1);
+    rect(g, '#d2bbe7', x - 17, top + 16, 6, 1);
+    spark(g, x + 9, top - 8, 2, '#f2cfe8');
+  }
+
+  function glassEggSignal(g, emit, x, y, seconds) {
+    shape(g, '#29263fd9', [x - 15, y - 1, x, y - 13, x + 15, y - 1, x + 15, y + 12, x - 15, y + 12]);
+    shape(g, '#a995d8', [x - 12, y, x, y - 10, x + 12, y, x + 11, y + 1, x, y - 8, x - 11, y + 1]);
+    rect(g, '#9f88c7', x - 9, y, 1, 10);
+    rect(g, '#9f88c7', x + 9, y, 1, 10);
+    rect(g, '#9f88c7', x - 9, y + 9, 19, 1);
+    const light = Math.round(seconds * 6) % 3 === 0 ? '#ffe9ae' : '#ead0fa';
+    for (const [dx, dy] of [[0, -9], [-9, 0], [9, 0], [-9, 9], [9, 9]]) {
+      spark(g, x + dx, y + dy, dx === 0 ? 3 : 1, light);
+      rect(emit, light, x + dx, y + dy, 1, 1);
+    }
+    rect(g, '#bd9ada', x - 3, y + 4, 7, 6);
+    rect(g, '#ffd894', x - 2, y + 5, 5, 4);
+    spark(g, x + 13, y - 10, 2, '#ffe0a2');
+  }
+
+  function glassEggNight(g, emit, x, y, minute, seconds) {
+    const sleep = minute >= 1365;
+    if (!sleep) {
+      rect(g, '#46344e', x - 9, y - 8, 19, 20);
+      rect(g, '#95565a', x - 10, y - 7, 21, 3);
+      rect(g, '#b56b61', x - 10, y + 9, 21, 4);
+      rect(g, '#bc7c66', x - 4, y - 10, 8, 3);
+      rect(g, '#e4a372', x - 6, y - 4, 13, 12);
+      const candle = Math.sin(seconds * 4.1) * 1.5;
+      rect(g, '#fff0ab', x - 2 + candle, y - 2, 5, 8);
+      rect(emit, '#ffd28d', x - 4, y - 2, 9, 9);
+      spark(g, x + 13, y - 7, 2, '#ffe7ad');
+      return;
+    }
+    shape(g, '#5a4c80', [x - 12, y - 5, x - 4, y - 11, x + 5, y - 11, x + 10, y - 5, x + 12, y + 5, x + 6, y + 11, x - 7, y + 11, x - 12, y + 5]);
+    shape(g, '#fce5a9', [x - 7, y - 5, x - 1, y - 8, x + 2, y - 8, x - 1, y - 4, x, y, x + 4, y + 3, x + 8, y + 2, x + 5, y + 6, x - 1, y + 7, x - 6, y + 4, x - 8, y]);
+    rect(emit, '#fbe3ad', x - 6, y - 2, 5, 5);
+    spark(g, x + 7, y - 6, 2, '#ffe8b1');
+    rect(g, '#9bdcba', x - 8, y + 12, 17, 5);
+    rect(g, '#d8f7c9', x + 9, y + 13, 2, 3);
+    for (let i = 0; i < 5; i++) rect(g, i === Math.floor(seconds * 3) % 5 ? '#f3ffd3' : '#396c67', x - 7 + i * 3, y + 13, 2, 3);
+  }
+
+  function truth(g, emit, scene, minute, seconds, x, pose) {
+    const bob = Math.sin(seconds * 2.7) * 3;
+    let bx = x + 30 + Math.sin(seconds * 2.05) * 4;
+    let by = 100 + bob;
+
+    if (scene === 0) {
+      glassEggRise(g, emit, pose === 'sleep' ? 105 : x + 24, 88, minute, seconds);
+      if (pose === 'sleep') {
+        bx = 74 + Math.sin(seconds * 2.05) * 3;
+        by = 102 + bob;
+      } else {
+        bx = x - 25 + Math.sin(seconds * 2.05) * 3;
+        by += pose === 'yawn' ? -6 : 6;
+      }
+    } else if (scene === 1) {
+      glassEggStereo(g, emit, x - 30, 101, seconds);
+      by -= 5;
+    } else if (scene === 2) {
+      glassEggFold(g, emit, x - 29, 99, pose, seconds);
+      by -= 26;
+    } else if (scene === 3) {
+      glassEggSignal(g, emit, x + 28, 100, seconds);
+      bx = x - 29 - Math.sin(seconds * 2.3) * 4;
+      by -= 6;
+    } else {
+      glassEggNight(g, emit, x - 27, minute >= 1365 ? 88 : 100, minute, seconds);
+      by += minute >= 1365 ? -8 : 4;
+    }
+
+    butterfly(g, emit, bx, by, seconds, false);
+    const right = bx > x;
+    const dust = right ? 12 : -12;
+    spark(g, bx + dust, by - 7, 2, scene === 0 ? gold : '#efcff3');
+    if (scene === 3 || scene === 4) {
+      rect(g, '#d3b3f1', bx + dust * 1.2, by + 4, 2, 1);
+      rect(g, '#ffdaa3', bx + dust * 1.5, by + 9, 1, 1);
+    }
+  }
+
+  function extraMealSeat(g, x, upholstery) {
+    shape(g, '#18233245', [x - 21, 172, x + 7, 172, x + 9, 176, x - 23, 176]);
+    shape(g, ink, [x - 21, 121, x - 15, 120, x - 12, 123, x - 12, 147, x + 6, 147, x + 6, 156, x - 19, 156, x - 21, 151]);
+    rect(g, upholstery, x - 19, 123, 5, 25);
+    rect(g, '#ffffff26', x - 18, 124, 1, 22);
+    rect(g, upholstery, x - 18, 149, 23, 4);
+    rect(g, '#ffffff2c', x - 17, 149, 21, 1);
+    rect(g, ink, x - 17, 154, 3, 19);
+    rect(g, ink, x + 1, 154, 3, 19);
+    rect(g, '#929795', x - 17, 170, 3, 2);
+    rect(g, '#929795', x + 1, 170, 3, 2);
+  }
+
+  function extraMealBody(g, x, headY, blink, happy = false, warm = false) {
+    // Far leg & shoe
+    shape(g, ink, [x - 5, 146, x + 11, 145, x + 21, 151, x + 21, 168, x + 10, 168, x + 9, 155, x - 4, 155]);
+    shape(g, '#3e516a', [x - 4, 148, x + 10, 147, x + 19, 152, x + 19, 165, x + 12, 165, x + 11, 153, x - 3, 153]);
+    shoe(g, x + 13, 173, false);
+    // Near leg & shoe
+    shape(g, ink, [x - 9, 146, x + 9, 145, x + 18, 151, x + 18, 169, x + 6, 169, x + 5, 155, x - 8, 155]);
+    shape(g, '#526783', [x - 8, 148, x + 8, 147, x + 16, 152, x + 16, 166, x + 9, 166, x + 8, 153, x - 6, 153]);
+    rect(g, '#7184a0', x + 11, 153, 4, 4);
+    shoe(g, x + 9, 174, true);
+    // Far arm resting naturally by the lower table edge / lap
+    arm(g, x + 10, 141, x + 15, 141, x + 4, 134, true);
+    // Torso
+    shape(g, ink, [x - 8, 128, x + 2, 126, x + 10, 130, x + 12, 146, x + 8, 151, x - 10, 150, x - 12, 137]);
+    shape(g, teal, [x - 7, 129, x + 2, 128, x + 8, 131, x + 10, 145, x + 7, 148, x - 8, 147, x - 10, 137]);
+    rect(g, pale, x - 7, 130, 10, 2);
+    rect(g, shade, x - 7, 144, 15, 2);
+    rect(g, cream, x, 126, 5, 2);
+    rect(g, rust, x - 1, 127, 7, 3);
+    rect(g, orange, x + 3, 129, 3, 5);
+    head(g, x, headY, { closed: blink, happy, blush: happy, warm });
+  }
+
+  function extraMealDish(g, x, y, content, bowl, wide = 15) {
+    const half = Math.floor(wide / 2);
+    shape(g, '#253044', [x - half - 2, y, x + half + 3, y, x + half, y + 5, x + half - 3, y + 7, x - half + 3, y + 7, x - half, y + 5]);
+    shape(g, bowl, [x - half, y + 1, x + half + 1, y + 1, x + half - 2, y + 5, x + half - 4, y + 6, x - half + 4, y + 6, x - half + 2, y + 5]);
+    rect(g, content, x - half, y, half * 2 + 1, 2);
+    rect(g, '#fdf0d0', x - half + 3, y + 1, half * 2 - 5, 1);
+  }
+
+  function extraMealSteam(g, x, y, seconds, color, tall = false) {
+    const lift = (seconds * 5) % 15;
+    const drift = Math.round(Math.sin(seconds * 3) * 2);
+    for (let column = 0; column < (tall ? 3 : 2); column++) {
+      const offset = (lift + column * 5) % 15;
+      const px = x + column * 4 + drift;
+      rect(g, color, px, y - offset, 1, 3);
+      rect(g, color, px + 1, y - offset - 2, 1, 2);
+      if (tall) rect(g, color, px - 1, y - offset - 3, 2, 1);
+    }
+  }
+
+  function extraMealToast(g, x, y, inner) {
+    shape(g, '#693e3b', [x - 4, y - 1, x - 4, y - 6, x - 5, y - 8, x - 2, y - 11, x + 3, y - 11, x + 5, y - 8, x + 4, y - 5, x + 4, y - 1]);
+    shape(g, '#f2b47f', [x - 3, y - 2, x - 3, y - 6, x - 4, y - 8, x - 1, y - 9, x + 3, y - 9, x + 4, y - 8, x + 3, y - 5, x + 3, y - 2]);
+    rect(g, inner ? '#fff0ad' : '#f7d192', x - 1, y - 7, 3, 3);
+    rect(g, '#fff9d6', x, y - 7, 1, 1);
+  }
+
+  function extraMealHeart(g, emit, x, y, color) {
+    shape(g, color, [x - 5, y - 4, x - 2, y - 4, x, y - 2, x + 2, y - 4, x + 5, y - 4, x + 5, y, x, y + 5, x - 5, y]);
+    rect(emit, color, x - 2, y - 1, 5, 3);
+  }
+
+  function extraRest(g, emit, seconds, inner) {
+    const breath = (1 + Math.sin(seconds * 2.2)) * .5;
+    const lift = Math.round(breath * 1.6);
+    const headLift = Math.round(breath * .6);
+    const blanket = inner ? '#9b88cf' : '#649597';
+    const blanketLight = inner ? '#c8b2ef' : '#9ed4cf';
+    const blanketDark = inner ? '#6c5ca0' : '#426f76';
+    // Soft shadow on sofa cushion
+    shape(g, '#202d4278', [326, 150, 398, 149, 400, 155, 327, 156]);
+    // Far leg & sneaker resting near right armrest
+    shape(g, ink, [375, 141, 392, 139, 397, 146, 394, 151, 376, 151]);
+    shape(g, '#43556f', [377, 142, 390, 141, 394, 146, 392, 149, 377, 149]);
+    shoe(g, 392, 151, false);
+    // Near leg & sneaker slightly bent
+    shape(g, ink, [372, 143, 389, 141, 398, 147, 396, 153, 373, 153]);
+    shape(g, '#5a6d87', [374, 144, 388, 143, 395, 148, 394, 151, 374, 151]);
+    shoe(g, 395, 153, true);
+    // Teal work shirt shoulder & collar lying horizontally
+    shape(g, ink, [343, 141 - lift, 358, 136 - lift, 366, 139 - lift, 366, 151, 344, 151]);
+    shape(g, teal, [345, 142 - lift, 357, 138 - lift, 364, 140 - lift, 364, 149, 346, 149]);
+    rect(g, pale, 348, 139 - lift, 10, 2);
+    rect(g, orange, 345, 141 - lift, 3, 5);
+    // Cozy nap throw blanket draped over torso & hips, lightly overhanging seat edge
+    shape(g, ink, [354, 138 - lift, 368, 136 - lift, 382, 139, 386, 146, 383, 156, 355, 156, 353, 147]);
+    shape(g, blanket, [356, 139 - lift, 368, 138 - lift, 380, 140, 384, 146, 381, 154, 357, 154, 355, 147]);
+    shape(g, blanketLight, [357, 139 - lift, 368, 138 - lift, 378, 140, 375, 143, 360, 142 - lift]);
+    rect(g, blanketDark, 357, 151, 24, 3);
+    rect(g, inner ? '#f2d9b8' : '#d6d7c4', 359, 148, 21, 1);
+    // Resting arm & curled hand resting peacefully atop the blanket
+    shape(g, ink, [348, 143, 362, 142, 364, 148, 349, 149]);
+    rect(g, shade, 350, 144, 9, 4);
+    rect(g, light, 358, 143, 5, 4);
+    rect(g, skin, 358, 146, 5, 1);
+    // Horizontally resting head nestled on the left throw pillow
+    sleepingHead(g, 338, 141 + headLift, false);
+    zeds(g, 335, 118, seconds, inner);
+    if (inner) {
+      const drift = Math.sin(seconds * 2.05) * 4;
+      const glowY = 102 + Math.sin(seconds * 2.7) * 2;
+      spark(g, 378, glowY + 10, 4, '#e5cdff');
+      spark(g, 388, glowY + 5, 2, gold);
+      rect(emit, '#d2baff', 377, glowY + 9, 3, 3);
+      butterfly(g, emit, 371 + drift, glowY - 1, seconds * .75, false);
+    }
+  }
+
+  function workdayExtraActor(g, emit, scene, minute, seconds, x, speed, inner) {
+    if (scene === 7) {
+      extraRest(g, emit, seconds, inner);
+      return;
+    }
+    const stage = workdayStage(scene, minute, x);
+    const breakfast = scene === 5;
+    const lunch = scene === 6;
+    const finished = Boolean(stage.finished);
+    const anchor = breakfast ? 143 : lunch ? 343 : 565;
+    const walking = Boolean(stage.walking);
+    const bodyX = Math.round(stage.x);
+    const phase = seconds * (breakfast ? 2.5 : lunch ? 2.15 : 1.8);
+    const bite = finished ? 0 : Math.max(0, Math.sin(phase));
+    const mouth = Math.round(121 + bite * 2);
+    const table = anchor + (breakfast ? 23 : lunch ? 22 : 23);
+    const blink = seconds % 4.3 < .13;
+
+    extraMealSeat(g, anchor, breakfast ? '#a66b54' : lunch ? '#728e80' : '#906f7e');
+    if (breakfast) {
+      extraMealDish(g, table, 131, finished ? '#d9bc9c' : '#ffe6c0', '#c39b83', 15);
+      if (!finished) extraMealToast(g, table + 2, 132, inner);
+      rect(g, '#4d353c', table + 11, 124, 9, 10);
+      rect(g, '#c0d7cb', table + 12, 125, 7, 7);
+      rect(g, '#81584d', table + 13, 125, 5, 2);
+      rect(g, '#dcdfc9', table + 20, 126, 3, 4);
+      if (!finished) extraMealSteam(g, table + 13, 123, seconds, inner ? '#ffebbc' : '#d4c7b491');
+    } else if (lunch) {
+      extraMealDish(g, table, 127, inner ? '#e6bd72' : '#ddd6a1', '#7ba9a2', 15);
+      rect(g, '#7fbd8e', table - 5, 126, 3, 2);
+      rect(g, '#d6886f', table + 2, 126, 4, 2);
+      rect(g, '#f9e7bf', table - 1, 125, 3, 2);
+      extraMealSteam(g, table + 1, 124, seconds, inner ? '#dbffe1' : '#f4eed7a0');
+    } else {
+      extraMealDish(g, table, 127, finished ? '#583b51' : '#e8ad75', '#ab6f6d', 19);
+      rect(g, '#e5a779', table + 14, 131, 10, 3);
+      rect(g, '#e9d4bc', table + 15, 128, 8, 4);
+      if (finished) {
+        rect(g, '#bba9a9', table + 6, 133, 10, 1);
+        rect(g, '#e1c4ad', table + 5, 132, 4, 2);
+      } else {
+        rect(g, '#f5cf90', table - 5, 126, 4, 2);
+        rect(g, '#7eb795', table + 3, 126, 3, 2);
+        extraMealSteam(g, table - 3, 124, seconds, inner ? '#ffe0c7' : '#fae4d294', true);
+      }
+    }
+
+    if (walking) {
+      standing(g, bodyX, seconds, speed, 'walk', inner, blink);
+    } else {
+      const enjoying = !finished && bite > .55;
+      extraMealBody(g, anchor, mouth, blink, enjoying || finished, !lunch);
+      const handX = anchor + Math.round(24 - 8 * bite);
+      const handY = finished ? 145 : Math.round(135 - 9 * bite);
+      arm(g, anchor + 12, 140, handX, handY, anchor + 5, 133);
+      if (breakfast) {
+        extraMealToast(g, handX + 2, handY - 1, inner);
+      } else if (lunch) {
+        // Crisp chopsticks lifting a tasty bite
+        shape(g, '#b99b70', [handX, handY - 2, handX + 5, handY - 10, handX + 6, handY - 9, handX + 1, handY - 1]);
+        shape(g, '#8d7250', [handX + 1, handY - 1, handX + 6, handY - 8, handX + 7, handY - 7, handX + 2, handY]);
+        if (bite > .22) {
+          rect(g, '#f3d49f', handX + 4, handY - 10, 3, 2);
+          rect(g, '#8cc98a', handX + 5, handY - 11, 2, 2);
+        }
+      } else if (!finished) {
+        shape(g, '#b5a39e', [handX - 1, handY - 1, handX + 5, handY - 9, handX + 6, handY - 8, handX, handY]);
+        shape(g, '#8c7d7c', [handX, handY, handX + 6, handY - 7, handX + 7, handY - 6, handX + 1, handY + 1]);
+        rect(g, '#f5deb5', handX + 4, handY - 11, 5, 3);
+        rect(g, '#e39a75', handX + 5, handY - 10, 3, 1);
+      }
+    }
+
+    if (inner) {
+      const bx = (walking ? bodyX : anchor) + 29 + Math.sin(seconds * 2) * 4;
+      const by = 103 + Math.sin(seconds * 2.5) * 3;
+      butterfly(g, emit, bx, by, seconds, false);
+      if (breakfast) {
+        const star = 1 + Math.round(bite * 2);
+        spark(g, anchor - 23, 105, star, gold);
+        rect(emit, '#ffdf95', anchor - 24, 104, 3, 2);
+      } else if (lunch) {
+        const peaY = 112 - Math.round(bite * 5);
+        for (let i = 0; i < 3; i++) {
+          rect(g, i % 2 ? '#bcf2ab' : '#79cbb2', anchor - 25 + i * 4, peaY + (i === 1 ? -3 : 0), 3, 3);
+        }
+      } else {
+        const float = (seconds * 7) % 13;
+        extraMealHeart(g, emit, anchor - 24, 114 - float, float < 7 ? '#f3b4ab' : '#fbc9b1');
+      }
+    }
+  }
+
+  function ambientSparks(g, emit, scene, seconds, anchorX) {
+    const train = scene === 1 || scene === 3;
+    const warm = scene === 0 || scene === 5 || scene === 8;
+    const dreamy = scene === 4 || scene === 7;
+    const count = train ? 5 : 6;
+    for (let i = 0; i < count; i++) {
+      if (train) {
+        const span = 128;
+        const speed = 38 + (i % 3) * 16;
+        const px = anchorX - 64 + ((i * 31 + 900 - seconds * speed) % span);
+        const py = 36 + (i * 27) % 124;
+        const len = 4 + (i % 3) * 3;
+        const col = scene === 1 ? (i % 2 ? '#8cfce38c' : '#ffe8a878') : (i % 2 ? '#d7b4ff8c' : '#ffcf9878');
+        rect(g, col, px, py, len, 1);
+        rect(emit, col, px, py, len, 1);
+      } else {
+        const angle = seconds * (.65 + (i % 3) * .22) + i * 1.45;
+        const px = anchorX + Math.sin(angle) * (28 + (i % 3) * 20) + ((i % 2) ? 8 : -8);
+        const lift = (seconds * (6 + (i % 3) * 2.5) + i * 21) % 116;
+        const py = 158 - lift;
+        const pulse = Math.sin(seconds * 3.6 + i * 1.9);
+        const col = warm ? (i % 2 ? '#ffe6a8' : '#ffd1b8')
+          : dreamy ? (i % 2 ? '#e3c8ff' : '#a8e8ff')
+          : (i % 2 ? '#b8f7e4' : '#ffe6a8');
+        if (pulse > .45) {
+          spark(g, px, py, 1, col);
+          rect(emit, col, px, py, 2, 2);
+        } else {
+          rect(g, col + '99', px, py, 1, 1);
+        }
+      }
+    }
+  }
+
+  return function renderActor(ctx, scene, minute, seconds, position, speed, inner, emissiveCtx) {
+    const x = Math.round(position);
+    if (scene >= 5) {
+      workdayExtraActor(ctx, emissiveCtx, scene, minute, seconds, x, speed, inner);
+      if (inner) ambientSparks(ctx, emissiveCtx, scene, seconds, x);
+      return;
+    }
+    const stage = workdayStage(scene, minute, x);
+    const pose = stage.pose;
+    const bodyX = Math.round(stage.x);
+    const blink = seconds % 4.3 < .13;
+    if (pose === 'sleep') {
+      const home = scene === 4;
+      sleeping(ctx, bodyX, home ? 146 : 145, seconds, home);
+      zeds(ctx, home ? 650 : 39, 123, seconds, inner);
+    } else if (pose === 'desk' || pose === 'commute' || pose === 'phone') {
+      const dozing = scene === 3 && minute >= 1173 && Math.sin(seconds * 1.05) > -.36;
+      const overtime = scene === 2 && minute >= 1020;
+      seated(ctx, bodyX, scene, seconds, inner, blink, dozing, overtime);
+      if (dozing && inner) zeds(ctx, bodyX + 13, 115, seconds, true);
+    } else {
+      standing(ctx, bodyX, seconds, speed, pose, inner, blink);
+    }
+    if (inner) {
+      truth(ctx, emissiveCtx, scene, minute, seconds, Math.round(stage.truthX), pose);
+      ambientSparks(ctx, emissiveCtx, scene, seconds, Math.round(stage.truthX));
+    }
+  };
+})();
+
+  const WORKDAY_SCORE = {
+  stepSeconds: 60 / 92 / 4,
+  swing: .015,
+  chords: [
+    { bass: 41, keys: [53, 57, 60, 64], melody: [64, 65, 67, 69, 72, 76, 77, 79] },
+    { bass: 40, keys: [52, 55, 59, 62], melody: [62, 64, 66, 67, 71, 74, 76, 78] },
+    { bass: 38, keys: [53, 57, 60, 64], melody: [64, 65, 67, 69, 72, 74, 76, 77] },
+    { bass: 36, keys: [52, 55, 59, 60], melody: [64, 67, 69, 71, 72, 76, 79, 81] },
+    { bass: 43, keys: [53, 57, 60, 62], melody: [62, 65, 67, 69, 72, 74, 77, 79] }
+  ],
+  phrase: [
+    4,-1,-1,3, 1,-1, 2,-1, 3,-1, 1,-1, 0,-1,-1,-1,
+    2,-1,-1,4, 5,-1, 4,-1, 3,-1,-1,1, 2,-1,-1,-1,
+    4,-1, 3,-1, 1,-1,-1,2, 4,-1, 5,-1, 6,-1, 4,-1,
+    3,-1,-1,2, 4,-1, 3,-1, 1,-1, 2,-1, 0,-1,-1,-1
+  ],
+  layers: ['bell', 'tines', 'synth', 'pluck', 'dream', 'keys', 'bass', 'drums', 'arp', 'pad'],
+  mixes: [
+    [1, .1, 0, 0, 0, .85, .04, .19, 0, .05],
+    [.03, .13, 1, 0, 0, .52, .82, .88, .58, .08],
+    [0, .21, 0, .89, 0, .67, .44, .63, .05, .10],
+    [0, .64, .12, 0, 0, .65, .66, .38, .06, .77],
+    [0, .57, 0, 0, .72, .54, 0, 0, 0, .37]
+  ],
+  names: [
+    ['Morning Keys', '晨间电钢'], ['City Pop', '都市流行'], ['Study Beats', '专注节拍'],
+    ['Night Transit', '夜班慢拍'], ['Music Box', '归家八音盒'], ['Overtime Pad', '加班弦乐'],
+    ['Sleep Mode', '深夜摇篮曲']
+  ]
+};
+
+class WorkdayAudio {
+  constructor() {
+    this.enabled = false;
+    this.context = null;
+    this.timer = null;
+    this.weights = [1, 0, 0, 0, 0];
+    this.minute = 420;
+    this.scene = 0;
+    this.tick = 0;
+    this.origin = null;
+    this.lastMix = -1;
+    this.cutoff = 11100;
+    this.layerValues = Array(WORKDAY_SCORE.layers.length).fill(0);
+    [this.mode, this.modeChinese] = WORKDAY_SCORE.names[0];
+  }
+
+  async toggle() {
+    if (this.enabled) {
+      this.enabled = false;
+      this.context && this.ramp(this.mute.gain, 0, .045);
+      clearInterval(this.timer);
+      this.timer = null;
+      return false;
+    }
+
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    if (!AudioEngine) return false;
+
+    this.enabled = true;
+    try {
+      if (!this.context) this.createGraph(new AudioEngine());
+      if (this.context.state !== 'running') await this.context.resume();
+      if (!this.enabled) return false;
+      this.refreshMix(true);
+      this.ramp(this.mute.gain, .74, .065);
+      this.origin ??= this.context.currentTime + .07;
+      this.schedule();
+      this.timer ??= setInterval(() => this.schedule(), 24);
+      return true;
+    } catch (error) {
+      this.enabled = false;
+      return false;
+    }
+  }
+
+  createGraph(context) {
+    this.context = context;
+    this.tone = this.filter('lowpass', 10000, .38);
+    this.mute = this.gain(0);
+    const limiter = context.createDynamicsCompressor();
+    limiter.threshold.value = -17;
+    limiter.knee.value = 20;
+    limiter.ratio.value = 3.5;
+    limiter.attack.value = .008;
+    limiter.release.value = .23;
+    this.tone.connect(this.mute).connect(limiter).connect(context.destination);
+
+    this.roomSend = this.gain(.24);
+    const first = context.createDelay(1);
+    const second = context.createDelay(1);
+    first.delayTime.value = .17;
+    second.delayTime.value = .29;
+    const returnLeft = this.filter('lowpass', 2940, .26);
+    const returnRight = this.filter('lowpass', 2190, .26);
+    this.roomSend.connect(first);
+    this.roomSend.connect(second);
+    first.connect(returnLeft);
+    second.connect(returnRight);
+    // Cross-feed only the filtered echoes to keep the delay tail bounded.
+    returnLeft.connect(this.gain(.33)).connect(second);
+    returnRight.connect(this.gain(.28)).connect(first);
+    this.outlet(returnLeft, -.73, .40);
+    this.outlet(returnRight, .73, .35);
+
+    const pans = [-.22, .24, .07, .12, -.24, -.10, 0, 0, .31, -.17];
+    this.layers = Object.fromEntries(WORKDAY_SCORE.layers.map((name, i) => {
+      const gain = this.gain(0);
+      this.outlet(gain, pans[i]);
+      const send = { bass: .06, drums: .13, pad: .74 }[name] ?? .52;
+      gain.connect(this.gain(send)).connect(this.roomSend);
+      return [name, gain];
+    }));
+    this.soundscape = this.gain(.76);
+    this.soundscape.connect(this.tone);
+    this.soundscape.connect(this.roomSend);
+    this.effects = this.gain(.66);
+    this.effects.connect(this.tone);
+    this.effects.connect(this.roomSend);
+
+    this.noiseBuffer = context.createBuffer(1, Math.ceil(1.7 * context.sampleRate), context.sampleRate);
+    let seed = 76123;
+    const samples = this.noiseBuffer.getChannelData(0);
+    for (let i = 0; i < samples.length; i++) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      samples[i] = seed / 2147483648 - 1;
+    }
+  }
+
+  gain(value) {
+    const node = this.context.createGain();
+    node.gain.value = value;
+    return node;
+  }
+
+  filter(type, frequency, q) {
+    const node = this.context.createBiquadFilter();
+    node.type = type;
+    node.frequency.value = frequency;
+    node.Q.value = q;
+    return node;
+  }
+
+  outlet(input, pan, volume = 1) {
+    const output = this.gain(volume);
+    if (this.context.createStereoPanner) {
+      const panner = this.context.createStereoPanner();
+      panner.pan.value = pan;
+      input.connect(panner).connect(output);
+    } else {
+      input.connect(output);
+    }
+    output.connect(this.tone);
+  }
+
+  ramp(param, value, seconds) {
+    const now = this.context.currentTime;
+    if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(now);
+    else param.cancelScheduledValues(now);
+    param.setTargetAtTime(value, now, seconds);
+  }
+
+  update(score, minute, nextScore = score, blend = 0, wrap = 0, scene = this.scene) {
+    this.minute = minute;
+    this.scene = scene;
+    for (let i = 0; i < this.weights.length; i++) {
+      const from = Math.max(0, 1 - Math.abs(score - i));
+      const to = Math.max(0, 1 - Math.abs(nextScore - i));
+      this.weights[i] = (from * (1 - blend) + to * blend) * (1 - wrap) + (i === 0 ? wrap : 0);
+    }
+    const index = this.weights.indexOf(Math.max(...this.weights));
+    let mode = index;
+    if (index === 2 && minute >= 1020) mode = 5;
+    if (index === 4 && minute >= 1365) mode = 6;
+    [this.mode, this.modeChinese] = WORKDAY_SCORE.names[mode];
+    if (this.context && this.enabled) this.refreshMix();
+  }
+
+  refreshMix(force = false) {
+    const now = this.context.currentTime;
+    if (!force && now - this.lastMix < .040) return;
+    this.lastMix = now;
+    const late = Math.max(0, Math.min(1, (this.minute - 1020) / 55));
+    const sleep = Math.max(0, Math.min(1, (this.minute - 1365) / 15));
+    const sceneBlend = WORKDAY_SCORE.layers.map((_, channel) =>
+      this.weights.reduce((sum, weight, i) => sum + WORKDAY_SCORE.mixes[i][channel] * weight, 0)
+    );
+    const office = this.weights[2];
+    const bedroom = this.weights[4];
+    sceneBlend[9] += .41 * office * late + .13 * bedroom * sleep;
+    sceneBlend[3] -= .21 * office * late;
+    WORKDAY_SCORE.layers.forEach((name, i) => {
+      const target = Math.max(0, sceneBlend[i]);
+      if (force || Math.abs(target - this.layerValues[i]) > .008) {
+        this.ramp(this.layers[name].gain, target, .30);
+        this.layerValues[i] = target;
+      }
+    });
+    const cutoff = 11100 - 2250 * late * office - 7800 * sleep * bedroom;
+    if (force || Math.abs(cutoff - this.cutoff) > 60) {
+      this.ramp(this.tone.frequency, cutoff, .52);
+      this.cutoff = cutoff;
+    }
+  }
+
+  schedule() {
+    if (!this.enabled || this.context.state !== 'running') return;
+    const now = this.context.currentTime;
+    const { stepSeconds, swing } = WORKDAY_SCORE;
+    this.tick = Math.max(this.tick, Math.floor((now - this.origin) / stepSeconds));
+    for (;;) {
+      const at = this.origin + this.tick * stepSeconds + (this.tick % 2) * swing;
+      if (at > now + .12) break;
+      if (at >= now + .004) this.playStep(this.tick, at);
+      this.tick++;
+    }
+  }
+
+  pitch(midi) {
+    return 440 * 2 ** ((midi - 69) / 12);
+  }
+
+  toneVoice(target, midi, at, duration, amplitude, partials, attack = .012) {
+    if (amplitude < .001) return;
+    const frequency = this.pitch(midi);
+    for (const [shape, ratio, level, tail] of partials) {
+      const oscillator = this.context.createOscillator();
+      const envelope = this.context.createGain();
+      const end = at + Math.max(attack + .03, duration * tail);
+      oscillator.type = shape;
+      oscillator.frequency.value = frequency * ratio;
+      const peak = Math.max(.0002, amplitude * level);
+      envelope.gain.value = .0001;
+      envelope.gain.setValueAtTime(.0001, at);
+      envelope.gain.exponentialRampToValueAtTime(peak, at + attack);
+      envelope.gain.exponentialRampToValueAtTime(.0001, end);
+      oscillator.connect(envelope).connect(target);
+      oscillator.start(at);
+      oscillator.stop(end + .012);
+    }
+  }
+
+  noise(target, at, duration, amplitude, frequency, q = .8, type = 'bandpass') {
+    if (amplitude < .001) return;
+    const source = this.context.createBufferSource();
+    source.buffer = this.noiseBuffer;
+    const band = this.filter(type, frequency, q);
+    const envelope = this.gain(.0001);
+    envelope.gain.setValueAtTime(.0001, at);
+    envelope.gain.exponentialRampToValueAtTime(amplitude, at + .005);
+    envelope.gain.exponentialRampToValueAtTime(.0001, at + duration);
+    source.connect(band).connect(envelope).connect(target);
+    source.start(at, (at % 1) * .43);
+    source.stop(at + duration);
+  }
+
+  glide(target, at, duration, from, to, amplitude, shape = 'sine') {
+    if (amplitude < .001) return;
+    const oscillator = this.context.createOscillator();
+    const envelope = this.gain(.0001);
+    oscillator.type = shape;
+    oscillator.frequency.setValueAtTime(from, at);
+    oscillator.frequency.exponentialRampToValueAtTime(to, at + duration * .78);
+    envelope.gain.setValueAtTime(.0001, at);
+    envelope.gain.exponentialRampToValueAtTime(amplitude, at + .007);
+    envelope.gain.exponentialRampToValueAtTime(.0001, at + duration);
+    oscillator.connect(envelope).connect(target);
+    oscillator.start(at);
+    oscillator.stop(at + duration);
+  }
+
+  playStep(tick, at) {
+    const position = tick % 16;
+    const harmony = WORKDAY_SCORE.chords[Math.floor(tick / 16) % WORKDAY_SCORE.chords.length];
+    const degree = WORKDAY_SCORE.phrase[tick % WORKDAY_SCORE.phrase.length];
+    const live = i => this.layerValues[i] > .024 || this.layers[WORKDAY_SCORE.layers[i]].gain.value > .035;
+    const short = [['sine', 1, 1, 1], ['sine', 2, .19, .51]];
+    const tines = [['sine', 1, 1, 1], ['sine', 2, .30, .51], ['sine', 3, .10, .29]];
+    const { bell, synth, pluck, dream, keys, bass, drums, arp, pad } = this.layers;
+
+    if (degree >= 0) {
+      const note = harmony.melody[degree];
+      const accent = position % 4 === 0 ? 1.07 : .83;
+      if (live(0)) this.toneVoice(bell, note, at, .72, .115 * accent,
+        [['sine', 1, 1, 1], ['sine', 2, .27, .39], ['sine', 4.04, .10, .20]], .007);
+      if (live(1)) this.toneVoice(this.layers.tines, note - 12, at, .65, .10 * accent, tines);
+      if (live(2)) this.toneVoice(synth, note, at, .38, .101 * accent,
+        [['triangle', 1, 1, 1], ['sine', 1.004, .27, .85], ['sine', 2, .12, .57]], .024);
+      if (live(3)) this.toneVoice(pluck, note - 12, at, .47, .133 * accent,
+        [['triangle', 1, 1, 1], ['sine', 2, .21, .32], ['sine', 3, .09, .25]], .008);
+      if (live(4)) this.toneVoice(dream, note + 12, at, .79, .070 * accent, short, .008);
+    }
+
+    if ((position === 0 || position === 9) && live(5)) {
+      harmony.keys.forEach((note, i) => {
+        this.toneVoice(keys, note + 12, at + i * .022, position === 0 ? 1.30 : .96, .067, tines, .028);
+      });
+    }
+    if ([0, 6, 8, 14].includes(position) && live(6)) {
+      const note = position === 6 ? harmony.bass + 12 : harmony.bass;
+      this.toneVoice(bass, note, at, position === 0 ? .49 : .27, position === 0 ? .22 : .145,
+        [['sine', 1, 1, 1], ['triangle', 2, .18, .66]], .016);
+    }
+    if (live(7)) this.beat(drums, at, position);
+    if (live(8)) {
+      const note = harmony.keys[[0, 2, 1, 3, 2, 3, 1, 2][position % 8]] + 24;
+      this.toneVoice(arp, note, at, .19, position % 2 === 0 ? .072 : .050, short, .009);
+    }
+    if (position === 0 && live(9)) {
+      harmony.keys.forEach((note, i) => {
+        this.toneVoice(pad, note + (i === 0 ? 0 : 12), at, 2.68, .053,
+          [['triangle', .999, .78, 1], ['sine', 1.002, .60, .98]], .43);
+      });
+    }
+    this.ambient(tick, at);
+  }
+
+  beat(target, at, position) {
+    const [morning, publicTransit, , nightTrain] = this.weights;
+    const pulse = [0, 8].includes(position) ? .32 : [6, 10, 14].includes(position) ? .14 * publicTransit : 0;
+    this.glide(target, at, .20, 148, 44, pulse * (1 - morning));
+    if (position === 4 || position === 12) {
+      const strength = (position === 4 ? 1 - nightTrain : 1) * (1 - morning);
+      this.noise(target, at, .117, .204 * strength * (1 - .72 * nightTrain), 1480, 1.25);
+      this.glide(target, at, .092, 590, 260, .078 * strength * (.34 + .66 * nightTrain), 'triangle');
+    }
+    if (position % 2 === 0 || publicTransit > .55) {
+      const accent = position % 4 === 2 ? 1 : .63;
+      this.noise(target, at, .070, .127 * accent * (1 - nightTrain * .73), 7300, .55, 'highpass');
+    }
+  }
+
+  ambient(tick, at) {
+    const pulse = tick % 16;
+    const target = this.soundscape;
+    const [early, train, office, nightTrain, night] = this.weights;
+    const scene = this.scene;
+    if (tick % 80 === 2 && early > .08 && (scene === 0 || scene === 5)) {
+      this.glide(target, at + .045, .23, 1910, 2850, .038 * early);
+      this.glide(target, at + .245, .16, 2710, 2220, .028 * early);
+      this.glide(target, at + .460, .17, 2120, 2680, .020 * early);
+    }
+    if (tick % 64 === 14 && early > .10 && scene === 0 && this.minute < 432) {
+      this.toneVoice(target, 83, at, .20, .028 * early, [['square', 1, 1, 1]], .006);
+    }
+    if ((pulse === 0 || pulse === 8) && (scene === 1 || scene === 3)) {
+      const commute = train + .55 * nightTrain;
+      this.noise(target, at, .62, .12 * commute, 119, .62, 'lowpass');
+      this.noise(target, at + .16, .19, .061 * commute, 527, 2.3);
+    }
+    if ([2, 3, 11, 14].includes(pulse) && scene === 2) {
+      this.noise(target, at + .012, .047, .044 * office, 4600 - pulse * 140, 1.85);
+      this.glide(target, at, .039, 620 + pulse * 12, 375, .028 * office, 'triangle');
+    }
+    if (tick % 48 === 20 && (scene === 5 || scene === 6 || scene === 8)) {
+      this.toneVoice(target, 86, at, .14, .016, [['sine', 1, 1, 1], ['sine', 2.4, .22, .45]], .004);
+    }
+    if (pulse % 4 === 0 && (scene === 4 || scene === 7 || scene === 8)) {
+      this.noise(target, at, .044, .044 * night, 2260, 2.6);
+      this.glide(target, at, .066, 1140, 553, .016 * night);
+    }
+  }
+
+  cue(kind) {
+    if (!this.enabled || !this.context || this.context.state !== 'running') return;
+    const at = this.context.currentTime + .014;
+    const target = this.effects;
+    const metal = [['sine', 1, 1, 1], ['sine', 2.01, .29, .48]];
+    const harmony = WORKDAY_SCORE.chords[Math.floor(this.tick / 16) % WORKDAY_SCORE.chords.length];
+    const note = harmony.melody;
+    switch (String(kind)) {
+      case '1':
+      case '3':
+        this.toneVoice(target, note[1], at, .38, .11, metal, .009);
+        this.toneVoice(target, note[4], at + .13, .56, .115, metal, .009);
+        break;
+      case '2':
+        this.noise(target, at, .083, .14, 2350, 2.4);
+        this.noise(target, at + .063, .054, .073, 3750, 2.9);
+        this.toneVoice(target, note[3], at + .05, .20, .085, metal);
+        break;
+      case '4':
+        this.glide(target, at, .14, 436, 105, .17, 'triangle');
+        this.noise(target, at + .04, .10, .14, 1200, 1.8);
+        break;
+      case 'lamp':
+      case 'sleep':
+        this.noise(target, at, .071, .125, 1290, 2.2);
+        this.glide(target, at, .095, 613, 140, .084, 'triangle');
+        break;
+      case 'meal':
+        this.toneVoice(target, note[4] + 12, at, .17, .075, metal, .004);
+        this.toneVoice(target, note[6] + 12, at + .067, .23, .045, metal, .006);
+        break;
+      case 'rest':
+        this.toneVoice(target, note[5], at, .48, .05, [['sine', 1, 1, 1]], .038);
+        break;
+      case 'lens':
+        this.toneVoice(target, note[4] + 12, at, .33, .062, metal, .009);
+        this.toneVoice(target, note[6] + 12, at + .056, .41, .047, metal, .010);
+        break;
+    }
+  }
+}
+
+const ART_W = 704, ART_H = 200, LENS_Y = 100, LENS_R = 98.5, CAMERA_Y = 145;
+const viewport = document.querySelector("#viewport");
+const chapterButtons = [...document.querySelectorAll(".chapter")];
+const audio = new WorkdayAudio();
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const episodes = [
+  { x: 100, scene: 0, score: 0, cn: "清晨公寓", en: "Dawn apartment", phase: "DAWN", heroCn: "再睡两分钟！", heroEn: "DAWN SNOOZE", cue: "lens", hint: "晨光补给", moodCn: "闹钟又响了，再赖床两分钟…", moodEn: "Snoozing through the first warm light." },
+  { x: 138, scene: 5, score: 0, cn: "早餐时间", en: "Breakfast", phase: "FUEL UP", heroCn: "先炫热吐司！", heroEn: "MORNING FUEL", cue: "meal", hint: "吐司与晨光", moodCn: "热美式配烤吐司，先给今天充个电", moodEn: "Golden toast and a fresh morning brew." },
+  { x: 196, scene: 1, score: 1, cn: "早高峰地铁", en: "Morning train", phase: "AM GROOVE", heroCn: "耳机开结界！", heroEn: "AM CITY POP", cue: 1, hint: "私人频谱", moodCn: "戴上耳机，早高峰车厢变成私人舞台", moodEn: "Earbuds in — rush hour turns into city pop." },
+  { x: 296, scene: 2, score: 2, cn: "上午办公室", en: "Morning office", phase: "FOCUS", heroCn: "工位全速冲！", heroEn: "FOCUS FLOW", cue: 2, hint: "纸飞机来信", moodCn: "屏幕亮起，纸飞机载着灵感飞过工位", moodEn: "Ideas drifting past the morning monitor." },
+  { x: 344, scene: 6, score: .55, cn: "午间食堂", en: "Lunch break", phase: "RECHARGE", heroCn: "干饭人回血！", heroEn: "LUNCH POWER", cue: "meal", hint: "午餐补给", moodCn: "干饭人的高光时刻，碳水火速回血", moodEn: "Midday fuel and a sunlit lunch table." },
+  { x: 350, scene: 7, score: 4, cn: "午休休息室", en: "Quiet room", phase: "POWER NAP", heroCn: "静音偷个梦", heroEn: "POWER NAP", cue: "rest", hint: "片刻安静", moodCn: "把世界调成静音，偷一个软绵绵的梦", moodEn: "Muting the afternoon for a soft power nap." },
+  { x: 352, scene: 2, score: 2, cn: "下午办公室", en: "Afternoon office", phase: "DEEP WORK", heroCn: "午后全力干！", heroEn: "DEEP WORK", cue: 2, hint: "灵感回到工位", moodCn: "午后阳光斜进来，继续敲下一行奇迹", moodEn: "Back in the zone as sunlight tilts west." },
+  { x: 408, scene: 3, score: 3, cn: "晚高峰地铁", en: "Evening train", phase: "PM DRIFT", heroCn: "晚风星图闪", heroEn: "NIGHT TRANSIT", cue: 3, hint: "归家星图", moodCn: "晚风穿过玻璃窗，靠着背包打个小盹", moodEn: "City lights blur into a quiet constellation home." },
+  { x: 508, scene: 4, score: 4, cn: "夜晚公寓", en: "Back home", phase: "UNWIND", heroCn: "卸包回家啦！", heroEn: "HOME AT LAST", cue: 4, hint: "守夜灯笼", moodCn: "推开门放下背包，世界终于慢了下来", moodEn: "Bag on the floor — the whole room exhales." },
+  { x: 548, scene: 8, score: 4, cn: "晚饭时间", en: "Dinner at home", phase: "WARM BOWL", heroCn: "热汤治愈夜", heroEn: "WARM DINNER", cue: "meal", hint: "暖光里的晚饭", moodCn: "一碗热气腾腾的晚饭，治愈所有疲惫", moodEn: "Warm noodles under a soft kitchen pendant." },
+  { x: 588, scene: 4, score: 4, cn: "熄灯入睡", en: "Lights out", phase: "DREAM", heroCn: "月下满电啦", heroEn: "LIGHTS OUT", cue: "sleep", hint: "月下充电", moodCn: "关灯入梦，月亮正在替你悄悄满电", moodEn: "Lights out — recharging beneath a quiet moon." }
+];
+const firstMinute = Number(chapterButtons[0].dataset.minute), lastMinute = 1410;
+const marks = [...chapterButtons.map(button => Number(button.dataset.minute)), lastMinute];
+const stations = [...episodes.map(episode => episode.x), 604];
+const firstX = stations[0], lastX = stations.at(-1);
+const finalChapter = episodes.length - 1;
+const CHAPTER_SECONDS = 3;
+const TRANSITION_SECONDS = .72;
+const MIDNIGHT_SECONDS = 3;
+const DAY_SECONDS = episodes.length * CHAPTER_SECONDS;
+const CYCLE_SECONDS = DAY_SECONDS + MIDNIGHT_SECONDS;
+const TRACK_SPEED = (lastX - firstX) / DAY_SECONDS;
+const route = [...stations, ART_W + firstX];
+const routeTimes = [...stations.map((_, i) => i * CHAPTER_SECONDS), CYCLE_SECONDS];
+const routeSpeeds = route.slice(1).map((point, i) => (point - route[i]) / (routeTimes[i + 1] - routeTimes[i]));
+const routeTangents = route.map((_, i) => {
+  const before = routeSpeeds[(i + routeSpeeds.length - 1) % routeSpeeds.length];
+  const after = routeSpeeds[i % routeSpeeds.length];
+  return before > 0 && after > 0 ? 2 * before * after / (before + after) : 0;
+});
+// Per-scene atmospheric page palettes: [page, air, glass, mint, warm]
+const sceneThemes = [
+  ["#221822", "#5e3645", "#382530", "#ffcca1", "#ffe6a6"], // 07:00 Dawn rose-peach
+  ["#241c14", "#644624", "#3b2e1e", "#ffd985", "#ffb685"], // 07:35 Breakfast amber gold
+  ["#0d2228", "#1a5761", "#163840", "#74f3db", "#9ad6ff"], // 08:15 AM train city-pop cyan
+  ["#101e2a", "#1f475e", "#1a3143", "#8ce6d8", "#c8f2b6"], // 09:30 Morning office steel teal
+  ["#14241a", "#2e5c38", "#203928", "#bdf08e", "#ffe596"], // 12:00 Lunch sunlit forest lime
+  ["#1b182d", "#453670", "#2c2647", "#c8afff", "#9ce0ff"], // 12:45 Nap dreamy lavender
+  ["#241a20", "#5a3744", "#3c2730", "#ffc899", "#ff9db0"], // 13:30 Afternoon office rose dusk
+  ["#1d152d", "#552d6b", "#312148", "#d4abff", "#ff9ec9"], // 18:30 Evening train twilight violet
+  ["#23181b", "#5c3534", "#3a2629", "#ffb699", "#ffd99c"], // 20:30 Back home warm lantern
+  ["#271720", "#663145", "#3f2432", "#ffa4b8", "#ffd199"], // 21:15 Dinner cozy berry warmth
+  ["#0d1428", "#1f3066", "#182342", "#9bbcff", "#c8b4ff"]  // 22:45 Sleep starlight midnight
+];
+const overtimeTheme = ["#2d191b", "#7d3d36", "#46282a", "#ffbe84", "#ff8fa3"];
+const hexToRgb = hex => {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+const sceneThemesRgb = sceneThemes.map(row => row.map(hexToRgb));
+const overtimeThemeRgb = overtimeTheme.map(hexToRgb);
+const themeKeys = ["--page", "--air", "--glass", "--mint", "--warm"];
+const currentThemeRgb = sceneThemesRgb[0].map(c => [...c]);
+const bound = (value, low, high) => Math.min(high, Math.max(low, value));
+const mix = (a, b, t) => a + (b - a) * t;
+const ease = t => t * t * (3 - 2 * t);
+const smooth5 = t => {
+  const u = bound(t, 0, 1);
+  return u * u * u * (u * (u * 6 - 15) + 10);
+};
+const wrapX = x => (x % ART_W + ART_W) % ART_W;
+function interval(value, points) {
+  const found = points.findIndex(point => value < point);
+  return found < 0 ? points.length - 2 : Math.max(0, found - 1);
+}
+function routePoint(segment, t) {
+  const span = routeTimes[segment + 1] - routeTimes[segment];
+  const tangentWeight = t * (1 - t);
+  return mix(route[segment], route[segment + 1], ease(t))
+    + span * tangentWeight * ((1 - t) * routeTangents[segment] - t * routeTangents[segment + 1]);
+}
+function sceneXAtTime(time) {
+  if (time >= 6 * CHAPTER_SECONDS && time < 7 * CHAPTER_SECONDS) {
+    const within = bound((time - 6 * CHAPTER_SECONDS) / CHAPTER_SECONDS, 0, 1);
+    if (within <= .88) return mix(352, 358, ease(within / .88));
+    return mix(358, 408, ease((within - .88) / .12));
+  }
+  const segment = interval(time, routeTimes);
+  const t = bound((time - routeTimes[segment]) / (routeTimes[segment + 1] - routeTimes[segment]), 0, 1);
+  return routePoint(segment, t);
+}
+function trackXAtTime(time) {
+  if (time <= DAY_SECONDS) return mix(firstX, lastX, time / DAY_SECONDS);
+  const t = bound((time - DAY_SECONDS) / MIDNIGHT_SECONDS, 0, 1);
+  return mix(lastX, ART_W + firstX, ease(t)) + TRACK_SPEED * MIDNIGHT_SECONDS * t * (1 - t) * (1 - 2 * t);
+}
+function timeAtTrackX(position) {
+  if (position <= lastX) {
+    const time = bound((position - firstX) / TRACK_SPEED, 0, DAY_SECONDS);
+    const boundary = Math.round(time / CHAPTER_SECONDS) * CHAPTER_SECONDS;
+    return Math.abs(time - boundary) < 1e-9 ? boundary : time;
+  }
+  let left = DAY_SECONDS, right = CYCLE_SECONDS;
+  for (let i = 0; i < 25; i++) {
+    const middle = (left + right) / 2;
+    if (trackXAtTime(middle) < position) left = middle;
+    else right = middle;
+  }
+  return (left + right) / 2;
+}
+function cameraZoom(trackX, sceneX) {
+  // Zoom around the lens to cover the viewport while keeping the actor at its scenery anchor.
+  const safeScene = bound(sceneX, 1, ART_W - 1);
+  const safeTrack = bound(trackX, 0, ART_W);
+  return Math.max(1, safeTrack / safeScene, (ART_W - safeTrack) / (ART_W - safeScene));
+}
+function viewAt(trackX, time) {
+  const center = wrapX(trackX);
+  if (time > DAY_SECONDS || trackX > lastX) {
+    return { center, sceneCenter: center, zoom: 1 };
+  }
+  const sceneCenter = sceneXAtTime(time);
+  return { center, sceneCenter, zoom: cameraZoom(trackX, sceneCenter) };
+}
+function chapterAtTime(time) {
+  return Math.min(finalChapter, Math.floor(time / CHAPTER_SECONDS));
+}
+function storyMinuteAt(time) {
+  const chapter = chapterAtTime(time);
+  const within = bound(time / CHAPTER_SECONDS - chapter, 0, 1);
+  return mix(marks[chapter], marks[chapter + 1], within);
+}
+function timeAtStoryMinute(minute) {
+  const target = bound(minute, firstMinute, lastMinute);
+  const chapter = interval(target, marks);
+  return CHAPTER_SECONDS * (chapter + (target - marks[chapter]) / (marks[chapter + 1] - marks[chapter]));
+}
+function clockText(minute) {
+  const m = Math.floor(minute + 0.00001) % 1440;
+  return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+}
+function canvasLayer() {
+  const canvas = document.createElement("canvas");
+  canvas.width = ART_W;
+  canvas.height = ART_H;
+  return canvas.getContext("2d");
+}
+const plates = [canvasLayer(), canvasLayer(), canvasLayer()];
+const scratch = [canvasLayer(), canvasLayer(), canvasLayer()];
+
+function clearLayers(layers) {
+  for (const layer of layers) {
+    layer.setTransform(1, 0, 0, 1, 0, 0);
+    layer.globalAlpha = 1;
+    layer.globalCompositeOperation = "source-over";
+    layer.imageSmoothingEnabled = false;
+    layer.clearRect(0, 0, ART_W, ART_H);
+  }
+}
+
+function paintScenery(layers, episode, seconds) {
+  const { scene, minute, actorX } = episode;
+  clearLayers(layers);
+  const [outer, inner, glow] = layers;
+  drawWorkdayWorld(outer, scene, minute, seconds, false, null, actorX);
+  drawWorkdayWorld(inner, scene, minute, seconds, true, glow, actorX);
+}
+
+function paintFigure(layers, episode, seconds) {
+  const { scene, minute, actorX, speed } = episode;
+  const [outer, inner, glow] = layers;
+  drawWorkdayActor(outer, scene, minute, seconds, actorX, speed, false, null);
+  drawWorkdayActor(inner, scene, minute, seconds, actorX, speed, true, glow);
+}
+
+function blendGlow(target, source, alpha) {
+  target.globalCompositeOperation = "destination-in";
+  target.fillStyle = `rgba(0,0,0,${(1 - alpha).toFixed(4)})`;
+  target.fillRect(0, 0, ART_W, ART_H);
+  target.globalCompositeOperation = "lighter";
+  target.globalAlpha = alpha;
+  target.drawImage(source.canvas, 0, 0);
+  target.globalAlpha = 1;
+  target.globalCompositeOperation = "source-over";
+}
+
+function compositeFigure(targetLayers, sourceLayers, alpha) {
+  if (alpha <= .001) return;
+  for (let i = 0; i < targetLayers.length; i++) {
+    const target = targetLayers[i];
+    target.globalCompositeOperation = i === 2 ? "lighter" : "source-over";
+    target.globalAlpha = alpha;
+    target.drawImage(sourceLayers[i].canvas, 0, 0);
+    target.globalAlpha = 1;
+    target.globalCompositeOperation = "source-over";
+  }
+}
+
+function mergePlates(frame, seconds) {
+  paintScenery(plates, frame.primary, seconds);
+  if (!frame.secondary) {
+    paintFigure(plates, frame.primary, seconds);
+    return;
+  }
+  const t = frame.portal === null ? frame.transition : frame.portal;
+  const worldAlpha = smooth5(t);
+  const actorAlpha = smooth5((t - .12) / .76);
+
+  // Smoothly cross-dissolve the entire surrounding environment (walls, windows, furniture, lighting)
+  paintScenery(scratch, frame.secondary, seconds);
+  for (let i = 0; i < plates.length; i++) {
+    if (i === 2) {
+      blendGlow(plates[2], scratch[2], worldAlpha);
+    } else {
+      plates[i].globalAlpha = worldAlpha;
+      plates[i].drawImage(scratch[i].canvas, 0, 0);
+      plates[i].globalAlpha = 1;
+    }
+  }
+
+  // Smoothly dissolve the character & inner lens companion on top of the morphing environment
+  if (actorAlpha < .999) {
+    clearLayers(scratch);
+    paintFigure(scratch, frame.primary, seconds);
+    compositeFigure(plates, scratch, 1 - actorAlpha);
+  }
+  if (actorAlpha > .001) {
+    clearLayers(scratch);
+    paintFigure(scratch, frame.secondary, seconds);
+    compositeFigure(plates, scratch, actorAlpha);
+  }
+}
+
+const vertexShader = `#version 300 es
+precision highp float;
+out vec2 uv;
+void main() {
+  vec2 p = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1));
+  uv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+const materialShader = `#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 frag;
+uniform sampler2D albedo;
+uniform sampler2D emission;
+uniform float truth;
+const vec2 px = vec2(1.0/704.0, 1.0/200.0);
+const int bayer[16] = int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
+vec3 glow(vec2 q) {
+  vec4 s = texture(emission, clamp(q, vec2(0.0), vec2(1.0)));
+  return s.rgb * s.a;
+}
+void main() {
+  vec3 c = texture(albedo, uv).rgb;
+  float luma = dot(c, vec3(.2126,.7152,.0722));
+  vec3 ink = mix(vec3(luma), c, .72) * vec3(.952,.977,.991);
+  vec3 color = mix(ink, c, truth);
+  if (truth > 0.5) {
+    vec3 aura = glow(uv) * .36;
+    aura += (glow(uv + px*vec2(2,0)) + glow(uv - px*vec2(2,0)) +
+             glow(uv + px*vec2(0,2)) + glow(uv - px*vec2(0,2))) * .075;
+    aura += (glow(uv + px*vec2(5,2)) + glow(uv - px*vec2(5,2)) +
+             glow(uv + px*vec2(-3,5)) + glow(uv - px*vec2(-3,5))) * .047;
+    color += aura * (vec3(1.0) - color * .42);
+  }
+  ivec2 grid = ivec2(gl_FragCoord.xy) & 3;
+  float jitter = (float(bayer[grid.x + grid.y * 4]) + .5) / 16.0;
+  frag = vec4(clamp(floor(color * 63.0 + jitter) / 63.0, 0.0, 1.0), 1.0);
+}`;
+const lensShader = `#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 frag;
+uniform sampler2D ordinary;
+uniform sampler2D revealed;
+uniform float center;
+uniform float sceneCenter;
+uniform float zoom;
+uniform float radius;
+uniform float height;
+uniform vec2 jelly;
+uniform float pulse;
+const vec2 size = vec2(704.0, 200.0);
+const float cameraY = ${CAMERA_Y.toFixed(1)};
+vec2 scenePoint(vec2 p) {
+  return vec2(sceneCenter, cameraY) + (p - vec2(center, cameraY)) / zoom;
+}
+vec3 truth(vec2 p) {
+  return texture(revealed, clamp(scenePoint(p) / size, .5 / size, 1.0 - .5 / size)).rgb;
+}
+float gaussian(float x) {
+  return exp(-x*x);
+}
+void main() {
+  vec2 p = vec2(uv.x, 1.0 - uv.y) * size;
+  vec2 local = p - vec2(center, height);
+  local.x = mod(local.x + size.x*.5, size.x) - size.x*.5;
+  vec2 d = local / (radius * jelly);
+  float rr = length(d);
+  vec3 real = texture(ordinary, scenePoint(p) / size).rgb;
+  float falloff = 1.0 - smoothstep(.88, 1.35, rr);
+  vec3 room = real + vec3(.018,.048,.054) * falloff;
+  if (rr > 1.13) { frag = vec4(room,1); return; }
+  float feather = max(fwidth(rr) * .8, .002);
+  float bevel = smoothstep(.83, .995, rr);
+  float cover = 1.0 - smoothstep(1.0-feather, 1.0+feather, rr);
+  vec2 focus = p + local * (-.107143 + bevel * .099);
+  vec3 inside = truth(focus);
+  if (bevel > 0.0) {
+    vec2 along = normalize(d + vec2(.0002));
+    vec2 prism = along * bevel * 1.35;
+    inside.r = truth(focus + prism).r;
+    inside.b = truth(focus - prism).b;
+  }
+  float angle = dot(normalize(d + vec2(.0001)), normalize(vec2(-.6,-.85)));
+  float ring = gaussian((rr-.985)/.011);
+  float fresnel = pow(bevel, 2.35);
+  float catchLight = gaussian((rr-.914)/.025) * pow(max(0.0, angle), 11.0);
+  float reflected = gaussian((rr-.95)/.022) * pow(max(0.0, -angle), 8.0);
+  inside = mix(inside, vec3(.72,1.0,.93), fresnel * (.15 + .12 * max(0.0, angle)));
+  vec3 color = mix(room, inside, cover);
+  color += vec3(.57,.95,.84) * ring * (.30 + .33 * max(0.0,angle));
+  color += vec3(.96,1.0,.91) * catchLight * .53;
+  color += vec3(.67,.50,.94) * reflected * .29;
+  color += vec3(.50,1.0,.74) * pulse * gaussian((rr-1.018)/.057) * .12;
+  frag = vec4(clamp(color,0.0,1.0),1);
+}`;
+
+function makeWebGL(canvas) {
+  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" });
+  if (!gl) return null;
+  function shader(type, source) {
+    const handle = gl.createShader(type);
+    gl.shaderSource(handle, source);
+    gl.compileShader(handle);
+    if (!gl.getShaderParameter(handle, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(handle));
+    return handle;
+  }
+  const vertex = shader(gl.VERTEX_SHADER, vertexShader);
+  function program(code, uniforms) {
+    const handle = gl.createProgram();
+    const fragment = shader(gl.FRAGMENT_SHADER, code);
+    gl.attachShader(handle, vertex);
+    gl.attachShader(handle, fragment);
+    gl.linkProgram(handle);
+    gl.deleteShader(fragment);
+    if (!gl.getProgramParameter(handle, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(handle));
+    const locations = Object.fromEntries(uniforms.map(key => [key, gl.getUniformLocation(handle, key)]));
+    return { handle, ...locations };
+  }
+  const material = program(materialShader, ["albedo", "emission", "truth"]);
+  const optical = program(lensShader, ["ordinary", "revealed", "center", "sceneCenter", "zoom", "radius", "height", "jelly", "pulse"]);
+  gl.deleteShader(vertex);
+  gl.bindVertexArray(gl.createVertexArray());
+  gl.disable(gl.DEPTH_TEST);
+  gl.disable(gl.BLEND);
+  function texture() {
+    const handle = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, handle);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, ART_W, ART_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    return handle;
+  }
+  const sources = plates.map(texture);
+  const buffers = [0, 1].map(() => {
+    const target = texture();
+    const fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0);
+    if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) !== gl.FRAMEBUFFER_COMPLETE) throw new Error("Cannot create art framebuffer");
+    return { target, fbo };
+  });
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  function bind(index, handle) {
+    gl.activeTexture(gl.TEXTURE0 + index);
+    gl.bindTexture(gl.TEXTURE_2D, handle);
+  }
+  return {
+    canvas,
+    bake() {
+      sources.forEach((source, i) => {
+        bind(0, source);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, plates[i].canvas);
+      });
+      gl.viewport(0, 0, ART_W, ART_H);
+      gl.useProgram(material.handle);
+      gl.uniform1i(material.albedo, 0);
+      gl.uniform1i(material.emission, 1);
+      bind(1, sources[2]);
+      buffers.forEach(({ fbo }, i) => {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+        bind(0, sources[i]);
+        gl.uniform1f(material.truth, i);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      });
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    },
+    draw(view, xScale, yScale, pulse) {
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.useProgram(optical.handle);
+      bind(0, buffers[0].target);
+      bind(1, buffers[1].target);
+      gl.uniform1i(optical.ordinary, 0);
+      gl.uniform1i(optical.revealed, 1);
+      gl.uniform1f(optical.center, view.center);
+      gl.uniform1f(optical.sceneCenter, view.sceneCenter);
+      gl.uniform1f(optical.zoom, view.zoom);
+      gl.uniform1f(optical.radius, LENS_R);
+      gl.uniform1f(optical.height, LENS_Y);
+      gl.uniform2f(optical.jelly, xScale, yScale);
+      gl.uniform1f(optical.pulse, pulse);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+  };
+}
+
+function makeCanvasFallback(oldCanvas) {
+  const canvas = oldCanvas.cloneNode(false);
+  oldCanvas.replaceWith(canvas);
+  const ctx = canvas.getContext("2d", { alpha: false });
+  function drawScene(source, view, extend = false) {
+    ctx.save();
+    ctx.translate(view.center, CAMERA_Y);
+    ctx.scale(view.zoom, view.zoom);
+    ctx.translate(-view.sceneCenter, -CAMERA_Y);
+    ctx.drawImage(source, 0, 0);
+    if (extend) {
+      ctx.drawImage(source, 0, 0, 1, ART_H, -LENS_R, 0, LENS_R, ART_H);
+      ctx.drawImage(source, ART_W - 1, 0, 1, ART_H, ART_W, 0, LENS_R, ART_H);
+    }
+    ctx.restore();
+  }
+  return {
+    canvas,
+    bake() {},
+    draw(view, xScale, yScale, pulse = 0) {
+      const { center } = view;
+      ctx.setTransform(canvas.width / ART_W, 0, 0, canvas.height / ART_H, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      drawScene(plates[0].canvas, view);
+      ctx.fillStyle = "#17282b1c";
+      ctx.fillRect(0, 0, ART_W, ART_H);
+      for (const x of [center - ART_W, center, center + ART_W]) {
+        if (x < -LENS_R * xScale - 16 || x > ART_W + LENS_R * xScale + 16) continue;
+        const rx = LENS_R * xScale, ry = LENS_R * yScale;
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(x, LENS_Y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.translate(x, LENS_Y);
+        ctx.scale(1.12, 1.12);
+        ctx.translate(-x, -LENS_Y);
+        drawScene(plates[1].canvas, view, true);
+        ctx.globalCompositeOperation = "screen";
+        ctx.globalAlpha = .34;
+        drawScene(plates[2].canvas, view, true);
+        ctx.restore();
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(x, LENS_Y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = "rgba(184, 248, 224, .78)";
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(x, LENS_Y, rx * .92, ry * .92, 0, -Math.PI * .92, -Math.PI * .45);
+        ctx.lineWidth = 1.8;
+        ctx.strokeStyle = "rgba(245, 255, 232, .52)";
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(x, LENS_Y, rx * .95, ry * .95, 0, Math.PI * .08, Math.PI * .52);
+        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = "rgba(182, 146, 245, .36)";
+        ctx.stroke();
+        if (pulse > .02) {
+          ctx.beginPath();
+          ctx.ellipse(x, LENS_Y, rx * 1.03, ry * 1.03, 0, 0, Math.PI * 2);
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = `rgba(128, 255, 190, ${(pulse * .34).toFixed(3)})`;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+  };
+}
+
+const artCanvas = document.querySelector("#art");
+let renderer;
+try { renderer = makeWebGL(artCanvas); }
+catch (error) { console.warn("Workday Switch WebGL", error); }
+if (!renderer) renderer = makeCanvasFallback(artCanvas);
+artCanvas.addEventListener("webglcontextlost", event => {
+  event.preventDefault();
+  if (renderer.canvas === artCanvas) {
+    renderer = makeCanvasFallback(artCanvas);
+    fitCanvas();
+    lastBake = -Infinity;
+  }
+});
+
+const elements = Object.fromEntries([
+  "view-cn", "view-en", "view-hint", "time", "rail", "rail-fill", "rail-ticks", "rail-thumb",
+  "brand", "day-pill", "phase-tag", "title-spark", "scene-shout", "mood-box", "mood-cn", "mood-en", "current-bar",
+  "play", "play-cn", "play-en", "sound", "sound-cn", "sound-en"
+].map(id => [id, document.getElementById(id)]));
+{
+  const fragment = document.createDocumentFragment();
+  for (let i = 0; i <= episodes.length; i++) {
+    const tick = document.createElement("i");
+    tick.style.left = `${(trackXAtTime(i * CHAPTER_SECONDS) / ART_W * 100).toFixed(3)}%`;
+    fragment.appendChild(tick);
+  }
+  elements["rail-ticks"].appendChild(fragment);
+  elements["rail-fill"].style.left = `${(firstX / ART_W * 100).toFixed(3)}%`;
+}
+function writeText(node, value) {
+  if (node.textContent !== value) node.textContent = value;
+}
+function popText(node, value) {
+  if (node.textContent === value) return;
+  node.textContent = value;
+  if (reduceMotion.matches) return;
+  node.classList.remove("is-pop");
+  void node.offsetWidth;
+  node.classList.add("is-pop");
+}
+let rippleTimer = 0, switchTimer = 0, kickTimer = 0, currentHeroText = episodes[0].heroCn;
+function rippleTitle() {
+  if (reduceMotion.matches) return;
+  const shout = elements["scene-shout"];
+  if (shout.classList.contains("is-switching")) return;
+  shout.classList.remove("is-rippling");
+  void shout.offsetWidth;
+  shout.classList.add("is-rippling");
+  clearTimeout(rippleTimer);
+  rippleTimer = setTimeout(() => shout.classList.remove("is-rippling"), 900);
+}
+function kickHeader() {
+  if (reduceMotion.matches) return;
+  const targets = [elements["mood-box"], elements["day-pill"], elements["title-spark"], elements.brand];
+  targets.forEach(node => node.classList.remove("is-kicking"));
+  void elements["mood-box"].offsetWidth;
+  targets.forEach(node => node.classList.add("is-kicking"));
+  clearTimeout(kickTimer);
+  kickTimer = setTimeout(() => targets.forEach(node => node.classList.remove("is-kicking")), 700);
+}
+function switchHeadline(cnText) {
+  if (cnText === currentHeroText) return;
+  currentHeroText = cnText;
+  const shout = elements["scene-shout"];
+  shout.setAttribute("aria-label", cnText);
+  const fragment = document.createDocumentFragment();
+  Array.from(cnText).forEach((char, index) => {
+    const span = document.createElement("span");
+    span.className = "ch";
+    span.style.setProperty("--i", String(index));
+    span.setAttribute("aria-hidden", "true");
+    span.textContent = char;
+    fragment.appendChild(span);
+  });
+  shout.replaceChildren(fragment);
+  if (reduceMotion.matches) return;
+  shout.classList.remove("is-rippling", "is-switching");
+  void shout.offsetWidth;
+  shout.classList.add("is-switching");
+  clearTimeout(switchTimer);
+  switchTimer = setTimeout(() => shout.classList.remove("is-switching"), 520);
+  kickHeader();
+}
+elements["scene-shout"].addEventListener("pointerenter", rippleTitle);
+function writeAttr(node, key, value) {
+  if (node.getAttribute(key) !== value) node.setAttribute(key, value);
+}
+function setPlaying(active) {
+  if (active !== playing) {
+    playTime = timeAtTrackX(x);
+    previous = performance.now();
+    velocity = 0;
+  }
+  playing = active;
+  document.body.classList.toggle("is-playing", active);
+  writeAttr(elements.play, "aria-pressed", String(active));
+  writeText(elements["play-cn"], active ? "暂停循环" : "循环播放");
+  writeText(elements["play-en"], active ? "Pause day" : "Play day");
+}
+
+let playing = false;
+let playTime = 0;
+let x = firstX, aimX = x, velocity = 0, pulse = 0, lastBake = -Infinity, lastArtX = x;
+let previous = performance.now(), previousChapter = 0, previousMinute = firstMinute;
+let lastTheme = -Infinity, lastCue = -Infinity;
+let drag = null;
+document.addEventListener("visibilitychange", () => { previous = performance.now(); });
+function snapPortalToDay() {
+  if (x <= lastX) return;
+  x = x < (lastX + ART_W + firstX) / 2 ? lastX : firstX;
+  aimX = x;
+  velocity = 0;
+}
+function seekMinute(minute, jump = false) {
+  snapPortalToDay();
+  setPlaying(false);
+  aimX = trackXAtTime(timeAtStoryMinute(minute));
+  if (jump) {
+    x = aimX;
+    velocity = 0;
+    lastBake = -Infinity;
+  }
+}
+function getFrame(time, speed, sceneX) {
+  if (time > DAY_SECONDS) {
+    const progress = (time - DAY_SECONDS) / MIDNIGHT_SECONDS;
+    return {
+      clock: mix(lastMinute, 1440 + firstMinute, progress),
+      minute: progress < .5 ? lastMinute : firstMinute,
+      chapter: progress < .5 ? finalChapter : 0,
+      within: 1,
+      score: 4, portal: progress, blend: 0,
+      primary: { scene: episodes[finalChapter].scene, minute: lastMinute, actorX: lastX, speed: 0 },
+      secondary: { scene: episodes[0].scene, minute: firstMinute, actorX: firstX, speed: 0 }
+    };
+  }
+  const minute = storyMinuteAt(time);
+  const chapter = chapterAtTime(time);
+  const within = bound(time / CHAPTER_SECONDS - chapter, 0, 1);
+  const episode = episodes[chapter];
+  const primary = { scene: episode.scene, minute, actorX: sceneX, speed };
+  const remaining = (chapter + 1) * CHAPTER_SECONDS - time;
+  if (chapter < finalChapter && remaining < TRANSITION_SECONDS) {
+    const next = episodes[chapter + 1];
+    const transition = bound(1 - remaining / TRANSITION_SECONDS, 0, 1);
+    const blend = smooth5(transition);
+    const secondary = { ...primary, scene: next.scene, minute: marks[chapter + 1] };
+    return { clock: minute, minute, chapter, within, score: episode.score, nextScore: next.score, portal: null, blend, transition, primary, secondary };
+  }
+  return { clock: minute, minute, chapter, within, score: episode.score, portal: null, blend: 0, transition: 0, primary };
+}
+function mixPalette(a, b, t) {
+  return a.map((col, i) => [
+    mix(col[0], b[i][0], t),
+    mix(col[1], b[i][1], t),
+    mix(col[2], b[i][2], t)
+  ]);
+}
+function targetPalette(frame) {
+  if (frame.portal !== null) {
+    return mixPalette(sceneThemesRgb[finalChapter], sceneThemesRgb[0], smooth5(frame.portal));
+  }
+  let base = sceneThemesRgb[frame.chapter];
+  if (frame.chapter === 6) {
+    const late = smooth5((frame.minute - 930) / 110);
+    base = mixPalette(base, overtimeThemeRgb, late);
+  }
+  if (frame.secondary && frame.chapter < finalChapter) {
+    return mixPalette(base, sceneThemesRgb[frame.chapter + 1], frame.blend);
+  }
+  return base;
+}
+function updateTheme(frame, dt, snap = false) {
+  const aim = targetPalette(frame);
+  const k = snap || reduceMotion.matches ? 1 : 1 - Math.exp(-3.8 * dt);
+  const css = document.documentElement.style;
+  for (let i = 0; i < themeKeys.length; i++) {
+    const cur = currentThemeRgb[i];
+    const dst = aim[i];
+    cur[0] += (dst[0] - cur[0]) * k;
+    cur[1] += (dst[1] - cur[1]) * k;
+    cur[2] += (dst[2] - cur[2]) * k;
+    css.setProperty(themeKeys[i], `rgb(${Math.round(cur[0])},${Math.round(cur[1])},${Math.round(cur[2])})`);
+  }
+}
+updateTheme({ portal: null, chapter: 0, minute: firstMinute, secondary: null, blend: 0 }, 1, true);
+function updateHud(frame, view, now, dt) {
+  const stamp = clockText(frame.clock);
+  const crossingMidnight = frame.portal !== null;
+  const portalDawn = crossingMidnight && frame.portal >= .72;
+  const visualChapter = crossingMidnight
+    ? (portalDawn ? 0 : finalChapter)
+    : (frame.secondary && frame.blend >= .45 ? frame.chapter + 1 : frame.chapter);
+  const { cn, en, phase, heroCn, cue, hint, moodCn, moodEn } = episodes[visualChapter];
+  const chapterChanged = visualChapter !== previousChapter;
+  const lampChanged = !chapterChanged && !crossingMidnight && episodes[visualChapter].scene === 2 && (frame.minute >= 1020) !== (previousMinute >= 1020);
+  if ((!crossingMidnight || portalDawn) && (chapterChanged || lampChanged) && now - lastCue > 150) {
+    audio.cue(lampChanged ? "lamp" : cue);
+    lastCue = now;
+    pulse = reduceMotion.matches ? 0 : 1;
+  }
+  previousChapter = visualChapter;
+  previousMinute = frame.minute;
+  const overtime = !crossingMidnight && episodes[visualChapter].scene === 2 && frame.minute >= 1020;
+  const dozing = !crossingMidnight && episodes[visualChapter].scene === 3 && frame.minute >= 1173;
+  const inPortal = crossingMidnight && !portalDawn;
+  const shownScene = inPortal ? "跨夜回环" : cn;
+  const shownEn = inPortal ? "MIDNIGHT" : overtime ? "OVERTIME OFFICE" : en.toUpperCase();
+  const detail = inPortal ? "由夜晚回到清晨" : overtime ? "加班台灯" : dozing ? "打盹归途" : hint;
+  const shownHeroCn = inPortal ? "穿越子夜光！" : overtime ? "暖灯陪加班" : dozing ? "车厢打个盹" : heroCn;
+  const liveMoodCn = inPortal
+    ? "穿过子夜光晕，明天已在前方亮起"
+    : overtime ? "窗外晚霞沉下，桌边一盏暖灯陪你收尾"
+    : dozing ? "晚风轻轻摇晃，靠着背包先打个小盹"
+    : moodCn;
+  const liveMoodEn = inPortal
+    ? "Drifting through midnight into a brand-new dawn."
+    : overtime ? "Sunset fades outside, one warm lamp stays on."
+    : dozing ? "Head bobbing gently as the night train glides home."
+    : moodEn;
+  const phaseLabel = inPortal
+    ? "LOOP · MIDNIGHT"
+    : `${String(visualChapter + 1).padStart(2, "0")}/${episodes.length} · ${overtime ? "OVERTIME" : dozing ? "DOZING" : phase}`;
+
+  switchHeadline(shownHeroCn);
+  popText(elements["view-cn"], shownScene);
+  writeText(elements["view-en"], shownEn);
+  popText(elements["view-hint"], detail);
+  popText(elements["mood-cn"], liveMoodCn);
+  writeText(elements["mood-en"], liveMoodEn);
+  writeText(elements["phase-tag"], phaseLabel);
+  writeText(elements["time"], stamp);
+  writeAttr(elements["time"], "datetime", stamp);
+  writeAttr(viewport, "aria-valuenow", String(Math.floor(frame.minute + .00001)));
+  writeAttr(viewport, "aria-valuetext", `${stamp} ${shownScene}，${detail}`);
+
+  // Smooth dock-style wave lift across the 11 chapter cards following the live timeline
+  const continuousIndex = inPortal ? -99 : (frame.chapter + frame.within - .5);
+  chapterButtons.forEach((button, i) => {
+    const active = !inPortal && visualChapter === i;
+    writeAttr(button, "aria-current", String(active));
+    if (active) button.style.setProperty("--progress", (visualChapter === frame.chapter ? frame.within : 0).toFixed(3));
+    const dist = Math.abs(i - continuousIndex);
+    const wave = inPortal ? 0 : Math.max(active ? 1 : 0, Math.exp(-dist * dist * 1.15));
+    button.style.setProperty("--lift", wave.toFixed(3));
+  });
+
+  const thumbPct = (view.center / ART_W * 100).toFixed(3);
+  elements["rail-thumb"].style.left = `${thumbPct}%`;
+  document.documentElement.style.setProperty("--lens-x", `${thumbPct}%`);
+  const wingSpeed = playing || Math.abs(velocity) > 8 ? "1.35s" : "2.8s";
+  if (document.documentElement.style.getPropertyValue("--wing-speed") !== wingSpeed) {
+    document.documentElement.style.setProperty("--wing-speed", wingSpeed);
+  }
+  const fillWidth = crossingMidnight
+    ? (frame.portal < .5 ? (lastX - firstX) / ART_W * 100 : 0)
+    : bound((view.center - firstX) / ART_W * 100, 0, (lastX - firstX) / ART_W * 100);
+  elements["rail-fill"].style.width = `${fillWidth.toFixed(3)}%`;
+  if (audio.enabled) {
+    writeText(elements["sound-cn"], audio.modeChinese);
+    writeText(elements["sound-en"], audio.mode);
+  }
+
+  updateTheme(frame, dt);
+}
+function fitCanvas() {
+  const canvas = renderer.canvas;
+  const dpr = Math.min(devicePixelRatio || 1, 2.2);
+  const width = Math.max(1, Math.round(viewport.clientWidth * dpr));
+  const height = Math.max(1, Math.round(viewport.clientHeight * dpr));
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+}
+new ResizeObserver(fitCanvas).observe(viewport);
+fitCanvas();
+
+function tick(now) {
+  const elapsed = Math.max(0, (now - previous) / 1000);
+  const dt = bound(elapsed, .001, .05);
+  previous = now;
+  if (playing && !document.hidden) {
+    const step = Math.min(elapsed, .12);
+    const before = playTime;
+    playTime = (playTime + step) % CYCLE_SECONDS;
+    const nextX = trackXAtTime(playTime);
+    const traveled = nextX - x + (playTime < before ? ART_W : 0);
+    velocity = traveled / Math.max(step, .001);
+    x = nextX;
+    aimX = x;
+  } else if (!playing && x <= lastX) {
+    if (reduceMotion.matches) {
+      x = aimX;
+      velocity = 0;
+    } else {
+      const displacement = aimX - x;
+      velocity = (velocity + displacement * 234 * dt) * Math.exp(-23 * dt);
+      x = bound(x + velocity * dt, firstX, lastX);
+      if (Math.abs(displacement) < .18 && Math.abs(velocity) < 1.7) {
+        x = aimX;
+        velocity = 0;
+      }
+    }
+    playTime = timeAtTrackX(x);
+  }
+  pulse *= Math.exp(-4.4 * dt);
+  const view = viewAt(x, playTime);
+  const frame = getFrame(playTime, velocity, view.sceneCenter);
+  const stretch = reduceMotion.matches ? 0 : bound(Math.abs(velocity) * .0004, 0, .085) + Math.sin(now / 27) * pulse * .023;
+  const xScale = 1 + stretch, yScale = 1 - stretch * .62;
+  const bakeInterval = frame.secondary ? 15 : 28;
+  if (now - lastBake >= bakeInterval || Math.abs(x - lastArtX) >= 1.2) {
+    lastBake = now;
+    lastArtX = x;
+    mergePlates(frame, reduceMotion.matches ? 0 : now / 1000);
+    renderer.bake();
+  }
+  renderer.draw(view, xScale, yScale, pulse);
+  audio.update(
+    frame.score,
+    frame.portal === null ? frame.minute : lastMinute,
+    frame.nextScore,
+    frame.blend,
+    ease(frame.portal ?? 0),
+    frame.primary.scene
+  );
+  updateHud(frame, view, now, dt);
+  requestAnimationFrame(tick);
+}
+
+function aimAtPointer(clientX, surface = viewport) {
+  const rect = surface.getBoundingClientRect();
+  aimX = bound((clientX - rect.left) * ART_W / rect.width, firstX, lastX);
+}
+function attachScrub(surface) {
+  surface.addEventListener("pointerdown", event => {
+    if (event.button !== 0 || !event.isPrimary) return;
+    snapPortalToDay();
+    setPlaying(false);
+    surface.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, surface, touch: event.pointerType === "touch", startX: event.clientX };
+    if (!drag.touch || surface !== viewport) aimAtPointer(event.clientX, surface);
+  });
+  surface.addEventListener("pointermove", event => {
+    if (drag?.id !== event.pointerId || drag.surface !== surface) return;
+    if (drag.touch && surface === viewport && Math.abs(event.clientX - drag.startX) < 4) return;
+    aimAtPointer(event.clientX, surface);
+  });
+  surface.addEventListener("pointerup", event => {
+    if (drag?.id === event.pointerId && drag.surface === surface) aimAtPointer(event.clientX, surface);
+    drag = null;
+  });
+  surface.addEventListener("pointercancel", () => { drag = null; });
+  surface.addEventListener("lostpointercapture", () => { drag = null; });
+}
+attachScrub(viewport);
+attachScrub(elements.rail);
+viewport.addEventListener("wheel", event => {
+  if (event.ctrlKey) return;
+  const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+  if (!delta) return;
+  event.preventDefault();
+  snapPortalToDay();
+  setPlaying(false);
+  const units = event.deltaMode === 1 ? 13 : event.deltaMode === 2 ? 95 : 1;
+  aimX = bound(aimX + bound(delta * units * .32, -82, 82), firstX, lastX);
+}, { passive: false });
+function handleKeyScrub(event) {
+  const at = storyMinuteAt(timeAtTrackX(Math.min(aimX, lastX)));
+  const step = event.shiftKey ? 15 : 5;
+  const actions = {
+    ArrowLeft: at - step, ArrowDown: at - step, ArrowRight: at + step, ArrowUp: at + step,
+    PageDown: at - 60, PageUp: at + 60, Home: firstMinute, End: lastMinute
+  };
+  if (Object.hasOwn(actions, event.key)) {
+    event.preventDefault();
+    seekMinute(actions[event.key], event.key === "Home" || event.key === "End");
+    return true;
+  }
+  if (event.key === " ") {
+    event.preventDefault();
+    setPlaying(!playing);
+    return true;
+  }
+  return false;
+}
+viewport.addEventListener("keydown", handleKeyScrub);
+window.addEventListener("keydown", event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  const tag = event.target?.tagName;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+  if (event.key === "m" || event.key === "M") {
+    event.preventDefault();
+    elements.sound.click();
+    return;
+  }
+  if (event.target === viewport || tag === "BUTTON") return;
+  handleKeyScrub(event);
+});
+chapterButtons.forEach(button => button.addEventListener("click", () => {
+  seekMinute(Number(button.dataset.minute), true);
+  pulse = reduceMotion.matches ? 0 : .75;
+}));
+elements.play.addEventListener("click", () => setPlaying(!playing));
+elements.sound.addEventListener("click", async () => {
+  elements.sound.disabled = true;
+  try {
+    const enabled = await audio.toggle();
+    writeAttr(elements.sound, "aria-pressed", String(enabled));
+    writeText(elements["sound-cn"], enabled ? audio.modeChinese : "声音关闭");
+    writeText(elements["sound-en"], enabled ? audio.mode : "Sound off");
+  } catch (error) {
+    writeText(elements["sound-cn"], "声音不可用");
+    writeText(elements["sound-en"], "Audio unavailable");
+    console.warn("Workday Switch audio", error);
+  } finally {
+    elements.sound.disabled = false;
+  }
+});
+requestAnimationFrame(tick);
+
+  </script>
+</body>
+</html>

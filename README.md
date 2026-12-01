@@ -92,6 +92,26 @@
 - **运行**：`cd 你注定是公务员 && npm install && npm run studio`
 - **详细**：[项目 README](./你注定是公务员/README.md)
 
+## 打工人的一天
+
+![打工人的一天 · 示意图](./打工人的一天/preview.svg)
+
+SuperMataFly 交互式像素艺术：拖动水晶透镜，在同一天 07:00–23:30 的「现实」与「另一面」之间切换，11 个时间切片串起打工人的一天。单文件 HTML，零依赖，双击即可打开。
+
+- **技术**：单文件 HTML · CSS · JavaScript
+- **运行**：双击 `打工人的一天/workday-switch-supermatafly.html`
+- **详细**：[项目 README](./打工人的一天/README.md)
+
+## 普通人的一生
+
+![普通人的一生 · 示意图](./普通人的一生/preview.svg)
+
+SuperMataFly 交互式像素艺术：拖动水晶透镜，走过普通人从 0 岁到 80 岁的 14 个人生阶段，同一段人生，两种看法。单文件 HTML，零依赖，双击即可打开。
+
+- **技术**：单文件 HTML · CSS · JavaScript
+- **运行**：双击 `普通人的一生/life-switch-supermatafly.html`
+- **详细**：[项目 README](./普通人的一生/README.md)
+
 ---
 
 新增项目时，在根目录新建中文名文件夹，并在本页按同样格式加一段：标题、示意图、简介、运行方式、详细链接。

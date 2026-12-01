@@ -1,0 +1,3312 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#231823">
+  <meta name="description" content="拖动水晶透镜，走过普通人从 0 岁到 80 岁的一生。An interactive pixel artwork by SuperMataFly.">
+  <link rel="icon" href="data:,">
+  <title>普通人的一生 · A Life Switch — SuperMataFly</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --page: #231823;
+      --air: #66384d;
+      --ink: #f6f1ed;
+      --muted: #b5bfc0;
+      --quiet: #96a4a8;
+      --mint: #ffc8b5;
+      --warm: #ffe5a3;
+      --edge: rgba(226, 240, 236, .16);
+      --glass: #3a2431;
+      --mono: "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+      --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(680px 410px at var(--lens-x, 14%) 24%, color-mix(in srgb, var(--mint) 18%, transparent), transparent 68%),
+        radial-gradient(980px 640px at 8% -8%, var(--air), transparent 62%),
+        radial-gradient(780px 540px at 94% 108%, color-mix(in srgb, var(--warm) 19%, transparent), transparent 64%),
+        var(--page);
+      color: var(--ink);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    button { font: inherit; color: inherit; }
+    button:focus-visible, [role="slider"]:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+    button:disabled { opacity: .5; cursor: default; }
+    .shell { max-width: 1380px; margin: 0 auto; padding: 22px 44px 26px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 10px;
+      border: 1px solid var(--edge); border-radius: 999px;
+      background: color-mix(in srgb, var(--glass) 88%, #10171c);
+      font: 700 12px var(--mono); letter-spacing: .11em;
+      box-shadow: 0 4px 18px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.08);
+      transition: transform .35s cubic-bezier(.22, 1.45, .36, 1), border-color .25s ease;
+    }
+    .brand:hover { transform: translateY(-1px) scale(1.02); border-color: color-mix(in srgb, var(--mint) 48%, transparent); }
+    .wing {
+      width: 24px; height: 18px; display: inline-block; flex: none;
+      background: linear-gradient(155deg, #72f0d9 12%, #a78ff6 51%, #ffd38d 86%);
+      clip-path: polygon(0 0, 28% 0, 28% 12%, 40% 12%, 40% 25%, 60% 25%, 60% 12%, 72% 12%, 72% 0, 100% 0, 100% 38%, 90% 38%, 90% 60%, 73% 60%, 73% 87%, 60% 87%, 60% 100%, 40% 100%, 40% 87%, 27% 87%, 27% 60%, 10% 60%, 10% 38%, 0 38%);
+      animation: flutter var(--wing-speed, 2.8s) ease-in-out infinite;
+    }
+    @keyframes flutter {
+      0%, 100% { transform: translateY(0) scaleX(1) rotate(0deg); }
+      50% { transform: translateY(-2.5px) scaleX(.84) rotate(-3deg); }
+    }
+    .day-pill {
+      display: inline-flex; align-items: center; gap: 9px;
+      padding: 6px 13px; border-radius: 999px;
+      border: 1px solid color-mix(in srgb, var(--mint) 26%, var(--edge));
+      background: rgba(16, 26, 34, .54);
+      font: 600 11px var(--mono); letter-spacing: .10em; color: var(--muted);
+      box-shadow: 0 4px 16px rgba(0,0,0,.18);
+      will-change: transform;
+    }
+    .day-pill.is-kicking { animation: pill-pop .46s cubic-bezier(.22, 1.62, .36, 1) both; }
+    @keyframes pill-pop {
+      0% { transform: scale(.92) translateY(2px); border-color: var(--mint); box-shadow: 0 0 22px color-mix(in srgb, var(--mint) 55%, transparent); }
+      45% { transform: scale(1.1) translateY(-3px); border-color: var(--warm); box-shadow: 0 0 26px color-mix(in srgb, var(--mint) 65%, transparent); }
+      75% { transform: scale(.97) translateY(1px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .brand.is-kicking { animation: brand-hop .44s cubic-bezier(.22, 1.58, .36, 1) both; }
+    @keyframes brand-hop {
+      0% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-4px) scale(1.05) rotate(-1.5deg); border-color: var(--mint); }
+      100% { transform: translateY(0) scale(1) rotate(0); }
+    }
+    .day-pill .phase-dot {
+      width: 6px; height: 6px; border-radius: 999px; background: var(--mint);
+      box-shadow: 0 0 10px var(--mint);
+      animation: lamp-pulse 1.8s ease-in-out infinite;
+    }
+    .day-pill strong { color: var(--mint); font-weight: 700; }
+    .day-pill .sep { opacity: .35; }
+    .masthead {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, auto); align-items: center; gap: 24px;
+      margin: 14px 0 16px;
+    }
+    .masthead h1 {
+      position: relative; display: inline-flex; align-items: center; gap: 14px;
+      margin: 0; font-size: clamp(2.15rem, 4.35vw, 3.85rem); line-height: 1.08; font-weight: 900;
+      letter-spacing: -.025em;
+    }
+    .title-spark {
+      display: inline-block; flex: none; color: var(--warm); font-size: .46em; line-height: 1;
+      text-shadow: 0 0 18px color-mix(in srgb, var(--warm) 82%, transparent);
+      animation: spark-spin 4.2s ease-in-out infinite;
+      will-change: transform;
+    }
+    .title-spark.is-kicking { animation: spark-pop .52s cubic-bezier(.22, 1.6, .36, 1) both; }
+    @keyframes spark-spin {
+      0%, 100% { transform: rotate(0deg) scale(1); opacity: .88; }
+      50% { transform: rotate(90deg) scale(1.28); opacity: 1; }
+    }
+    @keyframes spark-pop {
+      0% { transform: rotate(0deg) scale(.6); }
+      50% { transform: rotate(180deg) scale(1.65); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+    .scene-shout {
+      position: relative; display: inline-flex; justify-content: flex-start; align-items: baseline; flex-wrap: nowrap;
+      cursor: default;
+    }
+    .scene-shout::before {
+      content: ""; position: absolute; inset: -16% -8%; pointer-events: none; z-index: -1;
+      border-radius: 999px; opacity: 0;
+      background: radial-gradient(closest-side, color-mix(in srgb, var(--mint) 48%, transparent), transparent 72%);
+      filter: blur(14px);
+    }
+    .scene-shout.is-switching::before { animation: title-flare .56s ease-out both; }
+    @keyframes title-flare {
+      0% { opacity: 0; transform: scale(.7); }
+      28% { opacity: .95; transform: scale(1.18); }
+      100% { opacity: 0; transform: scale(1.42); }
+    }
+    .scene-shout .ch {
+      display: inline-block; transform-origin: 50% 82%;
+      background: linear-gradient(112deg, #fffdf9 0%, var(--mint) 28%, #f8f2ee 52%, var(--warm) 76%, #e0ccff 100%);
+      background-size: 250% 100%;
+      background-position: calc(var(--i) * 15%) 50%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .32));
+      animation: prism-flow 5.6s ease-in-out infinite, shout-bounce 2.0s ease-in-out infinite;
+      animation-delay: calc(var(--i) * -.22s), calc(var(--i) * 90ms);
+      transition: transform .3s cubic-bezier(.22, 1.6, .36, 1);
+      will-change: transform;
+    }
+    .scene-shout .ch:hover { transform: translateY(-9px) rotate(calc((var(--i) - 2.5) * 2deg)) scale(1.1); }
+    body.is-playing .scene-shout:not(.is-switching):not(.is-rippling) .ch {
+      animation: prism-flow 4.0s ease-in-out infinite, title-groove .92s cubic-bezier(.3, 1.4, .4, 1) infinite;
+      animation-delay: calc(var(--i) * -.22s), calc(var(--i) * 70ms);
+    }
+    .scene-shout.is-switching .ch {
+      animation: prism-flow 5.6s ease-in-out infinite, ch-slam .28s cubic-bezier(.18, 1.56, .32, 1) both;
+      animation-delay: calc(var(--i) * -.22s), calc(var(--i) * 14ms);
+    }
+    .scene-shout.is-rippling .ch {
+      animation: prism-flow 5.6s ease-in-out infinite, title-wave .46s cubic-bezier(.22, 1.58, .36, 1) both;
+      animation-delay: calc(var(--i) * -.22s), calc(var(--i) * 26ms);
+    }
+    @keyframes prism-flow {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+    @keyframes shout-bounce {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      45% { transform: translateY(-5.5px) rotate(-1.3deg) scale(1.03); }
+      75% { transform: translateY(1.2px) rotate(.5deg); }
+    }
+    @keyframes title-groove {
+      0%, 100% { transform: translateY(0) scale(1, 1) rotate(0deg); }
+      28% { transform: translateY(-9px) scale(1.07, .94) rotate(-2deg); }
+      55% { transform: translateY(2.5px) scale(.97, 1.03) rotate(.9deg); }
+    }
+    @keyframes ch-slam {
+      0% { opacity: .35; transform: translateY(14px) scale(.84, 1.18) rotate(-5deg); filter: brightness(1.55); }
+      35% { opacity: 1; transform: translateY(-9px) scale(1.09, .92) rotate(3deg); filter: brightness(1.22); }
+      70% { opacity: 1; transform: translateY(2.5px) scale(.97, 1.03) rotate(-1deg); filter: brightness(1.05); }
+      100% { opacity: 1; transform: translateY(0) scale(1, 1) rotate(0deg); filter: brightness(1); }
+    }
+    @keyframes title-wave {
+      0% { transform: translateY(0) scale(1); }
+      38% { transform: translateY(-11px) rotate(-3deg) scale(1.09); }
+      72% { transform: translateY(2px) rotate(1.2deg) scale(.97); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .mood-box {
+      position: relative; overflow: hidden; padding: 10px 18px; border-radius: 14px;
+      border: 1px solid color-mix(in srgb, var(--mint) 26%, rgba(255,255,255,.09));
+      background:
+        radial-gradient(220px 90px at 100% 0%, color-mix(in srgb, var(--mint) 18%, transparent), transparent 72%),
+        linear-gradient(135deg, color-mix(in srgb, var(--glass) 84%, transparent), rgba(15, 23, 28, .62));
+      backdrop-filter: blur(10px);
+      max-width: 470px; text-align: right;
+      box-shadow: 0 12px 32px rgba(8, 14, 19, .32), inset 0 1px 0 rgba(255,255,255,.10);
+      will-change: transform;
+    }
+    .mood-box::before {
+      content: ""; position: absolute; inset: -30% -50%; pointer-events: none;
+      background: linear-gradient(112deg, transparent 36%, color-mix(in srgb, var(--mint) 34%, #ffffff) 50%, transparent 64%);
+      transform: translateX(-90%); opacity: 0;
+    }
+    .mood-box.is-kicking { animation: mood-kick .48s cubic-bezier(.2, 1.52, .34, 1) both; }
+    .mood-box.is-kicking::before { animation: mood-sheen .58s cubic-bezier(.22, 1, .36, 1) both; }
+    @keyframes mood-kick {
+      0% { transform: translateX(14px) translateY(4px) scale(.95) rotate(.7deg); border-color: var(--mint); box-shadow: 0 0 28px color-mix(in srgb, var(--mint) 36%, transparent); }
+      48% { transform: translateX(-3px) translateY(-3px) scale(1.03) rotate(-.4deg); border-color: color-mix(in srgb, var(--warm) 65%, var(--mint)); }
+      78% { transform: translateX(1px) translateY(1px) scale(.99) rotate(.2deg); }
+      100% { transform: translateX(0) translateY(0) scale(1) rotate(0deg); }
+    }
+    @keyframes mood-sheen {
+      0% { transform: translateX(-90%); opacity: 0; }
+      25% { opacity: .68; }
+      100% { transform: translateX(95%); opacity: 0; }
+    }
+    .mood-box::after {
+      content: ""; position: absolute; right: 0; top: 16%; bottom: 16%; width: 3.5px; border-radius: 3px;
+      background: linear-gradient(180deg, var(--mint), #b49afc 55%, var(--warm));
+      box-shadow: 0 0 14px color-mix(in srgb, var(--mint) 65%, transparent);
+    }
+    body.is-playing .mood-box::after { animation: bar-beat 1.0s ease-in-out infinite; }
+    @keyframes bar-beat {
+      0%, 100% { transform: scaleY(1); filter: brightness(1); }
+      50% { transform: scaleY(1.22); filter: brightness(1.35); }
+    }
+    .mood-cn {
+      margin: 0; font-size: .95rem; font-weight: 700; line-height: 1.38; color: color-mix(in srgb, #ffffff 82%, var(--mint));
+      letter-spacing: .01em;
+    }
+    .mood-en {
+      display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px;
+      margin-top: 4px; color: var(--muted); font-size: .76rem; letter-spacing: .03em;
+    }
+    .mood-en .glide-cue {
+      flex: none; white-space: nowrap;
+      color: var(--mint); font: 700 .72rem var(--mono);
+      animation: cue-nudge 2.0s ease-in-out infinite;
+    }
+    @keyframes cue-nudge {
+      0%, 100% { transform: translateX(0); opacity: .78; }
+      50% { transform: translateX(4px); opacity: 1; }
+    }
+    .is-pop { animation: text-pop .40s cubic-bezier(.2, 1.48, .34, 1) both; }
+    @keyframes text-pop {
+      0% { opacity: .2; transform: translateY(8px) scale(.94); }
+      55% { opacity: 1; transform: translateY(-2px) scale(1.03); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .instrument {
+      position: relative; padding: 13px 15px 12px; border: 1px solid var(--edge); border-radius: 23px;
+      background: linear-gradient(173deg, var(--glass) -45%, #151e23 75%);
+      box-shadow: 0 18px 60px #0a11165c, inset 0 1px 0 #e3fffa14;
+      overflow: hidden;
+    }
+    .instrument::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+      background: radial-gradient(280px 90px at var(--lens-x, 14%) 0%, color-mix(in srgb, var(--mint) 26%, transparent), transparent 72%);
+      opacity: .85;
+    }
+    .view-head { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 13px; padding: 0 5px 11px; }
+    .current { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .lamp {
+      background: var(--mint); width: 7px; height: 7px; border-radius: 2px;
+      box-shadow: 0 0 13px var(--mint); flex: none;
+      animation: lamp-pulse 2.2s ease-in-out infinite;
+    }
+    @keyframes lamp-pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.28); opacity: .72; }
+    }
+    .current b { font-size: .92rem; font-weight: 700; white-space: nowrap; }
+    .current [lang] { color: var(--muted); font: .73rem var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .06em; }
+    .view-hint {
+      display: inline-flex; align-items: center; gap: 6px; flex: none;
+      padding: 2px 9px; border: 1px solid color-mix(in srgb, var(--mint) 34%, transparent);
+      border-radius: 999px; background: color-mix(in srgb, var(--mint) 11%, #101a24);
+      color: var(--mint); font-size: .72rem; font-weight: 600; letter-spacing: .03em; white-space: nowrap;
+      box-shadow: 0 0 14px color-mix(in srgb, var(--mint) 16%, transparent);
+    }
+    .view-hint::before {
+      content: ""; width: 6px; height: 6px; border-radius: 999px; flex: none;
+      background: linear-gradient(135deg, var(--mint), #b49afc 58%, var(--warm));
+      animation: lamp-pulse 2.6s ease-in-out infinite;
+    }
+    .view-time {
+      flex: none; padding: 3px 8px; border: 1px solid color-mix(in srgb, var(--mint) 28%, var(--edge)); border-radius: 6px;
+      background: #101a247a; color: var(--mint); font: 700 .8rem var(--mono);
+      font-variant-numeric: tabular-nums;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .legend { display: flex; align-items: center; gap: 17px; color: var(--muted); font: .73rem var(--mono); white-space: nowrap; }
+    .legend i { width: 8px; height: 8px; margin-right: 6px; display: inline-block; border-radius: 2px; vertical-align: 1px; }
+    .legend .reality { border: 1px solid #b1c0bf; }
+    .legend .truth { background: linear-gradient(140deg, var(--mint), #b49afc 63%, var(--warm)); }
+    .viewport {
+      position: relative; width: 100%; aspect-ratio: 176 / 50; min-height: 132px;
+      border: 1px solid #0e171b; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 0 0 1px #e0fff320, 0 3px 10px #090e13aa;
+      isolation: isolate; cursor: grab; touch-action: pan-y; background: #2e3844;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .viewport:active { cursor: grabbing; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .viewport::after {
+      position: absolute; inset: 0; pointer-events: none; content: "";
+      border-radius: inherit; box-shadow: inset 0 0 0 1px #f1fff52b, inset 0 0 24px #0a18242f;
+    }
+    .rail {
+      position: relative; height: 14px; margin-top: 8px; display: flex; align-items: center;
+      cursor: pointer; touch-action: none; user-select: none;
+    }
+    .rail-track {
+      position: relative; width: 100%; height: 3px; border-radius: 999px;
+      background: #0e161b; box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    .rail-fill {
+      position: absolute; top: 0; bottom: 0; border-radius: 999px;
+      left: 0%; width: 0%;
+      background: linear-gradient(90deg, color-mix(in srgb, var(--mint) 48%, transparent), var(--mint));
+    }
+    .rail-ticks { position: absolute; inset: 0; pointer-events: none; }
+    .rail-ticks i {
+      position: absolute; top: 50%; width: 1.5px; height: 7px; transform: translate(-50%, -50%);
+      background: rgba(215, 238, 232, .26);
+    }
+    .rail-ticks i:first-child { transform: translate(0, -50%); }
+    .rail-ticks i:last-child { transform: translate(-100%, -50%); }
+    .rail-thumb {
+      position: absolute; top: 50%; left: 0%; width: 11px; height: 11px;
+      transform: translate(-50%, -50%); border-radius: 999px; pointer-events: none;
+      background: radial-gradient(circle at 35% 35%, #f4fff9, var(--mint) 62%, #7cc4b5);
+      box-shadow: 0 0 0 2px #131c22, 0 0 12px color-mix(in srgb, var(--mint) 65%, transparent);
+    }
+    .controls { display: flex; align-items: center; gap: 18px; padding-top: 7px; }
+    .controls .help { color: var(--muted); font-size: .75rem; white-space: nowrap; }
+    .controls .help span { color: var(--quiet); padding-left: 6px; }
+    .transport { display: flex; gap: 8px; margin-left: auto; }
+    .action {
+      position: relative; overflow: hidden;
+      display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 36px;
+      padding: 0 12px; background: #1c2a30; border: 1px solid #cbf3e526;
+      font-size: .77rem; font-weight: 650; cursor: pointer; border-radius: 9px; white-space: nowrap;
+      transition: transform .28s cubic-bezier(.22, 1.45, .36, 1), border-color .22s ease, background-color .22s ease, box-shadow .22s ease;
+    }
+    .action:hover { transform: translateY(-1.5px); border-color: #bde9dc8c; background: #2b3e43; box-shadow: 0 6px 18px rgba(0,0,0,.22); }
+    .action:active { transform: translateY(0) scale(.96); }
+    .action small { color: var(--muted); font: .69rem var(--mono); }
+    .action[aria-pressed="true"]:not(.primary) {
+      border-color: color-mix(in srgb, var(--mint) 55%, transparent);
+      background: color-mix(in srgb, var(--mint) 14%, #1c2a30);
+      color: var(--ink);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--mint) 16%, transparent);
+    }
+    .action[aria-pressed="true"]:not(.primary) .sound-icon { color: var(--mint); }
+    .eq { display: none; align-items: flex-end; gap: 2px; height: 11px; margin-left: -2px; }
+    .action[aria-pressed="true"] .eq { display: inline-flex; }
+    .eq i { width: 2px; height: 4px; border-radius: 1px; background: var(--mint); animation: eq-bounce .78s ease-in-out infinite; }
+    .eq i:nth-child(2) { animation-delay: -.26s; }
+    .eq i:nth-child(3) { animation-delay: -.52s; }
+    @keyframes eq-bounce { 0%, 100% { height: 3px; opacity: .65; } 50% { height: 11px; opacity: 1; } }
+    .action.primary {
+      color: #1c1922; background: linear-gradient(135deg, color-mix(in srgb, var(--mint) 92%, #ffffff), var(--mint));
+      border-color: var(--mint);
+      box-shadow: 0 4px 18px color-mix(in srgb, var(--mint) 26%, transparent);
+    }
+    .action.primary small { color: #362e3e; }
+    .action.primary:hover {
+      background: linear-gradient(135deg, #fff4e8, var(--mint));
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--mint) 38%, transparent);
+    }
+    .play-icon { display: inline-block; flex: none; width: 11px; height: 12px; background: currentColor; clip-path: polygon(10% 0, 100% 50%, 10% 100%); }
+    .action[aria-pressed="true"] .play-icon { clip-path: polygon(0 0, 33% 0, 33% 100%, 0 100%, 0 0, 67% 0, 100% 0, 100% 100%, 67% 100%, 67% 0); }
+    .sound-icon {
+      display: inline-block; flex: none; width: 14px; height: 13px; background: currentColor;
+      clip-path: polygon(0 33%, 26% 33%, 60% 0, 60% 100%, 26% 67%, 0 67%);
+    }
+    .action[aria-pressed="true"] .sound-icon { clip-path: polygon(0 33%, 26% 33%, 60% 0, 60% 100%, 26% 67%, 0 67%, 0 33%, 70% 33%, 85% 14%, 100% 32%, 100% 68%, 85% 86%, 70% 67%, 82% 59%, 82% 41%, 70% 33%); }
+    .chapters {
+      display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 7px;
+      margin-top: 12px; padding-top: 4px;
+    }
+    .chapter {
+      --c: var(--mint);
+      --lift: 0;
+      position: relative; overflow: hidden;
+      display: grid; grid-template-rows: auto 1fr auto; align-items: end; gap: 2px;
+      min-height: 62px; padding: 6px 10px 7px; text-align: left; cursor: pointer;
+      border: 1px solid color-mix(in srgb, var(--c) calc(12% + var(--lift) * 44%), rgba(215, 238, 232, .12));
+      border-radius: 12px;
+      background:
+        radial-gradient(96px 56px at 85% 0%, color-mix(in srgb, var(--c) calc(5% + var(--lift) * 20%), transparent), transparent 72%),
+        linear-gradient(165deg, color-mix(in srgb, var(--glass) 62%, #141d23), rgba(18, 26, 32, .72));
+      transform: translateY(calc(var(--lift) * -5px)) scale(calc(1 + var(--lift) * .028));
+      box-shadow:
+        0 calc(4px + var(--lift) * 10px) calc(12px + var(--lift) * 18px) rgba(6, 11, 15, calc(.22 + var(--lift) * .25)),
+        inset 0 1px 0 rgba(255, 255, 255, calc(.04 + var(--lift) * .12));
+      transition: transform .34s cubic-bezier(.22, 1.45, .36, 1), border-color .24s ease, background .24s ease, box-shadow .28s ease;
+    }
+    .chapter::before {
+      content: ""; position: absolute; inset: -40% -70%; pointer-events: none;
+      background: linear-gradient(115deg, transparent 38%, color-mix(in srgb, var(--c) 24%, #ffffff) 50%, transparent 62%);
+      transform: translateX(-85%); opacity: 0;
+      transition: transform .62s cubic-bezier(.22, 1, .36, 1), opacity .25s ease;
+    }
+    .chapter:hover::before { transform: translateX(85%); opacity: .55; }
+    .chapter:hover {
+      border-color: color-mix(in srgb, var(--c) 72%, #ffffff);
+      transform: translateY(-6px) scale(1.035);
+      box-shadow: 0 12px 26px rgba(6, 12, 17, .42), 0 0 22px color-mix(in srgb, var(--c) 20%, transparent), inset 0 1px 0 rgba(255,255,255,.16);
+      z-index: 2;
+    }
+    .chapter:active { transform: translateY(-1px) scale(.97); }
+    .chapter[aria-current="true"] {
+      border-color: color-mix(in srgb, var(--c) 76%, var(--mint));
+      background:
+        radial-gradient(110px 64px at 85% 0%, color-mix(in srgb, var(--c) 28%, transparent), transparent 74%),
+        linear-gradient(165deg, color-mix(in srgb, var(--c) 12%, var(--glass)), #18232a);
+      box-shadow: 0 12px 28px rgba(6, 11, 16, .45), 0 0 24px color-mix(in srgb, var(--c) 22%, transparent), inset 0 1px 0 rgba(255,255,255,.18);
+      z-index: 1;
+    }
+    .chapter[aria-current="true"]::after {
+      content: ""; position: absolute; bottom: 0; left: 7px; right: 7px; height: 2.5px; border-radius: 999px;
+      background: linear-gradient(90deg, var(--c), var(--mint));
+      box-shadow: 0 0 12px color-mix(in srgb, var(--c) 70%, var(--mint));
+      transform-origin: left center; transform: scaleX(calc(.18 + var(--progress, 0) * .82));
+    }
+    .ch-top { display: flex; justify-content: space-between; align-items: center; gap: 3px; }
+    .ch-ico {
+      width: 11px; height: 11px; flex: none; fill: color-mix(in srgb, var(--c) 62%, var(--muted));
+      opacity: .75; transition: transform .36s cubic-bezier(.22, 1.55, .36, 1), fill .22s ease, opacity .22s ease;
+    }
+    .chapter:hover .ch-ico { transform: scale(1.2) rotate(-8deg); fill: var(--c); opacity: 1; }
+    .chapter[aria-current="true"] .ch-ico {
+      fill: var(--c); opacity: 1;
+      filter: drop-shadow(0 0 6px color-mix(in srgb, var(--c) 65%, transparent));
+      animation: icon-float 2.4s ease-in-out infinite;
+    }
+    @keyframes icon-float {
+      0%, 100% { transform: translateY(0) scale(1.08); }
+      50% { transform: translateY(-2px) scale(1.18) rotate(4deg); }
+    }
+    .chapter time { color: var(--quiet); font: 600 .69rem var(--mono); letter-spacing: .01em; transition: color .2s ease; white-space: nowrap; }
+    .chapter:hover time, .chapter[aria-current="true"] time { color: var(--c); }
+    .chapter b {
+      font-size: .92rem; font-weight: 800; line-height: 1.15; letter-spacing: .01em;
+      color: color-mix(in srgb, var(--ink) 88%, var(--muted));
+      transition: color .2s ease, transform .28s cubic-bezier(.22, 1.4, .36, 1);
+      white-space: nowrap;
+    }
+    .chapter:hover b, .chapter[aria-current="true"] b { color: #ffffff; transform: translateX(1px); }
+    .chapter small {
+      color: var(--muted); font: 600 .62rem var(--mono); line-height: 1.15; letter-spacing: .02em; opacity: .82;
+      transition: color .2s ease, opacity .2s ease; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .chapter[aria-current="true"] small { color: color-mix(in srgb, var(--c) 58%, #f4efeb); opacity: 1; }
+    @media (max-width: 1180px) {
+      .chapters { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    }
+    @media (max-width: 890px) {
+      .shell { padding-inline: 28px; }
+      .masthead { grid-template-columns: 1fr; gap: 10px; }
+      .mood-box { max-width: none; text-align: left; }
+      .mood-box::after { right: auto; left: 0; }
+      .mood-en { justify-content: flex-start; }
+      .controls .help span { display: none; }
+    }
+    @media (max-width: 600px) {
+      .shell { padding: 14px 13px 20px; }
+      .day-pill .day-range, .day-pill .sep { display: none; }
+      .masthead { display: block; margin: 12px 0 12px; }
+      .masthead h1 { gap: 9px; font-size: clamp(1.85rem, 7.6vw, 2.4rem); letter-spacing: -.025em; }
+      .mood-box { margin-top: 10px; padding: 8px 11px 8px 13px; }
+      .mood-cn { font-size: .86rem; }
+      .mood-en { font-size: .71rem; }
+      .instrument { padding: 9px 8px; border-radius: 15px; }
+      .view-head { padding: 0 1px 7px; gap: 5px; }
+      .current { gap: 6px; }
+      .current b { font-size: .78rem; }
+      .current [lang] { display: none; }
+      .view-hint { font-size: .64rem; padding: 1px 6px; gap: 4px; }
+      .view-time { font-size: .7rem; padding-inline: 5px; }
+      .legend { gap: 9px; font-size: .67rem; }
+      .legend i { width: 6px; height: 6px; margin-right: 4px; }
+      .legend span span { display: none; }
+      .viewport { border-radius: 9px; }
+      .controls { flex-wrap: wrap; gap: 7px; padding-top: 6px; }
+      .controls .help { margin-right: auto; }
+      .action { gap: 5px; min-height: 42px; padding-inline: 9px; }
+      .action small { display: none; }
+      .chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+      .chapter { min-height: 44px; padding: 6px 9px; grid-template-columns: auto 1fr auto; grid-template-rows: 1fr; align-items: center; gap: 6px; border-radius: 10px; }
+      .ch-top { gap: 5px; }
+      .chapter[aria-current="true"]::after { left: 6px; right: 6px; }
+      .chapter time { font-size: .68rem; }
+      .ch-ico { width: 10px; height: 10px; }
+      .chapter b { font-size: .84rem; }
+      .chapter small { font-size: .6rem; text-align: right; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wing, .scene-shout .ch, .scene-shout::before,
+      .title-spark, .lamp, .day-pill, .day-pill .phase-dot,
+      .brand, .mood-box, .mood-box::before, .mood-box::after, .view-hint::before, .mood-en .glide-cue,
+      .eq i, .chapter[aria-current="true"] .ch-ico, .is-pop {
+        animation: none !important;
+      }
+      .chapter { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand" id="brand"><span class="wing" aria-hidden="true"></span> SUPERMATAFLY</div>
+      <div class="day-pill" id="day-pill" aria-live="off"><span class="phase-dot" aria-hidden="true"></span><strong id="phase-tag">01/14 · BIRTH</strong><span class="sep" aria-hidden="true">|</span><span class="day-range">0岁–80岁</span></div>
+    </header>
+    <section class="masthead" aria-labelledby="title">
+      <h1 id="title"><span class="title-spark" id="title-spark" aria-hidden="true">✦</span><span class="scene-shout" id="scene-shout" aria-label="刚刚出生啦！"><span class="ch" style="--i:0" aria-hidden="true">刚</span><span class="ch" style="--i:1" aria-hidden="true">刚</span><span class="ch" style="--i:2" aria-hidden="true">出</span><span class="ch" style="--i:3" aria-hidden="true">生</span><span class="ch" style="--i:4" aria-hidden="true">啦</span><span class="ch" style="--i:5" aria-hidden="true">！</span></span></h1>
+      <div class="mood-box" id="mood-box">
+        <p class="mood-cn" id="mood-cn">早春第一缕光落进摇篮，爸妈守在床边笑弯了眼</p>
+        <div class="mood-en"><span id="mood-en" lang="en">First spring morning light over a warm cradle.</span><span class="glide-cue" aria-hidden="true">‹ 拖透镜 ›</span></div>
+      </div>
+    </section>
+    <section class="instrument" aria-label="人生开关 · Life switch">
+      <div class="view-head">
+        <div class="current" id="current-bar"><span class="lamp" aria-hidden="true"></span><time class="view-time" id="time">0岁</time><b id="view-cn">初来人间</b><span id="view-en" lang="en">FIRST MORNING</span><span class="view-hint" id="view-hint">风铃亮起</span></div>
+        <div class="legend">
+          <span><i class="reality" aria-hidden="true"></i>现实 <span lang="en">Reality</span></span>
+          <span><i class="truth" aria-hidden="true"></i>透镜 <span lang="en">Lens</span></span>
+        </div>
+      </div>
+      <div class="viewport" id="viewport" role="slider" tabindex="0" aria-label="拖动透镜走过一生 · Scrub a lifetime" aria-valuemin="0" aria-valuemax="80" aria-valuenow="0" aria-valuetext="0岁 初来人间" aria-describedby="interaction-help">
+        <canvas id="art" aria-hidden="true"></canvas>
+      </div>
+      <div class="rail" id="rail" aria-hidden="true">
+        <div class="rail-track">
+          <div class="rail-fill" id="rail-fill"></div>
+          <div class="rail-ticks" id="rail-ticks"></div>
+          <div class="rail-thumb" id="rail-thumb"></div>
+        </div>
+      </div>
+      <div class="controls">
+        <span class="help" id="interaction-help">拖动 · 滚动 · 方向键 · 空格播放<span lang="en">Drag · Scroll · Keys · Space</span></span>
+        <div class="transport">
+          <button class="action" id="sound" type="button" aria-pressed="false"><i class="sound-icon" aria-hidden="true"></i><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="sound-cn">声音关闭</span><small id="sound-en" lang="en">Sound off</small></button>
+          <button class="action primary" id="play" type="button" aria-pressed="false"><i class="play-icon" aria-hidden="true"></i><span id="play-cn">循环播放</span><small id="play-en" lang="en">Play life</small></button>
+        </div>
+      </div>
+    </section>
+    <nav class="chapters" aria-label="人生阶段 · Life chapters">
+      <button class="chapter" type="button" data-index="0" aria-current="true" style="--c:#ffb8c8"><span class="ch-top"><time>0岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5" width="8" height="4"/><rect x="3" y="9" width="2" height="2"/><rect x="7" y="9" width="2" height="2"/><rect x="5" y="1" width="2" height="3"/><rect x="4" y="3" width="4" height="1"/></svg></span><b>出生</b><small lang="en">Birth</small></button>
+      <button class="chapter" type="button" data-index="1" style="--c:#ffbe78"><span class="ch-top"><time>7岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><polygon points="1,6 11,2 7,10 5,7"/></svg></span><b>小学</b><small lang="en">Childhood</small></button>
+      <button class="chapter" type="button" data-index="2" style="--c:#7ef0c2"><span class="ch-top"><time>14岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="7" width="3" height="3"/><rect x="8" y="7" width="3" height="3"/><rect x="3" y="5" width="6" height="2"/><rect x="7" y="2" width="2" height="4"/></svg></span><b>初中</b><small lang="en">Teen Bike</small></button>
+      <button class="chapter" type="button" data-index="3" style="--c:#84d4ff"><span class="ch-top"><time>18岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="2" width="8" height="8"/><rect x="4" y="4" width="4" height="1" opacity=".35"/><rect x="4" y="6" width="4" height="1" opacity=".35"/><rect x="4" y="8" width="2" height="1" opacity=".35"/></svg></span><b>高考</b><small lang="en">Gaokao</small></button>
+      <button class="chapter" type="button" data-index="4" style="--c:#7cf0e0"><span class="ch-top"><time>22岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><polygon points="6,2 11,5 6,8 1,5"/><rect x="3" y="7" width="6" height="3"/><rect x="10" y="5" width="1" height="4"/></svg></span><b>毕业</b><small lang="en">Graduate</small></button>
+      <button class="chapter" type="button" data-index="5" style="--c:#cba6ff"><span class="ch-top"><time>25岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="3" width="8" height="5"/><rect x="1" y="8" width="10" height="2"/><rect x="4" y="5" width="4" height="1" opacity=".35"/></svg></span><b>打工</b><small lang="en">Hustle</small></button>
+      <button class="chapter" type="button" data-index="6" style="--c:#ffa2cc"><span class="ch-top"><time>26岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="1" y="3" width="3" height="3"/><rect x="4" y="4" width="2" height="2"/><rect x="2" y="6" width="3" height="2"/><rect x="7" y="4" width="3" height="3"/><rect x="9" y="5" width="2" height="2"/><rect x="8" y="7" width="3" height="2"/></svg></span><b>恋爱</b><small lang="en">In Love</small></button>
+      <button class="chapter" type="button" data-index="7" style="--c:#ff94b2"><span class="ch-top"><time>28岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="3" width="3" height="3"/><rect x="7" y="3" width="3" height="3"/><rect x="2" y="5" width="8" height="2"/><rect x="3" y="7" width="6" height="2"/><rect x="5" y="9" width="2" height="2"/></svg></span><b>结婚</b><small lang="en">Wedding</small></button>
+      <button class="chapter" type="button" data-index="8" style="--c:#ffd78a"><span class="ch-top"><time>30岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="4" y="4" width="4" height="4"/><rect x="5" y="1" width="2" height="2"/><rect x="5" y="9" width="2" height="2"/><rect x="1" y="5" width="2" height="2"/><rect x="9" y="5" width="2" height="2"/></svg></span><b>生子</b><small lang="en">Newborn</small></button>
+      <button class="chapter" type="button" data-index="9" style="--c:#ffb27a"><span class="ch-top"><time>38岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="1" width="2" height="3"/><rect x="2" y="5" width="8" height="5"/><rect x="3" y="6" width="6" height="1" opacity=".35"/></svg></span><b>育儿</b><small lang="en">Family</small></button>
+      <button class="chapter" type="button" data-index="10" style="--c:#74dcc8"><span class="ch-top"><time>45岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="3" width="6" height="3"/><rect x="1" y="5" width="10" height="4"/><rect x="2" y="9" width="2" height="2"/><rect x="8" y="9" width="2" height="2"/></svg></span><b>中年</b><small lang="en">Midlife</small></button>
+      <button class="chapter" type="button" data-index="11" style="--c:#ff9b82"><span class="ch-top"><time>55岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="3" width="8" height="5"/><rect x="3" y="4" width="2" height="2" opacity=".35"/><rect x="7" y="4" width="2" height="2" opacity=".35"/><rect x="3" y="9" width="2" height="2"/><rect x="7" y="9" width="2" height="2"/></svg></span><b>送娃</b><small lang="en">Farewell</small></button>
+      <button class="chapter" type="button" data-index="12" style="--c:#f5d08a"><span class="ch-top"><time>68岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="5" width="6" height="5"/><rect x="8" y="6" width="2" height="3"/><rect x="3" y="2" width="1" height="2"/><rect x="6" y="1" width="1" height="3"/></svg></span><b>退休</b><small lang="en">Retire</small></button>
+      <button class="chapter" type="button" data-index="13" style="--c:#9ebbff"><span class="ch-top"><time>80岁</time><svg class="ch-ico" viewBox="0 0 12 12" aria-hidden="true"><rect x="5" y="1" width="4" height="2"/><rect x="3" y="3" width="3" height="6"/><rect x="5" y="9" width="4" height="2"/><rect x="8" y="3" width="2" height="2" opacity=".45"/></svg></span><b>晚年</b><small lang="en">Starlight</small></button>
+    </nav>
+    <noscript>请启用 JavaScript 以使用透镜。 Enable JavaScript to use the lens.</noscript>
+  </main>
+  <script>
+  "use strict";
+
+  const ART_W = 704, ART_H = 200;
+  const LENS_Y = 100, LENS_R = 98.5, CAMERA_Y = 100;
+  const CHAPTER_SECONDS = 1.2;
+  const TRANSITION_SECONDS = .34;
+  const REBIRTH_SECONDS = 1.2;
+
+  const episodes = [
+    { x: 100, age: 0,  score: 0, cn: "初来人间", en: "First morning",  phase: "BIRTH",     heroCn: "刚刚出生啦！", cue: "chime", hint: "风铃亮起", moodCn: "早春第一缕光落进摇篮，爸妈守在床边笑弯了眼", moodEn: "First spring morning light over a warm cradle." },
+    { x: 139, age: 7,  score: 0, cn: "小学童年", en: "School lane",    phase: "CHILDHOOD", heroCn: "上小学啦！",   cue: "play",  hint: "纸飞机起飞", moodCn: "戴上红领巾背起大书包，放学路上追着纸飞机跑", moodEn: "Big backpack, red scarf, and a paper plane at sunset." },
+    { x: 178, age: 14, score: 1, cn: "初中放学", en: "Teen bicycle",   phase: "YOUTH",     heroCn: "初中放学啦！", cue: "bike",  hint: "青春微风", moodCn: "车筐里塞着篮球和书包，踩着单车冲进傍晚的风", moodEn: "Basketball in the basket, biking into the golden breeze." },
+    { x: 216, age: 18, score: 1, cn: "高考冲刺", en: "Gaokao summer",  phase: "GAOKAO",    heroCn: "冲刺高考啦！", cue: "study", hint: "百日倒计时", moodCn: "吊扇吱呀转着，黑板写着 100，草稿本里藏着远方", moodEn: "100 days on the board, dreams written in the margins." },
+    { x: 255, age: 22, score: 1, cn: "大学毕业", en: "Graduation day", phase: "GRADUATE",  heroCn: "大学毕业啦！", cue: "chime", hint: "抛起学士帽", moodCn: "把学士帽抛向盛夏晴空，拉起行李箱去闯大世界", moodEn: "Caps tossed to the sky, suitcase packed for the world." },
+    { x: 294, age: 25, score: 2, cn: "初入职场", en: "City studio",    phase: "HUSTLE",    heroCn: "开始打工啦！", cue: "work",  hint: "深夜泡面香", moodCn: "城市灯火亮起，出租屋一盏台灯配热泡面默默打拼", moodEn: "Late-night laptop glow and warm noodles in a tiny room." },
+    { x: 333, age: 26, score: 3, cn: "心动相恋", en: "Evening date",   phase: "ROMANCE",   heroCn: "谈恋爱啦！",   cue: "chime", hint: "晚风与花束", moodCn: "河畔晚风里并肩坐着，两杯奶茶一束花，心悄悄化开", moodEn: "Milk tea, small flowers, and twilight reflections by the river." },
+    { x: 371, age: 28, score: 3, cn: "步入婚姻", en: "Wedding day",    phase: "WEDDING",   heroCn: "我们结婚啦！", cue: "bell",  hint: "囍字花拱门", moodCn: "大红囍字下牵起彼此的手，从此有人共度三餐四季", moodEn: "Hands clasped under the wedding arch — a home begins." },
+    { x: 410, age: 30, score: 3, cn: "迎接宝宝", en: "Newborn room",   phase: "NEWBORN",   heroCn: "当爸当妈啦！", cue: "chime", hint: "小太阳降临", moodCn: "小心翼翼抱起软绵绵的小家伙，人生突然多了一束光", moodEn: "Cradling a tiny new sunrise in a sunlit hospital room." },
+    { x: 449, age: 38, score: 3, cn: "一家三口", en: "Family dinner",  phase: "FAMILY",    heroCn: "陪娃长大啦！", cue: "warm",  hint: "烛光与涂鸦", moodCn: "热饭热菜配小小生日蛋糕，墙上贴满歪扭的涂鸦画", moodEn: "Birthday candles, warm dishes, and crayon art on the wall." },
+    { x: 488, age: 45, score: 4, cn: "中年担当", en: "Quiet car",      phase: "MIDLIFE",   heroCn: "人到中年啦",   cue: "rest",  hint: "车里歇十秒", moodCn: "停稳车熄掉火，在安静车厢里靠十秒再笑着推开家门", moodEn: "Engine off in the garage — ten quiet seconds to recharge." },
+    { x: 526, age: 55, score: 4, cn: "站台送别", en: "Train farewell", phase: "FAREWELL",  heroCn: "送娃远行啦",   cue: "train", hint: "目送孩子飞", moodCn: "两鬓悄悄染白，站在熟悉的站台挥手送孩子奔向远方", moodEn: "Waving on the sunset platform as the next chapter departs." },
+    { x: 565, age: 68, score: 5, cn: "退休相伴", en: "Sunny balcony",  phase: "RETIRE",    heroCn: "退休养老啦！", cue: "warm",  hint: "热茶与橘猫", moodCn: "老阳台两把藤椅一壶热茶，银发相伴听收音机晒太阳", moodEn: "Two rattan chairs, warm tea, and a napping tabby in the sun." },
+    { x: 604, age: 80, score: 5, cn: "归于星海", en: "Starry night",   phase: "STARLIGHT", heroCn: "走完一生啦",   cue: "sleep", hint: "记忆汇星河", moodCn: "月光下轻轻合眼微笑，这一生点滴微光汇成满天星海", moodEn: "Resting beneath a quiet moon as a lifetime turns to stars." }
+  ];
+
+  // Per-scene atmospheric page palettes: [page, air, glass, mint, warm]
+  const sceneThemes = [
+    ["#241722", "#69394e", "#3d2433", "#ffc0cb", "#ffe4a8"], // 0: 0岁 樱桃晨粉
+    ["#251b14", "#6e4726", "#3e2c1e", "#ffc87c", "#ffe69c"], // 1: 7岁 橘子汽水橙
+    ["#102421", "#205c4d", "#1a3c35", "#86f3c8", "#ffe48f"], // 2: 14岁 青柠薄荷
+    ["#101d2d", "#1f4970", "#19304a", "#8ad6ff", "#d4f5b8"], // 3: 18岁 盛夏晴空蓝
+    ["#0e2228", "#1d5863", "#173942", "#7cf2df", "#ffe09e"], // 4: 22岁 破晓海青
+    ["#1d152a", "#4d2f68", "#312146", "#d2adff", "#ffbd96"], // 5: 25岁 深夜莓紫
+    ["#261626", "#6e3254", "#3f2238", "#ff9ec8", "#ffd49c"], // 6: 26岁 心动晚风粉
+    ["#2b1420", "#7d2c46", "#481f31", "#ffa0ba", "#ffd98c"], // 7: 28岁 喜庆玫瑰金
+    ["#271d15", "#6e4e2a", "#403121", "#ffd990", "#ffbba0"], // 8: 30岁 奶杏暖阳
+    ["#261916", "#693c2a", "#3f2822", "#ffbc8a", "#ffe39c"], // 9: 38岁 暖栗焦糖
+    ["#0f1f24", "#1d4a52", "#17333a", "#78e0cc", "#a8caff"], // 10: 45岁 静谧深青
+    ["#28171c", "#743638", "#442329", "#ffac92", "#ffd68c"], // 11: 55岁 秋日余晖红
+    ["#211d15", "#5a4d2c", "#373121", "#f0d48f", "#9fe3c4"], // 12: 68岁 暖茶鎏金
+    ["#0d1428", "#1f3068", "#182342", "#9ec0ff", "#d6baff"]  // 13: 80岁 星空午夜蓝
+  ];
+
+  /* ================================================================
+     HANDCRAFTED PIXEL ART RENDERER — 13 COMPLETE LIFE CHAPTERS
+     ================================================================ */
+  const renderLifeLayer = (() => {
+    const W = ART_W, H = ART_H;
+    const ink = "#1e2436";
+    const skin = "#e9a57c", skinLt = "#f8caa4", skinSh = "#c57d66";
+    const gold = "#ffe296", cyan = "#78f0dc", violet = "#ba98f8";
+
+    const glyphs = {
+      '0': ['111','101','101','101','111'], '1': ['010','110','010','010','111'],
+      '2': ['111','001','111','100','111'], '5': ['111','100','111','001','111'],
+      'G': ['111','100','101','101','111'], 'R': ['110','101','110','101','101'],
+      'A': ['010','101','111','101','101'], 'D': ['110','101','101','101','110'],
+      'E': ['111','100','110','100','111'], 'X': ['101','101','010','101','101'],
+      'I': ['111','010','010','010','111'], 'T': ['111','010','010','010','010'],
+      'S': ['111','100','111','001','111'], 'M': ['101','111','111','101','101'],
+      'F': ['111','100','110','100','100'], 'P': ['110','101','110','100','100']
+    };
+
+    const rect = (ctx, col, x, y, w, h) => {
+      if (!ctx || w <= 0 || h <= 0) return;
+      ctx.fillStyle = col;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    };
+
+    function poly(ctx, col, pts) {
+      if (!ctx) return;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.moveTo(pts[0], pts[1]);
+      for (let i = 2; i < pts.length; i += 2) ctx.lineTo(pts[i], pts[i + 1]);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function grad(ctx, x, y, w, h, c0, c1) {
+      const g = ctx.createLinearGradient(x, y, x, y + h);
+      g.addColorStop(0, c0);
+      g.addColorStop(1, c1);
+      rect(ctx, g, x, y, w, h);
+    }
+
+    function spark(ctx, x, y, size, col, emit) {
+      rect(ctx, col, x - size, y, size * 2 + 1, 1);
+      rect(ctx, col, x, y - size, 1, size * 2 + 1);
+      if (emit) rect(emit, col, x - 1, y - 1, 3, 3);
+    }
+
+    function write(ctx, text, x, y, s, col) {
+      let cur = 0;
+      for (const ch of text) {
+        const g = glyphs[ch];
+        if (!g) { cur += 2; continue; }
+        for (let r = 0; r < g.length; r++) {
+          for (let c = 0; c < g[r].length; c++) {
+            if (g[r][c] === '1') rect(ctx, col, x + (cur + c) * s, y + r * s, s, s);
+          }
+        }
+        cur += g[0].length + 1;
+      }
+    }
+
+    // Crisp pixel Chinese Double-Happiness "囍" for Wedding Scene
+    function drawXi(ctx, x, y, s, col, emit) {
+      const map = [
+        '0010000100',
+        '1111101111',
+        '0010000100',
+        '0111000111',
+        '0101000101',
+        '0111000111',
+        '1111111111',
+        '0111000111',
+        '0101000101',
+        '0111000111'
+      ];
+      const ox = x - 5 * s, oy = y - 5 * s;
+      for (let r = 0; r < map.length; r++) {
+        for (let c = 0; c < map[r].length; c++) {
+          if (map[r][c] === '1') {
+            rect(ctx, col, ox + c * s, oy + r * s, s, s);
+            if (emit) rect(emit, col, ox + c * s, oy + r * s, s, s);
+          }
+        }
+      }
+    }
+
+    function pixelHeart(ctx, emit, x, y, s, col) {
+      const m = [
+        '0110110',
+        '1111111',
+        '1111111',
+        '0111110',
+        '0011100',
+        '0001000'
+      ];
+      for (let r = 0; r < m.length; r++) {
+        for (let c = 0; c < m[r].length; c++) {
+          if (m[r][c] === '1') {
+            rect(ctx, col, x + (c - 3.5) * s, y + (r - 3) * s, s, s);
+            if (emit) rect(emit, col, x + (c - 3.5) * s, y + (r - 3) * s, s, s);
+          }
+        }
+      }
+    }
+
+    function pixelWing(g, x, y, size, flap, center, left, right) {
+      const wing = flap ? -size : 0;
+      rect(g, left, x - 2 * size, y - size + wing, 2 * size, size);
+      rect(g, right, x + size, y - size + wing, 2 * size, size);
+      rect(g, left, x - size, y + size, size, size);
+      rect(g, right, x + size, y + size, size, size);
+      rect(g, center, x, y - size, size, 3 * size);
+    }
+
+    function butterfly(g, emit, x, y, seconds, trailing = false) {
+      const flap = Math.floor(seconds * 9) % 2 === 0;
+      if (trailing) {
+        for (let i = 5; i >= 1; i--) {
+          const dx = i * 6;
+          const dy = Math.sin(seconds * 2.4 - i * .55) * 4;
+          const tc = i % 2 ? '#c7abff' : '#ffe2a8';
+          spark(g, x - dx, y + dy, i < 3 ? 2 : 1, tc, i < 3 ? emit : null);
+        }
+      }
+      rect(g, '#393051', x - 8, y - 5, 18, 3);
+      rect(g, '#393051', x - 3, y - 2, 7, 7);
+      pixelWing(g, x, y, 3, flap, '#fff4b2', cyan, violet);
+      rect(g, gold, x - 5, y - 6, 2, 2);
+      rect(g, gold, x + 5, y - 6, 2, 2);
+      if (emit) {
+        rect(emit, '#fff5b2', x, y - 2, 3, 6);
+        rect(emit, '#6afff0', x - 6, y - 5, 6, 2);
+        rect(emit, '#ba8aff', x + 3, y - 5, 6, 2);
+      }
+    }
+
+    function skyline(ctx, x, y, w, h, seed, dark, shades, lights) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.clip();
+      for (let layer = 0; layer < 2; layer++) {
+        const stride = layer ? 24 : 16;
+        for (let i = -1; i <= w / stride + 1; i++) {
+          const key = i + seed * 7 + layer * 19;
+          const bx = x + i * stride;
+          const bw = stride - 3 + Math.abs(key * 5 % 7);
+          const bh = 14 + Math.abs(key * 97 + layer * 31) % (layer ? Math.max(16, h - 18) : Math.max(20, h - 10));
+          const top = y + h - bh;
+          rect(ctx, shades[layer], bx, top, bw, bh);
+          rect(ctx, shades[layer], bx + 3, top - 3, Math.max(2, bw - 6), 3);
+          if (layer) {
+            for (let row = top + 5; row < y + h - 3; row += 7) {
+              for (let col = 3; col < bw - 3; col += 5) {
+                const sig = Math.abs(key + row * 3 + col * 11) % 11;
+                if (sig >= (dark ? 3 : 7)) rect(ctx, lights[sig % lights.length], bx + col, row, 2, 2);
+              }
+            }
+          }
+        }
+      }
+      ctx.restore();
+    }
+
+    function clouds(ctx, x, y, w, seconds, col) {
+      for (let i = 0; i < 4; i++) {
+        const cx = x + ((i * 88 + seconds * (2.5 + i * .4)) % (w + 50)) - 25;
+        const cy = y + (i % 2) * 12;
+        rect(ctx, col, cx, cy, 28, 7);
+        rect(ctx, col, cx + 5, cy - 4, 17, 5);
+        rect(ctx, '#ffffff38', cx + 7, cy - 4, 12, 2);
+      }
+    }
+
+    function stars(ctx, emit, x, y, w, h, seconds, col, count = 24) {
+      for (let i = 0; i < count; i++) {
+        const sx = x + ((i * 73 + 19) % w);
+        const sy = y + ((i * 41 + 11) % h);
+        const tw = Math.sin(seconds * (2.2 + (i % 4) * .6) + i * 1.7);
+        if (tw > .35) {
+          spark(ctx, sx, sy, i % 5 === 0 ? 2 : 1, col, i % 3 === 0 ? emit : null);
+        } else {
+          rect(ctx, col + '88', sx, sy, 1, 1);
+        }
+      }
+    }
+
+    function floor(ctx, cBase, cLine, cTrim) {
+      rect(ctx, cBase, 0, 149, W, 51);
+      rect(ctx, cTrim, 0, 149, W, 3);
+      rect(ctx, '#ffffff20', 0, 152, W, 1);
+      for (const yL of [162, 178, 194]) rect(ctx, cLine, 0, yL, W, 1);
+    }
+
+    function plant(ctx, x, y, potCol, leafCol, leafDk, s = 1, bloom = false, emit = null) {
+      poly(ctx, leafCol, [x, y - 5*s, x - 3*s, y - 28*s, x + 2*s, y - 30*s, x + 3*s, y - 4*s]);
+      poly(ctx, leafCol, [x, y - 12*s, x - 14*s, y - 24*s, x - 16*s, y - 31*s, x - 8*s, y - 31*s]);
+      poly(ctx, leafDk,  [x + 1*s, y - 15*s, x + 9*s, y - 31*s, x + 17*s, y - 34*s, x + 15*s, y - 24*s]);
+      poly(ctx, leafCol, [x + 1*s, y - 11*s, x + 10*s, y - 20*s, x + 19*s, y - 18*s, x + 13*s, y - 12*s]);
+      poly(ctx, potCol,  [x - 9*s, y - 8*s, x + 10*s, y - 8*s, x + 7*s, y + 4*s, x - 6*s, y + 4*s]);
+      rect(ctx, '#ffffff35', x - 10*s, y - 10*s, 21*s, 3*s);
+      if (bloom) {
+        spark(ctx, x - 11*s, y - 29*s, 2, '#ffd6ea', emit);
+        spark(ctx, x + 12*s, y - 30*s, 2, '#ffe89c', emit);
+        spark(ctx, x + 1*s,  y - 33*s, 2, '#b6fff0', emit);
+      }
+    }
+
+    function windowBox(ctx, x, y, w, h, frame, trim, skyTop, skyBot) {
+      rect(ctx, frame, x - 4, y - 4, w + 8, h + 8);
+      rect(ctx, trim, x - 2, y - 2, w + 4, h + 4);
+      grad(ctx, x, y, w, h, skyTop, skyBot);
+    }
+
+    function paperPlane(ctx, emit, x, y, inner, tail = false, seconds = 0) {
+      if (tail) {
+        for (let i = 1; i <= 5; i++) {
+          const c = ['#ff9fb5','#ffd982','#8ef5d4','#9ac8ff','#d6b4ff'][i - 1];
+          rect(ctx, c, x - 8 - i * 7, y + 4 + Math.sin(seconds * 4 - i) * 2, 6, 2);
+          if (emit) rect(emit, c, x - 8 - i * 7, y + 4 + Math.sin(seconds * 4 - i) * 2, 6, 2);
+        }
+      }
+      poly(ctx, ink, [x - 10, y + 3, x + 12, y - 2, x + 5, y + 9, x - 1, y + 6, x - 5, y + 8]);
+      poly(ctx, inner ? '#fff5dc' : '#e6eef2', [x - 8, y + 3, x + 10, y - 1, x + 4, y + 7, x - 1, y + 5]);
+      poly(ctx, inner ? '#b8f4e8' : '#b7c7d1', [x - 8, y + 3, x + 10, y - 1, x - 1, y + 5]);
+      if (emit) rect(emit, '#fff2c2', x - 3, y, 10, 4);
+    }
+
+    // Expressive pixel head supporting every life stage & gender
+    function charHead(ctx, x, y, opts = {}) {
+      const {
+        hair = '#26344a', hairHi = '#435a78', faceDir = 1,
+        closed = false, happy = false, blush = false,
+        longHair = false, ponytail = false, bun = false,
+        grayTemples = false, gradCap = false, veil = false,
+        glasses = false, scale = 1
+      } = opts;
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(y));
+      ctx.scale(faceDir * scale, scale);
+
+      // Neck
+      rect(ctx, ink, -4, 6, 8, 5);
+      rect(ctx, skinSh, -3, 6, 6, 4);
+      rect(ctx, skin, -1, 7, 3, 3);
+
+      // Optional veil behind head (Bride)
+      if (veil) {
+        poly(ctx, '#ffffffa8', [-8, -11, -18, 4, -22, 28, -9, 26, -5, 4]);
+        poly(ctx, '#ffe8f466', [-9, -9, -15, 5, -18, 24, -10, 22]);
+      }
+      // Long hair back curtain
+      if (longHair) {
+        poly(ctx, ink, [-11, -6, -12, 14, -4, 15, -3, 6]);
+        poly(ctx, hair, [-10, -5, -11, 12, -5, 13, -4, 5]);
+      }
+      if (ponytail) {
+        poly(ctx, ink, [-10, -6, -16, -2, -17, 7, -11, 6]);
+        poly(ctx, hair, [-10, -5, -15, -1, -15, 6, -11, 5]);
+      }
+      if (bun) {
+        rect(ctx, ink, -14, -12, 7, 7);
+        rect(ctx, hair, -13, -11, 5, 5);
+        rect(ctx, hairHi, -12, -10, 3, 2);
+      }
+
+      // Rounded head silhouette
+      poly(ctx, ink, [-9, -7, -6, -13, 5, -13, 9, -8, 10, -1, 11, 1, 10, 4, 9, 7, 5, 9, -5, 9, -9, 5]);
+      rect(ctx, skin, -5, -5, 14, 12);
+      rect(ctx, skinLt, 1, -4, 7, 7);
+      rect(ctx, skinLt, 8, 0, 2, 3);
+      rect(ctx, skinSh, -3, 6, 8, 2);
+
+      // Hair crown & bangs
+      poly(ctx, hair, [-8, -7, -5, -12, 5, -12, 8, -8, 8, -5, 4, -6, 1, -4, -1, -5, -3, -1, -4, 4, -7, 3, -8, -1]);
+      rect(ctx, hairHi, -5, -10, 8, 2);
+      if (grayTemples) {
+        rect(ctx, '#cfd6e0', -7, -2, 3, 4);
+        rect(ctx, '#aeb7c4', -5, -7, 4, 2);
+      }
+      // Ear
+      rect(ctx, '#f2ac84', -5, -1, 3, 4);
+      rect(ctx, skinSh, -4, 0, 1, 2);
+
+      // Eyebrow & eye
+      rect(ctx, hair, 4, -4, 4, 1);
+      if (happy) {
+        rect(ctx, ink, 4, 0, 1, 1); rect(ctx, ink, 5, -1, 2, 1); rect(ctx, ink, 7, 0, 1, 1);
+      } else if (closed) {
+        rect(ctx, ink, 4, 0, 3, 1); rect(ctx, ink, 7, -1, 1, 1);
+      } else {
+        rect(ctx, ink, 5, -2, 2, 3);
+        rect(ctx, '#ffffff', 5, -2, 1, 1);
+      }
+      if (glasses) {
+        rect(ctx, '#8ea0b5', 3, -3, 6, 1);
+        rect(ctx, '#8ea0b5', 3, 1, 6, 1);
+        rect(ctx, '#8ea0b5', 3, -3, 1, 5);
+        rect(ctx, '#8ea0b5', 8, -3, 1, 5);
+        rect(ctx, '#8ea0b5', -4, -1, 7, 1);
+      }
+      if (blush || happy) rect(ctx, '#ee8e8c88', 3, 2, 3, 2);
+
+      // Mouth
+      if (happy) {
+        rect(ctx, '#9c4e55', 5, 4, 3, 1);
+        rect(ctx, '#9c4e55', 8, 3, 1, 1);
+      } else {
+        rect(ctx, '#965358', 5, 4, 3, 1);
+      }
+
+      // Graduation mortarboard cap
+      if (gradCap) {
+        poly(ctx, ink, [-12, -13, 0, -18, 12, -13, 0, -9]);
+        poly(ctx, '#263147', [-10, -13, 0, -16, 10, -13, 0, -10]);
+        rect(ctx, gold, 8, -12, 2, 7);
+        rect(ctx, gold, 7, -6, 3, 2);
+      }
+
+      ctx.restore();
+    }
+
+    // Swaddled cute pixel baby
+    function babyBundle(ctx, x, y, wrapCol = '#ffbfd0', wrapLt = '#ffe5ed', seconds = 0) {
+      const bob = Math.sin(seconds * 2.5) * .6;
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(y + bob));
+      // Swaddle body
+      poly(ctx, ink, [-12, -4, 8, -5, 13, 0, 12, 6, -10, 6, -13, 1]);
+      poly(ctx, wrapCol, [-10, -3, 7, -4, 11, 0, 10, 4, -9, 4, -11, 1]);
+      rect(ctx, wrapLt, -8, -2, 13, 2);
+      rect(ctx, '#ffffff66', -3, -3, 2, 7);
+      // Tiny round baby head on left
+      poly(ctx, ink, [-15, -6, -12, -10, -5, -10, -2, -6, -2, 0, -6, 3, -12, 3, -15, -1]);
+      rect(ctx, skinLt, -13, -8, 10, 9);
+      rect(ctx, skin, -13, -1, 10, 3);
+      rect(ctx, '#2c3a4f', -11, -9, 5, 2); // tiny hair tuft
+      // Happy baby eyes & rosy cheeks
+      rect(ctx, ink, -10, -4, 2, 1);
+      rect(ctx, ink, -6, -4, 2, 1);
+      rect(ctx, '#ff9aa8', -12, -2, 2, 2);
+      rect(ctx, '#ff9aa8', -5, -2, 2, 2);
+      rect(ctx, '#c26b74', -8, -1, 2, 1);
+      ctx.restore();
+    }
+
+    // Flexible standing character (kid, teen, graduate, parent, groom, bride, elder)
+    function standingChar(ctx, x, footY, opts = {}) {
+      const {
+        scale = 1, dir = 1, top = '#4b9ca1', topHi = '#7fd0cd', pants = '#4b5f7a',
+        shoeCol = '#f2ead4', hair = '#26344a', hairHi = '#435a78',
+        longHair = false, ponytail = false, bun = false, grayTemples = false,
+        dress = false, gown = false, veil = false, bowtie = false, redScarf = false,
+        backpack = false, waveArm = false, raiseArms = false, holdHand = false,
+        holdBaby = false, runPhase = 0, happy = false, closed = false, glasses = false,
+        seconds = 0
+      } = opts;
+      const s = scale;
+      const stride = runPhase ? Math.sin(runPhase) * 6 : 0;
+      const hop = runPhase ? Math.abs(Math.sin(runPhase)) * 2 : 0;
+      ctx.save();
+      ctx.translate(Math.round(x), Math.round(footY - hop));
+      ctx.scale(dir * s, s);
+
+      // Ground shadow
+      poly(ctx, '#1219264a', [-13, 0, 14, 0, 11, 3, -11, 3]);
+
+      // Backpack behind torso
+      if (backpack) {
+        rect(ctx, ink, -15, -43, 12, 18);
+        rect(ctx, '#e8784e', -14, -41, 10, 14);
+        rect(ctx, '#ffad78', -13, -40, 7, 3);
+        rect(ctx, '#b34b38', -14, -30, 10, 3);
+      }
+
+      // Legs or Dress/Gown
+      if (dress) {
+        // Flowing wedding dress skirt
+        poly(ctx, ink, [-8, -28, 7, -28, 16, 0, -17, 0]);
+        poly(ctx, '#f6f3f8', [-6, -27, 6, -27, 14, -2, -15, -2]);
+        poly(ctx, '#ffffff', [-4, -26, 3, -26, 8, -3, -8, -3]);
+        rect(ctx, '#e2d7e8', -13, -4, 25, 2);
+      } else if (gown) {
+        // Academic graduation gown
+        poly(ctx, ink, [-9, -42, 8, -42, 13, -6, -13, -6]);
+        poly(ctx, '#242e42', [-7, -41, 7, -41, 11, -8, -11, -8]);
+        rect(ctx, '#384863', -5, -40, 4, 30);
+        // Gold/cyan stole
+        poly(ctx, '#ffd87a', [-5, -41, 5, -41, 7, -33, 0, -29, -6, -34]);
+        rect(ctx, '#6fe8d8', -4, -39, 8, 2);
+        // Shoes peeking below gown
+        rect(ctx, ink, -8, -6, 9, 6); rect(ctx, shoeCol, -7, -5, 7, 3);
+        rect(ctx, ink, 1, -6, 9, 6); rect(ctx, shoeCol, 2, -5, 7, 3);
+      } else {
+        // Back leg
+        poly(ctx, ink, [-3, -24, 5, -24, 7 + stride, -4, -1 + stride, -4]);
+        poly(ctx, '#36465c', [-2, -23, 4, -23, 5 + stride, -5, 0 + stride, -5]);
+        rect(ctx, ink, -1 + stride, -5, 11, 5);
+        rect(ctx, '#b2bcc7', 0 + stride, -4, 9, 3);
+        // Front leg
+        poly(ctx, ink, [-6, -24, 3, -24, 4 - stride, -4, -5 - stride, -4]);
+        poly(ctx, pants, [-5, -23, 2, -23, 3 - stride, -5, -4 - stride, -5]);
+        rect(ctx, ink, -5 - stride, -5, 12, 5);
+        rect(ctx, shoeCol, -4 - stride, -4, 10, 3);
+      }
+
+      // Torso (unless graduation gown already drew full body)
+      if (!gown) {
+        poly(ctx, ink, [-9, -44, 8, -44, 10, -24, -10, -24]);
+        poly(ctx, top, [-7, -43, 6, -43, 8, -26, -8, -26]);
+        rect(ctx, topHi, -6, -42, 9, 3);
+        if (bowtie) {
+          rect(ctx, '#ffffff', -2, -43, 6, 10);
+          rect(ctx, '#e8485a', -1, -42, 5, 3);
+          rect(ctx, '#ff8090', 1, -41, 1, 1);
+        }
+        if (redScarf) {
+          poly(ctx, '#e63e4a', [-5, -43, 7, -43, 4, -34, -2, -37]);
+          rect(ctx, '#ff6d72', -4, -43, 10, 2);
+        }
+      }
+
+      // Head
+      charHead(ctx, 0, -52, { hair, hairHi, longHair, ponytail, bun, grayTemples, veil, happy, closed, glasses, blush: happy });
+
+      // Arms
+      const armCol = gown ? '#2d3a52' : topHi;
+      if (raiseArms) {
+        const up = Math.sin(seconds * 5) * 2;
+        poly(ctx, ink, [-8, -42, -16, -59 + up, -11, -61 + up, -4, -42]);
+        poly(ctx, armCol, [-7, -42, -14, -57 + up, -11, -59 + up, -5, -42]);
+        rect(ctx, skinLt, -15, -62 + up, 5, 4);
+        poly(ctx, ink, [5, -42, 13, -60 - up, 18, -58 - up, 9, -41]);
+        poly(ctx, armCol, [6, -42, 13, -58 - up, 16, -57 - up, 8, -41]);
+        rect(ctx, skinLt, 13, -62 - up, 5, 4);
+      } else if (waveArm) {
+        const wv = Math.sin(seconds * 6) * 4;
+        poly(ctx, ink, [5, -41, 14, -55 + wv, 19, -53 + wv, 9, -39]);
+        poly(ctx, armCol, [6, -41, 14, -53 + wv, 17, -52 + wv, 8, -39]);
+        rect(ctx, skinLt, 14, -57 + wv, 5, 5);
+      } else if (holdHand) {
+        poly(ctx, ink, [4, -40, 17, -34, 17, -29, 3, -34]);
+        poly(ctx, armCol, [5, -39, 15, -33, 15, -30, 4, -35]);
+        rect(ctx, skinLt, 14, -34, 5, 4);
+      } else if (holdBaby) {
+        poly(ctx, ink, [2, -40, 15, -32, 13, -27, -2, -33]);
+        poly(ctx, armCol, [3, -39, 14, -32, 12, -29, 0, -34]);
+        rect(ctx, skinLt, 11, -33, 5, 4);
+      } else if (runPhase) {
+        const sw = Math.sin(runPhase) * 6;
+        poly(ctx, ink, [3, -40, 11 + sw, -31, 8 + sw, -27, 0, -35]);
+        poly(ctx, armCol, [3, -39, 10 + sw, -31, 8 + sw, -29, 1, -35]);
+        rect(ctx, skinLt, 9 + sw, -32, 4, 4);
+      } else {
+        poly(ctx, ink, [-3, -40, 3, -40, 5, -26, -2, -26]);
+        poly(ctx, armCol, [-2, -39, 2, -39, 4, -28, -1, -28]);
+        rect(ctx, skinLt, -1, -28, 4, 4);
+      }
+
+      ctx.restore();
+    }
+
+    /* ---------- SCENE 0: 0岁 出生 (cx = 100) ---------- */
+    function sceneBirth(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .38);
+      const act = Math.max(0, Math.min(1, d / 38.8));
+      const fx = Math.round(cx + d * .84);
+
+      grad(ctx, 0, 0, W, 149, inner ? '#ffdfd4' : '#d2b8b3', inner ? '#f4b5a6' : '#a88c8d');
+      rect(ctx, '#473642', 0, 0, W, 18);
+      rect(ctx, '#ffffff2e', 0, 18, W, 2);
+      // Soft wallpaper vertical pastel stripes
+      for (let wx = 12; wx < W; wx += 32) rect(ctx, inner ? '#ffffff14' : '#ffffff0c', wx - px * .2, 20, 10, 129);
+      // Warm spring morning window with cherry blossom tree & parallax sky
+      const winX = 218 - px;
+      windowBox(ctx, winX, 34, 340, 94, '#473642', '#705860', inner ? '#ffbfbc' : '#dcb2ab', inner ? '#fff1b5' : '#ebd2ad');
+      // Morning sun gently rising with orb progress!
+      const sunY = Math.round(58 - act * 10);
+      rect(ctx, '#fff7c9', winX + 206, sunY, 28, 28);
+      rect(ctx, '#fffce3', winX + 212, sunY - 5, 16, 38);
+      if (inner) rect(emit, '#ffe594', winX + 208, sunY, 24, 24);
+      clouds(ctx, winX + 4, 44, 330, seconds, inner ? '#fff7e8aa' : '#f2e0d477');
+      // Lush cherry blossom branch + drifting pink petals outside window
+      poly(ctx, '#6b4855', [winX, 92, winX + 74, 73, winX + 102, 60, winX + 106, 65, winX + 70, 80, winX, 99]);
+      for (const [bx, by] of [[36,78],[56,70],[80,66],[98,60],[48,85],[70,78],[20,86]]) {
+        rect(ctx, inner ? '#ffb8d0' : '#d6a0ad', winX + bx, by, 11, 7);
+        rect(ctx, inner ? '#ffebf2' : '#ebd0d6', winX + bx + 2, by + 1, 5, 3);
+      }
+      for (let i = 0; i < 6; i++) {
+        const ptX = winX + 24 + ((i * 53 + seconds * 12 + d * .6) % 296);
+        const ptY = 44 + ((i * 23 + seconds * 9) % 74);
+        rect(ctx, inner ? '#ffd4e4' : '#e0b8c4', ptX, ptY, 3, 2);
+      }
+      for (const wx of [winX + 114, winX + 226]) rect(ctx, '#473642', wx, 34, 4, 94);
+      rect(ctx, '#f0d8c8', winX - 6, 128, 352, 5);
+      // Warm diagonal sunbeams sweeping smoothly with parallax
+      for (let i = 0; i < 3; i++) {
+        poly(ctx, inner ? '#ffe8ad38' : '#ffe0ba22', winX + 42 + i * 95, 130, winX + 92 + i * 95, 130, winX - 38 + i * 95, 200, winX - 102 + i * 95, 200);
+      }
+      floor(ctx, inner ? '#5a434a' : '#433840', '#1c121828', '#33252e');
+      // Cozy nursery rug tracking crib + toy shelf with cute teddy bear on right
+      rect(ctx, inner ? '#e8a2ad52' : '#9c7d8645', fx - 64, 158, 132, 22);
+      rect(ctx, '#ffffff26', fx - 58, 161, 120, 16);
+      const shX = 588 - px;
+      rect(ctx, '#473642', shX, 96, 76, 56);
+      rect(ctx, '#7a5d62', shX + 3, 99, 70, 50);
+      rect(ctx, '#5c4248', shX + 3, 123, 70, 3);
+      // Cute pixel teddy bear & pastel blocks on shelf
+      rect(ctx, '#c9885b', shX + 12, 108, 12, 13);
+      rect(ctx, '#e6ab7c', shX + 14, 104, 8, 7);
+      rect(ctx, '#c9885b', shX + 13, 102, 3, 3); rect(ctx, '#c9885b', shX + 20, 102, 3, 3);
+      rect(ctx, '#94d9cf', shX + 34, 110, 14, 12);
+      rect(ctx, '#ffb8c8', shX + 52, 112, 12, 10);
+      plant(ctx, 198 - px, 152, '#c88b76', '#6ca68d', '#497a68', .9);
+
+      // Loving parents leaning gently closer to the crib as orb advances
+      const lean = Math.round(act * 3);
+      standingChar(ctx, fx - 44 + lean, 173, { dir: 1, top: '#df8c98', topHi: '#f4b5bf', pants: '#58627a', hair: '#2e2a3d', hairHi: '#4f4866', longHair: true, happy: true, seconds });
+      standingChar(ctx, fx + 45 - lean, 173, { dir: -1, top: '#538a96', topHi: '#7ab8c2', pants: '#46566e', hair: '#232e42', hairHi: '#425673', happy: true, seconds });
+
+      // Gently rocking wooden baby crib centered right inside the glass orb (fx)!
+      const rockY = Math.round(Math.sin(seconds * 2.2) * .7);
+      rect(ctx, '#16111c44', fx - 33, 172, 66, 5);
+      rect(ctx, ink, fx - 32, 119 + rockY, 64, 51);
+      rect(ctx, '#d9a477', fx - 30, 121 + rockY, 60, 47);
+      rect(ctx, '#ffe2bf', fx - 29, 121 + rockY, 58, 3);
+      // Pastel quilted crib bumper & pillow
+      rect(ctx, '#fff0e6', fx - 26, 137 + rockY, 52, 15);
+      rect(ctx, '#ffd8e4', fx - 26, 134 + rockY, 52, 4);
+      babyBundle(ctx, fx + 2, 140 + rockY, inner ? '#ffadc4' : '#dfb2be', '#fff0f5', seconds);
+      for (let bx = fx - 23; bx <= fx + 23; bx += 7) {
+        rect(ctx, '#c99063', bx, 125 + rockY, 3, 29);
+        rect(ctx, '#ffe0b8', bx, 125 + rockY, 1, 27);
+      }
+      rect(ctx, '#b87d52', fx - 30, 152 + rockY, 60, 8);
+      rect(ctx, '#8f5d3d', fx - 30, 160 + rockY, 5, 13);
+      rect(ctx, '#8f5d3d', fx + 25, 160 + rockY, 5, 13);
+
+      // Rotating crib mobile hanging above crib
+      rect(ctx, '#6e5047', fx, 60, 2, 24);
+      rect(ctx, '#c99063', fx - 23, 84, 46, 3);
+      const spin = seconds * 1.9 + d * .05;
+      for (let i = 0; i < 3; i++) {
+        const ang = spin + i * 2.09;
+        const mx = fx + Math.sin(ang) * 19;
+        const my = 96 + Math.cos(ang) * 3;
+        rect(ctx, '#d4b5a3', mx, 87, 1, my - 86);
+        if (inner) {
+          const pc = ['#ffe58a', '#9af4e0', '#ffaad0'][i];
+          rect(ctx, pc, mx - 3, my, 7, 7);
+          rect(ctx, '#ffffff', mx - 1, my + 1, 2, 2);
+          if (i === 0) rect(ctx, '#ffe89c', mx - 5, my + 3, 11, 1);
+          rect(emit, pc, mx - 3, my, 7, 7);
+        } else {
+          rect(ctx, ['#d9a282', '#9ab5b0', '#d198a3'][i], mx - 2, my, 5, 5);
+        }
+      }
+
+      if (inner) {
+        for (let i = 0; i < 6; i++) {
+          const bx = fx - 42 + i * 17 + Math.sin(seconds * 1.6 + i) * 5;
+          const by = 135 - ((seconds * 12 + i * 22) % 92);
+          rect(ctx, '#ffe5f088', bx, by, 5, 5);
+          rect(ctx, '#ffffffcc', bx + 1, by + 1, 2, 1);
+          rect(emit, '#ffd2e6', bx + 1, by + 1, 3, 3);
+        }
+        butterfly(ctx, emit, fx + 26 + Math.sin(seconds * 2.2) * 4, 80 + Math.sin(seconds * 2.8) * 3, seconds, true);
+      }
+    }
+
+    /* ---------- SCENE 1: 7岁 小学 (cx = 139) ---------- */
+    function sceneChildhood(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .52);
+      const fx = Math.round(cx + d * .98); // Kid literally runs right along with the glass orb!
+
+      grad(ctx, 0, 0, W, 115, inner ? '#ff9e78' : '#b88570', inner ? '#ffe79e' : '#dfb893');
+      rect(ctx, inner ? '#fff5ba' : '#f2deb1', 475 - px * .3, 28, 34, 34);
+      rect(ctx, inner ? '#fff9d6' : '#f7e9c8', 481 - px * .3, 22, 22, 46);
+      if (inner) rect(emit, '#ffe08a', 478 - px * .3, 28, 28, 28);
+      clouds(ctx, 30 - px * .4, 20, 620, seconds, inner ? '#ffeec799' : '#ecd4bd66');
+      skyline(ctx, 0, 56, W, 56, 3, false, [inner ? '#9e6268' : '#7a6366', inner ? '#6e4958' : '#584e54'], ['#ffdc96']);
+
+      // Old brick alley wall with tiled coping & parallax shift
+      rect(ctx, inner ? '#966b5e' : '#7c6b66', 0, 88, W, 62);
+      rect(ctx, '#47363c', 0, 84, W, 6);
+      for (let bx = -(px % 22); bx < W; bx += 22) {
+        rect(ctx, '#00000018', bx, 90, 1, 58);
+        rect(ctx, '#ffffff14', bx + 3, 98 + ((bx * 3) % 24), 10, 4);
+      }
+      // Corner snack shop (小卖部) scrolling in parallax with colorful candy jars!
+      const spX = 320 - px;
+      rect(ctx, '#3c2d34', spX, 74, 152, 76);
+      rect(ctx, '#b8886e', spX + 5, 80, 142, 68);
+      for (let i = 0; i < 10; i++) {
+        rect(ctx, i % 2 ? (inner ? '#ff7c68' : '#c46c64') : '#f7ebd2', spX + i * 15, 76, 15, 13);
+      }
+      rect(ctx, '#2b3d4a', spX + 16, 98, 58, 36);
+      rect(ctx, inner ? '#ffd485' : '#c9b48d', spX + 19, 101, 52, 30);
+      // Colorful candy jars & soda bottles in snack shop window
+      for (let j = 0; j < 4; j++) {
+        rect(ctx, ['#ff7e8a','#8ce8b8','#ffe07a','#9cc8ff'][j], spX + 24 + j * 11, 118, 7, 10);
+        rect(ctx, '#ffffff88', spX + 25 + j * 11, 116, 5, 2);
+      }
+      rect(ctx, '#5c3c36', spX + 90, 96, 44, 54);
+      rect(ctx, '#e8c48c', spX + 96, 120, 4, 4);
+      // Tiny alley cat napping on brick wall!
+      const catX = 278 - px;
+      rect(ctx, '#e8a25d', catX, 78, 12, 6);
+      rect(ctx, '#e8a25d', catX + 1, 75, 3, 3); rect(ctx, '#e8a25d', catX + 5, 75, 3, 3);
+      // Warm streetlamp
+      const lpX = 252 - px;
+      rect(ctx, '#393240', lpX, 54, 4, 96);
+      rect(ctx, '#393240', lpX, 54, 18, 3);
+      rect(ctx, inner ? '#fff1a8' : '#e0cc9b', lpX + 10, 57, 10, 5);
+      if (inner) rect(emit, '#ffe18c', lpX + 8, 56, 14, 10);
+
+      // Alley stone pavement + glowing hopscotch squares parallaxing underfoot
+      floor(ctx, inner ? '#574a54' : '#4a484f', '#1c151e28', '#332c35');
+      for (let i = 0; i < 6; i++) {
+        const hx = cx - 44 + i * 24 - Math.round(px * .7);
+        rect(ctx, inner ? '#ffe6a399' : '#d6cfc255', hx, 165 + (i % 2) * 8, 16, 10);
+        rect(ctx, inner ? '#574a54' : '#4a484f', hx + 2, 167 + (i % 2) * 8, 12, 6);
+        if (inner) rect(emit, '#ffd582', hx, 165 + (i % 2) * 8, 16, 2);
+      }
+
+      // Billowing glowing adventure cape behind running kid!
+      if (inner) {
+        const wave = Math.sin(seconds * 12 + d * .2) * 4;
+        poly(ctx, '#ff6a5e', [fx - 6, 134, fx - 38, 144 + wave, fx - 31, 158 + wave, fx - 4, 148]);
+        poly(ctx, '#ffd87a', [fx - 6, 135, fx - 31, 143 + wave, fx - 26, 149 + wave, fx - 5, 142]);
+        rect(emit, '#ff9d6e', fx - 32, 144 + wave, 22, 7);
+      }
+
+      // 7yo kid running energetically with orb motion!
+      standingChar(ctx, fx, 173, {
+        scale: .84, dir: 1, top: '#f4f1ea', topHi: '#ffffff', pants: '#3b587d',
+        hair: '#222b3d', hairHi: '#42516e', redScarf: true, backpack: true,
+        runPhase: seconds * 9.5 + d * .22, happy: true, seconds
+      });
+
+      // Rainbow-tailed paper airplane soaring right ahead of running kid!
+      const plX = fx + 38 + Math.sin(seconds * 2.4) * 5;
+      const plY = 102 + Math.cos(seconds * 2.9) * 5;
+      paperPlane(ctx, inner ? emit : null, plX, plY, inner, inner, seconds);
+      if (inner) butterfly(ctx, emit, fx - 26 + Math.sin(seconds * 2.1) * 4, 96 + Math.sin(seconds * 3.1) * 3, seconds, false);
+    }
+
+    /* ---------- SCENE 2: 14岁 初中 (cx = 178) ---------- */
+    function sceneJuniorHigh(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .58);
+      const fx = Math.round(cx + d * .98); // Teenager bikes right along with the glass orb!
+
+      grad(ctx, 0, 0, W, 150, inner ? '#57b5b5' : '#6f8e94', inner ? '#ffe39c' : '#d6ccb0');
+      clouds(ctx, 20 - px * .3, 18, 660, seconds, inner ? '#f6fff499' : '#e5ede866');
+      // Lush park hedge & school perimeter wall
+      rect(ctx, inner ? '#3c7a6b' : '#4a6661', 0, 118, W, 32);
+      rect(ctx, inner ? '#688c86' : '#687a7d', 0, 132, W, 18);
+      rect(ctx, '#384c54', 0, 130, W, 3);
+      // School building with clock scrolling smoothly in parallax
+      const sbX = 250 - Math.round(px * .65);
+      rect(ctx, inner ? '#567c80' : '#5f7074', sbX, 54, 240, 86);
+      rect(ctx, '#354952', sbX - 4, 48, 248, 8);
+      rect(ctx, '#f2efe2', sbX + 112, 52, 16, 12);
+      rect(ctx, ink, sbX + 119, 55, 2, 5); rect(ctx, ink, sbX + 119, 58, 4, 1);
+      for (let wx = sbX + 16; wx < sbX + 224; wx += 26) {
+        for (let wy = 70; wy <= 104; wy += 20) {
+          rect(ctx, inner ? '#b8f5dc' : '#94adb0', wx, wy, 16, 13);
+          rect(ctx, '#ffffff38', wx + 2, wy + 2, 5, 4);
+        }
+      }
+      // Outdoor basketball hoop with red target square & net
+      const hpX = 558 - px;
+      rect(ctx, '#334652', hpX, 62, 5, 88);
+      rect(ctx, '#334652', hpX - 24, 66, 26, 4);
+      rect(ctx, '#e6eef0', hpX - 34, 52, 16, 22);
+      rect(ctx, '#d4614c', hpX - 30, 59, 8, 8);
+      rect(ctx, '#e6eef0', hpX - 28, 61, 4, 4);
+      rect(ctx, '#d4614c', hpX - 38, 68, 12, 3);
+      rect(ctx, '#ffffffbb', hpX - 36, 71, 8, 7);
+      // Layered street trees gliding past
+      for (const baseTx of [48, 155, 340, 480, 646]) {
+        const tx = baseTx - px;
+        rect(ctx, '#544642', tx, 94, 8, 56);
+        poly(ctx, inner ? '#388c72' : '#44685e', [tx - 26, 98, tx - 15, 60, tx + 19, 58, tx + 31, 96]);
+        poly(ctx, inner ? '#5eb892' : '#5a8275', [tx - 18, 88, tx - 9, 64, tx + 13, 63, tx + 22, 86]);
+        poly(ctx, inner ? '#96e8b8' : '#7ba193', [tx - 10, 77, tx - 4, 66, tx + 8, 66, tx + 12, 76]);
+      }
+      // Road & parallax bike-lane dashes
+      floor(ctx, inner ? '#2d454c' : '#354248', '#111d2433', '#24343b');
+      for (let dx = -((px * 2) % 48); dx < W + 48; dx += 48) rect(ctx, inner ? '#aef5de77' : '#c4d2d155', dx, 174, 22, 2);
+
+      // Two cheering classmates waving behind
+      standingChar(ctx, fx - 56, 170, { scale: .88, dir: 1, top: '#eef4f8', topHi: '#5ea1d4', pants: '#2d4b75', waveArm: true, happy: true, seconds });
+      standingChar(ctx, fx - 82, 169, { scale: .86, dir: 1, top: '#eef4f8', topHi: '#5ea1d4', pants: '#2d4b75', ponytail: true, happy: true, seconds: seconds + 1 });
+
+      // Inner lens glowing wheel speed ribbons
+      if (inner) {
+        for (let i = 0; i < 3; i++) {
+          const wy = 152 + i * 9;
+          rect(ctx, i % 2 ? '#7ef5d899' : '#ffe38c88', fx - 72, wy, 52, 2);
+          rect(emit, i % 2 ? '#7ef5d8' : '#ffe38c', fx - 66, wy, 38, 2);
+        }
+      }
+
+      // Pixel Bicycle + 14yo Teen Rider gliding smoothly with fx!
+      const bob = Math.sin(seconds * 8 + d * .3) * 1.2;
+      const wheelRot = seconds * 7 + d * .26;
+      for (const wx of [fx - 18, fx + 20]) {
+        const wy = 162;
+        poly(ctx, ink, [wx - 6, wy - 11, wx + 6, wy - 11, wx + 11, wy - 6, wx + 11, wy + 6, wx + 6, wy + 11, wx - 6, wy + 11, wx - 11, wy + 6, wx - 11, wy - 6]);
+        poly(ctx, inner ? '#7df0d4' : '#9bb5b8', [wx - 5, wy - 9, wx + 5, wy - 9, wx + 9, wy - 5, wx + 9, wy + 5, wx + 5, wy + 9, wx - 5, wy + 9, wx - 9, wy + 5, wx - 9, wy - 5]);
+        poly(ctx, inner ? '#2a4d54' : '#35444d', [wx - 4, wy - 7, wx + 4, wy - 7, wx + 7, wy - 4, wx + 7, wy + 4, wx + 4, wy + 7, wx - 4, wy + 7, wx - 7, wy + 4, wx - 7, wy - 4]);
+        const sdx = Math.round(Math.cos(wheelRot) * 5);
+        const sdy = Math.round(Math.sin(wheelRot) * 5);
+        rect(ctx, '#c8dce0', wx - 1, wy - 6, 2, 12);
+        rect(ctx, '#c8dce0', wx - 6, wy - 1, 12, 2);
+        rect(ctx, '#ffe294', wx + sdx - 1, wy + sdy - 1, 2, 2);
+        rect(ctx, '#f0f7f7', wx - 1, wy - 1, 3, 3);
+      }
+      poly(ctx, inner ? '#6de8cc' : '#5fa39d', [fx - 18, 160, fx - 6, 142, fx + 14, 142, fx + 1, 160]);
+      rect(ctx, '#415a66', fx - 22, 148, 10, 3); // rear fender
+      rect(ctx, '#263645', fx - 10, 138, 10, 3);
+      rect(ctx, '#d4e2e6', fx + 13, 132, 3, 28);
+      rect(ctx, '#263645', fx + 9, 130, 12, 3);
+      // Front basket + bouncing orange basketball!
+      rect(ctx, '#465866', fx + 17, 133, 13, 11);
+      rect(ctx, '#9ab2bc', fx + 18, 134, 11, 9);
+      const ballY = Math.round(126 + Math.abs(Math.sin(wheelRot)) * -1.4);
+      rect(ctx, '#e8783a', fx + 19, ballY, 9, 9);
+      rect(ctx, '#ffaa63', fx + 21, ballY + 1, 4, 3);
+      rect(ctx, '#472a24', fx + 19, ballY + 4, 9, 1);
+
+      ctx.save();
+      ctx.translate(fx - 4, 138 + bob);
+      const ped = Math.sin(wheelRot) * 5;
+      poly(ctx, ink, [-4, 4, 4, 4, 8, 18 + ped, 0, 18 + ped]);
+      poly(ctx, '#2d4b75', [-3, 5, 3, 5, 6, 17 + ped, 1, 17 + ped]);
+      rect(ctx, '#f2f0e6', 1, 16 + ped, 9, 4);
+      poly(ctx, ink, [-8, -18, 7, -18, 10, 3, -8, 3]);
+      poly(ctx, '#edf4f8', [-6, -17, 5, -17, 8, 1, -6, 1]);
+      rect(ctx, '#4684bf', -6, -17, 12, 6);
+      rect(ctx, '#4684bf', 1, -11, 5, 11);
+      poly(ctx, ink, [3, -15, 19, -8, 19, -3, 2, -9]);
+      poly(ctx, '#4684bf', [4, -14, 17, -7, 17, -4, 3, -10]);
+      rect(ctx, skinLt, 16, -8, 4, 4);
+      charHead(ctx, 2, -26, { hair: '#212b3d', hairHi: '#3d506e', happy: true, scale: .92 });
+      ctx.restore();
+
+      if (inner) {
+        for (let i = 0; i < 3; i++) {
+          const ny = 114 - ((seconds * 14 + i * 16) % 36);
+          const nx = fx + 22 + i * 8 + Math.sin(seconds * 3 + i) * 3;
+          rect(ctx, i % 2 ? '#ffe58f' : '#85f7dc', nx, ny, 3, 3);
+          rect(ctx, i % 2 ? '#ffe58f' : '#85f7dc', nx + 2, ny - 5, 1, 6);
+          rect(emit, i % 2 ? '#ffe58f' : '#85f7dc', nx, ny - 2, 4, 4);
+        }
+        butterfly(ctx, emit, fx + 30 + Math.sin(seconds * 2.4) * 4, 86 + Math.sin(seconds * 3) * 3, seconds, true);
+      }
+    }
+
+    /* ---------- SCENE 3: 18岁 高考 (cx = 216) ---------- */
+    function sceneGaokao(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .42);
+      const act = Math.max(0, Math.min(1, d / 38.8));
+      const fx = Math.round(cx + d * .82);
+
+      grad(ctx, 0, 0, W, 149, inner ? '#c7dedb' : '#b2bec2', inner ? '#9ebdb9' : '#8d9ca3');
+      rect(ctx, '#334857', 0, 0, W, 16);
+      // Rotating summer ceiling fans
+      for (const baseFx of [130, 360, 560]) {
+        const fanX = baseFx - Math.round(px * .5);
+        rect(ctx, '#3a5060', fanX - 2, 16, 4, 14);
+        const span = Math.round(12 + Math.abs(Math.sin(seconds * 10 + baseFx)) * 22);
+        rect(ctx, '#dce8eb', fanX - span, 29, span * 2, 3);
+      }
+      // Sunlit classroom windows scrolling gently in parallax
+      const winX = 374 - px;
+      windowBox(ctx, winX, 34, 298, 92, '#3a4e5e', '#76919e', inner ? '#64beff' : '#7ca4bd', inner ? '#d8f4ff' : '#c6dce6');
+      clouds(ctx, winX + 4, 42, 290, seconds, '#ffffffbb');
+      if (inner) {
+        const ax = winX + 110;
+        rect(ctx, '#fff0b899', ax - 24, 96, 48, 28);
+        rect(ctx, '#ffe89c', ax - 28, 92, 56, 5);
+        rect(ctx, '#72caff', ax - 10, 106, 20, 18);
+        spark(ctx, ax, 82, 3, '#fff3b8', emit);
+      }
+      for (const wx of [winX + 98, winX + 198]) rect(ctx, '#3a4e5e', wx, 34, 4, 92);
+
+      // Green classroom chalkboard with chalk tray + glowing "100" countdown tracking gently!
+      const bdX = Math.round(44 + d * .25);
+      rect(ctx, '#5c463c', bdX, 34, 286, 82);
+      rect(ctx, inner ? '#21544d' : '#2c4744', bdX + 6, 40, 274, 70);
+      rect(ctx, '#8c6d56', bdX + 6, 108, 274, 5); // chalk tray
+      rect(ctx, '#f2f5f0', bdX + 150, 106, 8, 2);
+      rect(ctx, '#ffd88a', bdX + 170, 106, 6, 2);
+      // Red countdown plaque right above protagonist
+      const plqX = fx - 12;
+      rect(ctx, '#8c343d', plqX, 46, 62, 30);
+      rect(ctx, '#f7e6c4', plqX + 2, 48, 58, 26);
+      rect(ctx, '#a63842', plqX + 4, 50, 54, 22);
+      write(ctx, '100', plqX + 11, 54, 3, inner ? '#fff4b8' : '#f2dfc4');
+      if (inner) rect(emit, '#ffcf7d', plqX + 10, 53, 42, 16);
+      for (let r = 0; r < 4; r++) rect(ctx, '#d9ebe466', bdX + 20, 52 + r * 11, 64 - r * 8, 2);
+
+      floor(ctx, inner ? '#384f5c' : '#3b4852', '#101a2425', '#273540');
+
+      // Neighboring desks parallaxing smoothly
+      for (const baseDx of [82, 372, 514]) {
+        const dx = baseDx - px;
+        rect(ctx, '#4f3e38', dx, 134, 52, 5);
+        rect(ctx, '#856c5d', dx + 2, 135, 48, 3);
+        rect(ctx, '#3e3230', dx + 5, 139, 4, 30);
+        rect(ctx, '#3e3230', dx + 43, 139, 4, 30);
+        rect(ctx, '#dbe5e8', dx + 10, 126, 16, 8);
+        rect(ctx, '#9ec0d6', dx + 12, 121, 13, 5);
+      }
+
+      // Protagonist studying hard at desk tracking fx!
+      rect(ctx, ink, fx - 24, 132, 6, 38);
+      rect(ctx, '#856754', fx - 23, 134, 4, 18);
+      rect(ctx, '#856754', fx - 22, 152, 22, 4);
+      rect(ctx, ink, fx - 4, 156, 4, 16);
+      poly(ctx, ink, [fx - 12, 148, fx + 10, 148, fx + 14, 171, fx + 4, 171, fx + 3, 156, fx - 10, 156]);
+      poly(ctx, '#364d6e', [fx - 10, 150, fx + 8, 150, fx + 12, 168, fx + 6, 168, fx + 5, 155, fx - 9, 155]);
+      rect(ctx, '#eef4f5', fx + 4, 169, 10, 4);
+      poly(ctx, ink, [fx - 13, 127, fx + 4, 126, fx + 9, 149, fx - 12, 149]);
+      poly(ctx, '#edf4f8', [fx - 11, 128, fx + 3, 128, fx + 7, 147, fx - 10, 147]);
+      rect(ctx, '#4d8bc4', fx - 10, 129, 12, 4);
+      charHead(ctx, fx - 1, 118, { hair: '#202b3d', hairHi: '#3d5370', closed: seconds % 4 < .15, glasses: true });
+
+      // Study desk with tall stacked textbooks, thermos mug & fluttering exam sheet!
+      rect(ctx, ink, fx + 8, 134, 64, 7);
+      rect(ctx, '#b89474', fx + 10, 135, 60, 4);
+      rect(ctx, ink, fx + 14, 141, 4, 31);
+      rect(ctx, ink, fx + 64, 141, 4, 31);
+      rect(ctx, '#e6eef0', fx + 44, 111, 20, 23);
+      rect(ctx, '#5c93c4', fx + 44, 115, 20, 4);
+      rect(ctx, '#d97a6c', fx + 45, 123, 18, 4);
+      rect(ctx, '#79ba9e', fx + 44, 129, 20, 4);
+      // Small thermos bottle beside books
+      rect(ctx, '#5894a6', fx + 65, 123, 6, 11);
+      rect(ctx, '#dce8eb', fx + 66, 121, 4, 2);
+      // Exam paper & writing pen
+      rect(ctx, '#ffffff', fx + 14, 131, 24, 4);
+      const wr = Math.sin(seconds * 15 + d * .3) * 2.5;
+      poly(ctx, ink, [fx + 2, 133, fx + 18 + wr, 131, fx + 18 + wr, 136, fx + 1, 138]);
+      rect(ctx, skinLt, fx + 15 + wr, 130, 5, 4);
+      rect(ctx, '#2b4d82', fx + 19 + wr, 128, 2, 6);
+
+      if (inner) {
+        spark(ctx, fx + 22 + wr, 126, 2, '#ffe994', emit);
+        // Floating glowing origami paper boat sailing gently forward with act!
+        const bx = fx + 12 + Math.round(act * 10);
+        const by = 104 + Math.sin(seconds * 2.5) * 3;
+        poly(ctx, '#9af2ff', [bx, by + 5, bx + 22, by + 5, bx + 17, by + 11, bx + 5, by + 11]);
+        poly(ctx, '#fff5c7', [bx + 6, by + 5, bx + 11, by - 4, bx + 17, by + 5]);
+        rect(emit, '#a2f5ff', bx + 4, by + 3, 15, 7);
+        spark(ctx, bx - 2, by - 2, 2, '#ffe594', emit);
+        spark(ctx, bx + 24, by - 5, 1, '#c8b8ff', emit);
+        butterfly(ctx, emit, fx - 26 + Math.sin(seconds * 2.2) * 3, 94 + Math.sin(seconds * 2.7) * 3, seconds, false);
+      }
+    }
+
+    /* ---------- SCENE 4: 22岁 毕业 (cx = 255) ---------- */
+    function sceneGraduation(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .52);
+      const fx = Math.round(cx + d * .95);
+
+      grad(ctx, 0, 0, W, 150, inner ? '#4abbc4' : '#6e949c', inner ? '#d8f5d6' : '#c6d6cd');
+      clouds(ctx, 10 - px * .3, 14, 680, seconds, '#ffffffcc');
+      rect(ctx, inner ? '#469e7d' : '#507568', 0, 122, W, 28);
+      rect(ctx, inner ? '#6cc79e' : '#698f80', 0, 122, W, 5);
+
+      // Classic clock-tower university building parallaxing smoothly
+      const ubX = 160 - px;
+      rect(ctx, inner ? '#b8947d' : '#948379', ubX, 58, 384, 92);
+      rect(ctx, inner ? '#854e4c' : '#6e5252', ubX - 8, 50, 400, 10);
+      rect(ctx, inner ? '#c79f87' : '#9e8c81', ubX + 158, 22, 68, 38);
+      poly(ctx, inner ? '#854e4c' : '#6e5252', [ubX + 152, 24, ubX + 192, 6, ubX + 232, 24]);
+      rect(ctx, '#f7f0dc', ubX + 182, 30, 20, 18);
+      rect(ctx, ink, ubX + 191, 34, 2, 7); rect(ctx, ink, ubX + 191, 39, 6, 2);
+      rect(ctx, '#47363c', ubX + 170, 102, 44, 48);
+      rect(ctx, '#c94552', ubX + 138, 66, 108, 18);
+      write(ctx, 'GRAD 22', ubX + 148, 70, 2, '#fff0b8');
+      for (const wx of [25, 65, 105, 265, 305, 345]) {
+        rect(ctx, inner ? '#c8f5e8' : '#a8c2c2', ubX + wx, 74, 20, 26);
+        rect(ctx, inner ? '#c8f5e8' : '#a8c2c2', ubX + wx, 110, 20, 26);
+      }
+      for (const baseTx of [56, 120, 585, 650]) {
+        const tx = baseTx - px;
+        rect(ctx, '#5c463c', tx, 94, 8, 56);
+        poly(ctx, inner ? '#48ab88' : '#537d6f', [tx - 24, 96, tx - 14, 58, tx + 18, 56, tx + 30, 94]);
+        poly(ctx, inner ? '#7be0b2' : '#739e8f', [tx - 14, 82, tx - 6, 62, tx + 12, 62, tx + 18, 80]);
+      }
+
+      floor(ctx, inner ? '#274a54' : '#4a5459', '#101d2428', '#333d42');
+      if (inner) {
+        poly(ctx, '#7af5e038', [fx - 48, 150, fx + 48, 150, fx + 92, 200, fx - 92, 200]);
+        for (let i = 0; i < 6; i++) {
+          const sy = 154 + ((i * 9 + seconds * 12) % 44);
+          spark(ctx, fx + (i % 2 ? 24 : -24) * ((sy - 140) / 40), sy, 1, '#ffe694', emit);
+        }
+      }
+
+      // Cheering classmates + protagonist + sticker-covered suitcase moving with fx!
+      standingChar(ctx, fx - 46, 173, { scale: .94, dir: 1, gown: true, ponytail: true, raiseArms: true, happy: true, seconds: seconds + .4 });
+      standingChar(ctx, fx + 50, 173, { scale: .94, dir: -1, gown: true, raiseArms: true, happy: true, seconds: seconds + .9 });
+
+      const sx = fx + 21;
+      rect(ctx, '#596b78', sx + 4, 134, 2, 14);
+      rect(ctx, '#596b78', sx + 10, 134, 2, 14);
+      rect(ctx, '#283642', sx + 3, 133, 10, 3);
+      rect(ctx, ink, sx, 146, 16, 24);
+      rect(ctx, inner ? '#ff9d6b' : '#c97e5b', sx + 2, 148, 12, 20);
+      rect(ctx, '#ffe29e', sx + 4, 151, 8, 3);
+      rect(ctx, '#7ef5dc', sx + 4, 158, 5, 4); // travel sticker
+      rect(ctx, '#ff9eb8', sx + 9, 161, 4, 4);
+      rect(ctx, ink, sx + 2, 170, 3, 3);
+      rect(ctx, ink, sx + 11, 170, 3, 3);
+
+      standingChar(ctx, fx, 174, { scale: 1, dir: 1, gown: true, raiseArms: true, happy: true, seconds });
+
+      const capLift = Math.abs(Math.sin(seconds * 2.7 + d * .08)) * 18;
+      for (const [ox, ph] of [[fx, 0], [fx - 44, .8], [fx + 48, 1.5]]) {
+        const cy = 84 - Math.abs(Math.sin(seconds * 2.7 + ph + d * .08)) * 16;
+        poly(ctx, ink, [ox - 11, cy, ox, cy - 5, ox + 11, cy, ox, cy + 4]);
+        poly(ctx, '#253047', [ox - 9, cy, ox, cy - 3, ox + 9, cy, ox, cy + 2]);
+        rect(ctx, gold, ox + 7, cy, 2, 7);
+      }
+
+      if (inner) {
+        for (let i = 0; i < 10; i++) {
+          const rx = fx - 56 + i * 13 + Math.sin(seconds * 3 + i) * 4;
+          const ry = 52 + ((seconds * 16 + i * 17) % 76);
+          const cc = ['#ffe68a', '#7cf5e0', '#ff9eb8', '#b8b0ff'][i % 4];
+          rect(ctx, cc, rx, ry, 4, 2);
+          rect(emit, cc, rx, ry, 4, 2);
+        }
+        butterfly(ctx, emit, fx + 28 + Math.sin(seconds * 2.2) * 4, 88 - capLift * .3, seconds, true);
+      }
+    }
+
+    /* ---------- SCENE 5: 25岁 打工 (cx = 294) ---------- */
+    function sceneHustle(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .44);
+      const act = Math.max(0, Math.min(1, d / 38.8));
+      const fx = Math.round(cx + d * .84);
+
+      grad(ctx, 0, 0, W, 149, inner ? '#38294d' : '#2e2c3d', inner ? '#2a223f' : '#232433');
+      rect(ctx, '#1b1729', 0, 0, W, 16);
+      // Night city skyscrapers parallaxing outside window!
+      const winX = 376 - px;
+      windowBox(ctx, winX, 30, 274, 96, '#1c182b', '#4d4163', inner ? '#352257' : '#25263b', inner ? '#6b3e6e' : '#3c3b52');
+      skyline(ctx, winX, 52, 274, 74, 5, true, ['#221d36', '#171529'], inner ? ['#ffd88a', '#8cf5e0', '#ff9ec2'] : ['#c9b68c', '#88a8b5']);
+      stars(ctx, inner ? emit : null, winX + 4, 34, 266, 34, seconds, '#e8d8ff', 10);
+      for (const wx of [winX + 92, winX + 184]) rect(ctx, '#1c182b', wx, 30, 4, 96);
+
+      // Left studio bed, bookshelf, warm nightstand lamp parallaxing
+      const bedX = 38 - px;
+      rect(ctx, '#38304d', bedX + 26, 68, 72, 22);
+      rect(ctx, '#584e75', bedX + 30, 72, 16, 14);
+      rect(ctx, '#82719e', bedX + 50, 70, 12, 16);
+      rect(ctx, '#d49a80', bedX + 68, 74, 22, 12);
+      rect(ctx, '#1f1c2e', bedX, 128, 118, 38);
+      rect(ctx, '#585478', bedX + 4, 132, 110, 22);
+      rect(ctx, '#a6a4c2', bedX + 8, 125, 28, 10);
+      rect(ctx, '#3a324f', bedX + 128, 134, 26, 26);
+      rect(ctx, '#c99b72', bedX + 135, 124, 12, 10);
+      rect(ctx, '#ffe29c66', bedX + 137, 126, 8, 6);
+
+      // Wall sticky notes lighting up sequentially into gleaming badges as orb sweeps!
+      const notes = [[-34, 76, '#ffd68a'], [-18, 72, '#ff9eb8'], [-26, 88, '#8cf5dc'], [-8, 84, '#c4b0ff']];
+      notes.forEach(([ox, ny, nc], idx) => {
+        const lit = inner && act >= idx * .18;
+        rect(ctx, lit ? nc : (inner ? '#9e8eb0' : '#6d697a'), fx + ox, ny, 10, 9);
+        if (lit) {
+          rect(ctx, '#ffffff', fx + ox + 4, ny + 3, 2, 2);
+          rect(emit, nc, fx + ox, ny, 10, 9);
+        }
+      });
+
+      floor(ctx, inner ? '#221c33' : '#1e1e2b', '#0d0a1438', '#151221');
+
+      // Cozy studio desk + warm lamp + scrolling code laptop + steaming cup noodles at fx!
+      rect(ctx, ink, fx - 22, 136, 82, 6);
+      rect(ctx, '#6e5863', fx - 20, 137, 78, 4);
+      rect(ctx, ink, fx - 16, 142, 4, 30);
+      rect(ctx, ink, fx + 50, 142, 4, 30);
+      rect(ctx, '#383047', fx + 44, 132, 12, 4);
+      rect(ctx, '#7d6b80', fx + 49, 114, 2, 19);
+      poly(ctx, '#d99e6c', [fx + 40, 114, fx + 54, 114, fx + 51, 106, fx + 43, 106]);
+      poly(ctx, inner ? '#ffe19455' : '#ffe1942c', [fx + 41, 114, fx + 53, 114, fx + 60, 136, fx + 26, 136]);
+      if (inner) rect(emit, '#ffdb8a', fx + 42, 112, 10, 6);
+
+      // Laptop with animated glowing screen
+      poly(ctx, '#262d42', [fx + 8, 135, fx + 24, 135, fx + 29, 118, fx + 26, 118, fx + 22, 133, fx + 8, 133]);
+      rect(ctx, inner ? '#8cf5e6' : '#7ba6b5', fx + 24, 120, 3, 12);
+      if (inner) rect(emit, '#7bf2e0', fx + 22, 119, 6, 14);
+
+      // Steaming bowl of instant noodles right beside laptop
+      rect(ctx, '#d4585c', fx + 29, 126, 14, 9);
+      rect(ctx, '#ffe294', fx + 30, 125, 12, 3);
+      const liftN = Math.round(Math.max(0, Math.sin(seconds * 2.2)) * 3);
+      rect(ctx, '#f2d9b8', fx + 36, 120 - liftN, 8, 2);
+      if (liftN > 0) rect(ctx, '#ffe594', fx + 35, 122 - liftN, 2, 4);
+      for (let i = 0; i < 3; i++) {
+        const sy = 122 - ((seconds * 7 + i * 5) % 14);
+        rect(ctx, inner ? '#ffe6a3cc' : '#d6d2d877', fx + 31 + i * 3 + Math.sin(seconds * 2.5 + i), sy, 2, 3);
+        if (inner) rect(emit, '#ffd985', fx + 31 + i * 3, sy, 2, 2);
+      }
+
+      // Chair + 25yo worker typing intently
+      rect(ctx, ink, fx - 22, 130, 6, 40);
+      rect(ctx, '#474363', fx - 21, 132, 4, 22);
+      rect(ctx, '#474363', fx - 19, 152, 22, 4);
+      poly(ctx, ink, [fx - 10, 148, fx + 8, 148, fx + 11, 171, fx + 2, 171, fx + 1, 155, fx - 9, 155]);
+      poly(ctx, '#3b4a69', [fx - 8, 150, fx + 6, 150, fx + 9, 168, fx + 4, 168, fx + 3, 154, fx - 7, 154]);
+      rect(ctx, '#e8e4da', fx + 2, 169, 10, 4);
+      poly(ctx, ink, [fx - 12, 126, fx + 4, 126, fx + 7, 149, fx - 11, 149]);
+      poly(ctx, '#588c99', [fx - 10, 128, fx + 3, 128, fx + 5, 147, fx - 9, 147]);
+      const tap = Math.round(Math.sin(seconds * 14));
+      poly(ctx, ink, [fx, 132, fx + 16, 132 + tap, fx + 16, 137 + tap, fx - 1, 138]);
+      rect(ctx, skinLt, fx + 13, 131 + tap, 5, 4);
+      charHead(ctx, fx - 2, 118, { hair: '#212b3d', hairHi: '#425673', closed: seconds % 4.2 < .14 });
+
+      if (inner) {
+        paperPlane(ctx, emit, fx + 18 + Math.sin(seconds * 2.1) * 6, 92 + Math.cos(seconds * 2.5) * 4, true, false, seconds);
+        butterfly(ctx, emit, fx + 46 + Math.sin(seconds * 2) * 3, 86 + Math.sin(seconds * 2.8) * 3, seconds, false);
+      }
+    }
+
+    /* ---------- SCENE 6: 26岁 恋爱 (cx = 333) ---------- */
+    function sceneRomance(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .50);
+      const act = Math.max(0, Math.min(1, d / 38.8));
+      const fx = Math.round(cx + d * .84);
+
+      grad(ctx, 0, 0, W, 112, inner ? '#4f2c59' : '#3a2d47', inner ? '#d97b8a' : '#85626d');
+      stars(ctx, inner ? emit : null, 24, 14, W - 48, 56, seconds, inner ? '#ffe8d6' : '#c9bfd6', 20);
+      if (inner) {
+        const st = (seconds * 26 + d * .8) % 96;
+        poly(ctx, '#fff3c4aa', [fx + 46 - st, 36 + st * .34, fx + 60 - st, 31 + st * .34, fx + 48 - st, 38 + st * .34]);
+        spark(ctx, fx + 46 - st, 36 + st * .34, 2, '#fff5cc', emit);
+      }
+      // Distant illuminated suspension bridge & twilight city skyline
+      skyline(ctx, 0, 62, W, 46, 6, true, [inner ? '#42274a' : '#33293d', inner ? '#2d1c38' : '#251f30'], inner ? ['#ffd88a', '#ffa8c4', '#9af2e0'] : ['#c9b492', '#8fa8b5']);
+      // Subtle glowing suspension bridge across river
+      const brX = 180 - Math.round(px * .55);
+      rect(ctx, '#3e2c4a', brX, 82, 4, 26); rect(ctx, '#3e2c4a', brX + 120, 82, 4, 26);
+      rect(ctx, inner ? '#ffc99477' : '#8a748a55', brX - 24, 100, 172, 2);
+      // Shimmering river water with parallax reflections
+      grad(ctx, 0, 108, W, 42, inner ? '#33264d' : '#28273b', inner ? '#57365e' : '#363247');
+      for (let i = 0; i < 20; i++) {
+        const rx = 14 + (((i * 41 - px + Math.round(Math.sin(seconds * 2 + i) * 5)) % (W - 28) + (W - 28)) % (W - 28));
+        const ry = 113 + (i % 4) * 8;
+        const rc = i % 3 === 0 ? (inner ? '#ffd89499' : '#c4b49655') : (inner ? '#ffa8c877' : '#9e8fa644');
+        rect(ctx, rc, rx, ry, 14 + (i % 3) * 6, 2);
+      }
+      rect(ctx, '#282233', 0, 116, W, 4);
+      for (let rx = -(px % 20); rx < W; rx += 20) rect(ctx, '#282233', rx, 120, 2, 30);
+      for (const baseTx of [74, 210, 488, 622]) {
+        const tx = baseTx - px;
+        rect(ctx, '#3b2d36', tx, 94, 7, 56);
+        poly(ctx, inner ? '#5e385c' : '#3d364a', [tx - 24, 96, tx - 14, 58, tx + 18, 56, tx + 28, 94]);
+        poly(ctx, inner ? '#ff9ebb88' : '#7c657877', [tx - 16, 86, tx - 6, 64, tx + 12, 64, tx + 18, 84]);
+      }
+      for (const baseLx of [146, 282, 558]) {
+        const lx = baseLx - px;
+        rect(ctx, '#282538', lx, 56, 3, 94);
+        rect(ctx, '#282538', lx - 5, 56, 13, 3);
+        rect(ctx, inner ? '#ffe89c' : '#d6c496', lx - 3, 59, 9, 7);
+        poly(ctx, inner ? '#ffe19436' : '#ffe1941a', [lx - 3, 66, lx + 6, 66, lx + 28, 150, lx - 25, 150]);
+        if (inner) rect(emit, '#ffdf8a', lx - 4, 58, 11, 9);
+      }
+      floor(ctx, inner ? '#2d233b' : '#262333', '#120c1a33', '#1e1729');
+
+      // Wooden park bench with curved armrests right at fx!
+      rect(ctx, ink, fx - 44, 136, 88, 8);
+      rect(ctx, '#8c5e4a', fx - 42, 137, 84, 6);
+      rect(ctx, ink, fx - 44, 152, 88, 7);
+      rect(ctx, '#a67158', fx - 42, 153, 84, 5);
+      rect(ctx, '#2a2233', fx - 46, 144, 4, 16);
+      rect(ctx, '#2a2233', fx + 42, 144, 4, 16);
+      rect(ctx, '#2a2233', fx - 38, 159, 4, 14);
+      rect(ctx, '#2a2233', fx + 34, 159, 4, 14);
+
+      // Couple leans subtly closer together as orb glides across!
+      const close = Math.round(act * 3);
+      // Boy (left)
+      poly(ctx, ink, [fx - 26 + close, 151, fx - 6 + close, 151, fx - 4 + close, 172, fx - 14 + close, 172, fx - 15 + close, 158, fx - 25 + close, 158]);
+      poly(ctx, '#3b4e6e', [fx - 24 + close, 153, fx - 8 + close, 153, fx - 6 + close, 169, fx - 12 + close, 169, fx - 13 + close, 157, fx - 23 + close, 157]);
+      rect(ctx, '#f0ece1', fx - 13 + close, 170, 10, 4);
+      poly(ctx, ink, [fx - 27 + close, 130, fx - 9 + close, 130, fx - 7 + close, 152, fx - 26 + close, 152]);
+      poly(ctx, '#4d8a96', [fx - 25 + close, 132, fx - 10 + close, 132, fx - 9 + close, 150, fx - 24 + close, 150]);
+      charHead(ctx, fx - 17 + close, 122, { hair: '#202b3d', hairHi: '#425673', happy: true, blush: true, faceDir: 1 });
+      // Girl (right)
+      poly(ctx, ink, [fx + 7 - close, 151, fx + 27 - close, 151, fx + 25 - close, 158, fx + 15 - close, 158, fx + 14 - close, 172, fx + 5 - close, 172]);
+      poly(ctx, '#4f4a6b', [fx + 9 - close, 153, fx + 25 - close, 153, fx + 23 - close, 157, fx + 13 - close, 157, fx + 12 - close, 169, fx + 7 - close, 169]);
+      rect(ctx, '#f5e8ea', fx + 4 - close, 170, 10, 4);
+      poly(ctx, ink, [fx + 9 - close, 131, fx + 26 - close, 131, fx + 27 - close, 152, fx + 8 - close, 152]);
+      poly(ctx, '#e896a8', [fx + 10 - close, 133, fx + 24 - close, 133, fx + 25 - close, 150, fx + 9 - close, 150]);
+      charHead(ctx, fx + 17 - close, 123, { hair: '#2e2438', hairHi: '#544263', longHair: true, happy: true, blush: true, faceDir: -1, scale: .96 });
+
+      // Ribboned flower bouquet + two milk tea cups on bench
+      poly(ctx, '#f2d9b8', [fx - 6, 149, fx + 2, 149, fx - 2, 139]);
+      rect(ctx, '#ff7fa3', fx - 6, 136, 4, 4);
+      rect(ctx, '#ffe28a', fx - 2, 134, 4, 4);
+      rect(ctx, '#ffc2d6', fx + 1, 137, 4, 4);
+      rect(ctx, '#f7e6c8', fx + 28, 145, 6, 8); rect(ctx, '#d99e6b', fx + 28, 147, 6, 5); rect(ctx, '#ff8aa8', fx + 31, 141, 1, 5);
+      rect(ctx, '#f7e6c8', fx - 35, 145, 6, 8); rect(ctx, '#b8825e', fx - 35, 147, 6, 5); rect(ctx, '#7ce8d6', fx - 32, 141, 1, 5);
+
+      if (inner) {
+        const hb = Math.sin(seconds * 3.0) * 2;
+        pixelHeart(ctx, emit, fx, 98 + hb, 2, '#ff8eb8');
+        pixelHeart(ctx, emit, fx - 18, 104 - hb * .7, 1, '#ffd68a');
+        pixelHeart(ctx, emit, fx + 20, 102 + hb * .6, 1, '#ffb8d6');
+        for (let i = 0; i < 6; i++) {
+          const rx = fx - 44 + i * 18 + Math.sin(seconds * 2.2 + i) * 5;
+          const ry = 128 - ((seconds * 10 + i * 17) % 62);
+          spark(ctx, rx, ry, 1, i % 2 ? '#ffe59c' : '#ffb0cc', emit);
+        }
+        butterfly(ctx, emit, fx + 32 + Math.sin(seconds * 2.1) * 4, 88 + Math.sin(seconds * 2.7) * 3, seconds, true);
+      }
+    }
+
+    /* ---------- SCENE 7: 28岁 结婚 (cx = 371) ---------- */
+    function sceneWedding(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .38);
+      const act = Math.max(0, Math.min(1, d / 38.8));
+      const fx = Math.round(cx + d * .82);
+
+      grad(ctx, 0, 0, W, 149, inner ? '#6e283f' : '#4f3640', inner ? '#a84e5e' : '#6e4e54');
+      rect(ctx, '#361a26', 0, 0, W, 16);
+      // Warm fairy string lights draped across hall
+      for (let i = 0; i < 25; i++) {
+        const lx = 18 + i * 29 - Math.round(px * .4);
+        const ly = 20 + Math.round(Math.sin(i * .55) * 8);
+        rect(ctx, '#5e3b46', lx, ly - 1, 29, 1);
+        const lit = inner ? (i % 2 ? '#ffe99c' : '#ffbad0') : '#e0c69f';
+        rect(ctx, lit, lx, ly, 4, 4);
+        if (inner) rect(emit, lit, lx - 1, ly - 1, 6, 6);
+      }
+
+      // Lush Floral Wedding Arch centered right inside glass orb (fx)!
+      poly(ctx, '#5c2d3a', [fx - 64, 152, fx - 64, 52, fx - 34, 24, fx + 34, 24, fx + 64, 52, fx + 64, 152, fx + 52, 152, fx + 52, 56, fx + 28, 36, fx - 28, 36, fx - 52, 56, fx - 52, 152]);
+      for (let i = 0; i < 13; i++) {
+        const ang = Math.PI + (i / 12) * Math.PI;
+        const rx = fx + Math.cos(ang) * 56;
+        const ry = 82 + Math.sin(ang) * 54;
+        rect(ctx, inner ? '#4da37c' : '#4a6e60', rx - 6, ry - 4, 12, 8);
+        rect(ctx, i % 2 ? (inner ? '#ff7a98' : '#c96f82') : (inner ? '#ffdce6' : '#e0c3ca'), rx - 4, ry - 3, 8, 6);
+      }
+
+      // Ornate gold-bordered red "囍" plaque
+      rect(ctx, '#7a1c28', fx - 23, 44, 46, 44);
+      rect(ctx, inner ? '#e32e42' : '#b83746', fx - 20, 47, 40, 38);
+      rect(ctx, '#ffd87a', fx - 20, 47, 40, 2);
+      rect(ctx, '#ffd87a', fx - 20, 83, 40, 2);
+      drawXi(ctx, fx, 66, 3, inner ? '#fff1a6' : '#f2d08f', inner ? emit : null);
+
+      floor(ctx, inner ? '#4a2333' : '#3a2832', '#1c0c1433', '#301723');
+      poly(ctx, inner ? '#bd2d45' : '#8c3745', [fx - 48, 149, fx + 48, 149, fx + 76, 200, fx - 76, 200]);
+      poly(ctx, '#ffd87a66', [fx - 44, 149, fx - 41, 149, fx - 66, 200, fx - 70, 200]);
+      poly(ctx, '#ffd87a66', [fx + 41, 149, fx + 44, 149, fx + 70, 200, fx + 66, 200]);
+
+      // Varied cheering wedding guests parallaxing gently
+      const guests = [
+        [124, '#596a85', false, false, .84], [170, '#c46f87', true, false, .82], [218, '#53828a', false, false, .87],
+        [506, '#b87696', false, true, .83],  [554, '#4e6380', false, false, .86], [602, '#c9886e', true, false, .82]
+      ];
+      for (const [baseGx, col, longH, pony, sc] of guests) {
+        const gx = baseGx - px;
+        standingChar(ctx, gx, 171, { scale: sc, dir: gx < fx ? 1 : -1, top: col, topHi: '#e6dce3', pants: '#364054', longHair: longH, ponytail: pony, waveArm: inner, happy: true, seconds: seconds + baseGx * .03 });
+      }
+
+      // Groom & Bride gently stepping slightly closer holding hands
+      const stepIn = Math.round(act * 2);
+      standingChar(ctx, fx - 18 + stepIn, 174, {
+        scale: 1, dir: 1, top: '#242c40', topHi: '#3d4a66', pants: '#1f2638',
+        shoeCol: '#242936', hair: '#20293b', hairHi: '#3d4f6e', bowtie: true, holdHand: true, happy: true, seconds
+      });
+      standingChar(ctx, fx + 20 - stepIn, 174, {
+        scale: .96, dir: -1, top: '#ffffff', topHi: '#fff0f5', dress: true, veil: true,
+        hair: '#2d2436', hairHi: '#52405e', bun: true, holdHand: true, happy: true, seconds
+      });
+      rect(ctx, '#4ea37a', fx + 3, 139, 10, 6);
+      rect(ctx, '#ff80a0', fx + 4, 136, 4, 4);
+      rect(ctx, '#ffe294', fx + 8, 135, 4, 4);
+      rect(ctx, '#ffffff', fx + 6, 138, 3, 3);
+
+      if (inner) {
+        const pulseH = Math.sin(seconds * 3.2) * 2;
+        pixelHeart(ctx, emit, fx, 102 + pulseH, 2.5, '#ff82a8');
+        rect(ctx, '#ffe282', fx - 7, 114, 7, 7); rect(ctx, '#6e283f', fx - 5, 116, 3, 3);
+        rect(ctx, '#ffe282', fx + 1, 114, 7, 7); rect(ctx, '#6e283f', fx + 3, 116, 3, 3);
+        rect(emit, '#ffe896', fx - 6, 114, 13, 6);
+        // Sparkling wedding firework bursts & falling rose petals
+        const fwR = 4 + ((seconds * 12) % 10);
+        for (let k = 0; k < 6; k++) {
+          const a = k * 1.047 + seconds;
+          spark(ctx, fx - 38 + Math.cos(a) * fwR, 56 + Math.sin(a) * fwR, 1, '#ffe694', emit);
+          spark(ctx, fx + 38 + Math.cos(a) * fwR, 58 + Math.sin(a) * fwR, 1, '#ffb8d0', emit);
+        }
+        for (let i = 0; i < 10; i++) {
+          const px2 = fx - 54 + i * 12 + Math.sin(seconds * 2.2 + i) * 5;
+          const py2 = 46 + ((seconds * 14 + i * 17) % 116);
+          rect(ctx, i % 2 ? '#ffadc4' : '#ffe89c', px2, py2, 3, 2);
+          if (i % 2 === 0) rect(emit, '#ffc4d6', px2, py2, 3, 2);
+        }
+        butterfly(ctx, emit, fx + 40 + Math.sin(seconds * 2.1) * 4, 92 + Math.sin(seconds * 2.8) * 3, seconds, true);
+      }
+    }
+
+    /* ---------- SCENE 8: 30岁 生子 (cx = 410) ---------- */
+    function sceneNewborn(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .42);
+      const act = Math.max(0, Math.min(1, d / 38.8));
+      const fx = Math.round(cx + d * .82);
+
+      grad(ctx, 0, 0, W, 149, inner ? '#f5e2cb' : '#cfd4d0', inner ? '#dfc09f' : '#b2b8b5');
+      rect(ctx, '#4f4645', 0, 0, W, 16);
+      const winX = 76 - px;
+      windowBox(ctx, winX, 34, 240, 92, '#5c5250', '#9e8e82', inner ? '#7fd4ff' : '#96bdcf', inner ? '#fff5c7' : '#e6e3cf');
+      clouds(ctx, winX + 4, 44, 232, seconds, '#ffffffcc');
+      rect(ctx, '#5c5250', winX + 118, 34, 4, 92);
+      // Swaying sheer morning curtains
+      const sway = Math.round(Math.sin(seconds * 1.8) * 3);
+      poly(ctx, '#ffffff66', [winX, 34, winX + 24, 34, winX + 18 + sway, 126, winX, 126]);
+      poly(ctx, '#ffffff66', [winX + 216, 34, winX + 240, 34, winX + 240, 126, winX + 222 - sway, 126]);
+
+      const curX = 598 - px;
+      rect(ctx, '#7a7578', curX - 60, 16, 160, 3);
+      rect(ctx, inner ? '#d8ece6' : '#a8bdba', curX, 19, 86, 128);
+      for (let rx = curX + 8; rx < curX + 82; rx += 14) rect(ctx, '#00000014', rx, 19, 3, 128);
+
+      floor(ctx, inner ? '#5e4e44' : '#4a4b4f', '#1a141022', '#3d332f');
+
+      // Cute floating pink & gold celebration balloons by bedside!
+      const bBob = Math.sin(seconds * 2.2) * 2;
+      rect(ctx, '#b8a89c', fx - 68, 92 + bBob, 1, 24);
+      rect(ctx, '#ff9eb8', fx - 73, 82 + bBob, 11, 11); rect(ctx, '#ffffff88', fx - 71, 84 + bBob, 3, 2);
+      rect(ctx, '#b8a89c', fx - 57, 98 - bBob, 1, 20);
+      rect(ctx, '#ffe08a', fx - 62, 88 - bBob, 10, 10); rect(ctx, '#ffffff88', fx - 60, 90 - bBob, 3, 2);
+
+      // Bedside table with tulips
+      rect(ctx, ink, fx - 80, 132, 26, 38);
+      rect(ctx, '#e6dcd1', fx - 78, 134, 22, 34);
+      rect(ctx, '#79bfa8', fx - 72, 120, 10, 12);
+      rect(ctx, '#ff8ea6', fx - 75, 113, 6, 6);
+      rect(ctx, '#ffe285', fx - 69, 111, 6, 6);
+      rect(ctx, '#ffadc4', fx - 64, 114, 5, 5);
+
+      // Hospital bed with smiling Mom propped on pillows
+      rect(ctx, ink, fx - 48, 116, 64, 54);
+      rect(ctx, '#9ab2bd', fx - 48, 112, 6, 58);
+      rect(ctx, '#d4dce0', fx - 42, 120, 56, 46);
+      rect(ctx, '#ffffff', fx - 40, 120, 22, 18);
+      rect(ctx, '#f0a6b4', fx - 34, 134, 22, 18);
+      charHead(ctx, fx - 26, 126, { hair: '#2e2638', hairHi: '#524461', longHair: true, happy: true, blush: true, scale: .95 });
+      rect(ctx, inner ? '#ffdcb8' : '#c9d4d0', fx - 22, 144, 36, 18);
+
+      // Proud Dad gently rocking baby slightly closer to Mom as orb glides!
+      const rockX = Math.round(Math.sin(seconds * 2.1) * 1.5 - act * 3);
+      standingChar(ctx, fx + 24 + rockX, 174, {
+        scale: 1, dir: -1, top: '#5894a6', topHi: '#85c2cf', pants: '#455770',
+        hair: '#202b3d', hairHi: '#425673', holdBaby: true, happy: true, seconds
+      });
+      babyBundle(ctx, fx + 8 + rockX, 140, inner ? '#ffe194' : '#f0d2a8', '#fff8de', seconds);
+
+      if (inner) {
+        const sy = Math.round(98 - act * 6 + Math.sin(seconds * 2.2) * 2.5);
+        rect(ctx, '#ffe182', fx + 2, sy, 14, 14);
+        rect(ctx, '#fff7c7', fx + 5, sy + 3, 8, 8);
+        rect(emit, '#ffd778', fx, sy - 2, 18, 18);
+        for (const [dx, dy] of [[-12,6],[24,6],[6,-10],[6,22],[-8,-6],[20,-6]]) {
+          spark(ctx, fx + 2 + dx, sy + dy, 2, '#ffebb0', emit);
+        }
+        const hbx = fx - 42;
+        poly(ctx, '#ff9eb8', [hbx, 98, hbx+10, 98, hbx+14, 90, hbx+18, 104, hbx+22, 94, hbx+26, 98, hbx+36, 98, hbx+36, 100, hbx+25, 100, hbx+22, 97, hbx+18, 107, hbx+14, 93, hbx+10, 100, hbx, 100]);
+        butterfly(ctx, emit, fx + 44 + Math.sin(seconds * 2.1) * 3, 88 + Math.sin(seconds * 2.6) * 3, seconds, false);
+      }
+    }
+
+    /* ---------- SCENE 9: 38岁 育儿 (cx = 449) ---------- */
+    function sceneFamily(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .44);
+      const act = Math.max(0, Math.min(1, d / 38.8));
+      const fx = Math.round(cx + d * .82);
+
+      grad(ctx, 0, 0, W, 149, inner ? '#7d4d3e' : '#5e4742', inner ? '#573633' : '#433434');
+      rect(ctx, '#332222', 0, 0, W, 16);
+      // Warm wainscoting wood wall trim
+      rect(ctx, '#3d2825', 0, 118, W, 31);
+      rect(ctx, '#ffffff14', 0, 118, W, 2);
+
+      // Warm pendant dining lamp swaying gently right above family table (fx)
+      const lampSway = Math.round(Math.sin(seconds * 1.4) * 1.5);
+      rect(ctx, '#3d2c2b', fx + lampSway, 16, 2, 34);
+      poly(ctx, '#d98e59', [fx - 18 + lampSway, 56, fx + 18 + lampSway, 56, fx + 10 + lampSway, 46, fx - 10 + lampSway, 46]);
+      poly(ctx, inner ? '#ffe19442' : '#ffe19422', [fx - 16 + lampSway, 56, fx + 16 + lampSway, 56, fx + 78, 148, fx - 78, 148]);
+      if (inner) rect(emit, '#ffe08a', fx - 12 + lampSway, 54, 24, 6);
+
+      // Evening window parallaxing on left
+      const winX = 74 - px;
+      windowBox(ctx, winX, 38, 200, 86, '#362528', '#75534e', inner ? '#4c3463' : '#322b42', inner ? '#a85e68' : '#634852');
+      skyline(ctx, winX, 68, 200, 56, 8, true, ['#292038', '#1c172b'], ['#ffd88a', '#ffa89e']);
+
+      // Wall gallery of 3 animated child crayon drawings coming alive sequentially!
+      for (let i = 0; i < 3; i++) {
+        const dx = fx - 44 + i * 32;
+        const dy = 70 + (i % 2) * 4;
+        const alive = inner && act >= i * .22;
+        rect(ctx, '#47302c', dx - 1, dy - 1, 24, 20);
+        rect(ctx, '#f7f0e2', dx, dy, 22, 18);
+        if (i === 0) {
+          const sr = alive ? Math.round(Math.sin(seconds * 5)) : 0;
+          rect(ctx, alive ? '#ff9947' : '#d6824d', dx + 7, dy + 5 + sr, 8, 8);
+          if (alive) rect(emit, '#ffbe6b', dx + 7, dy + 5 + sr, 8, 8);
+        } else if (i === 1) {
+          const hop = alive ? Math.round(Math.abs(Math.sin(seconds * 6)) * -2) : 0;
+          rect(ctx, '#5496b8', dx + 4, dy + 6, 3, 9);
+          rect(ctx, '#e36b88', dx + 15, dy + 6, 3, 9);
+          rect(ctx, '#f0a64d', dx + 10, dy + 9 + hop, 3, 6);
+          if (alive) rect(emit, '#ffd28a', dx + 4, dy + 6, 14, 9);
+        } else {
+          poly(ctx, '#e06055', [dx + 4, dy + 9, dx + 11, dy + 3, dx + 18, dy + 9]);
+          rect(ctx, '#73b8a2', dx + 6, dy + 9, 10, 7);
+          if (alive) {
+            rect(ctx, '#fff09c', dx + 9, dy + 11, 4, 4);
+            rect(emit, '#ffe694', dx + 8, dy + 10, 6, 6);
+          }
+        }
+      }
+
+      floor(ctx, inner ? '#472c26' : '#382928', '#1c0f0c2e', '#2e1d1b');
+      plant(ctx, 616 - px, 152, '#c47b59', '#619e7e', '#41735c', 1);
+
+      // Family of three celebrating around the table at fx!
+      standingChar(ctx, fx - 44, 173, { scale: .98, dir: 1, top: '#4e8a94', topHi: '#78b8bf', pants: '#425269', happy: true, seconds });
+      standingChar(ctx, fx + 44, 173, { scale: .94, dir: -1, top: '#d97a82', topHi: '#f0a3a8', pants: '#4f556e', ponytail: true, happy: true, seconds });
+      rect(ctx, '#855a44', fx - 8, 152, 16, 20);
+      standingChar(ctx, fx, 156, { scale: .76, dir: 1, top: '#f5b856', topHi: '#ffe08a', pants: '#4a6b94', happy: true, raiseArms: inner, seconds });
+
+      // Family dining table with steaming bowls + 2-tier frosted birthday cake!
+      rect(ctx, ink, fx - 35, 144, 70, 7);
+      rect(ctx, '#b87d56', fx - 33, 145, 66, 5);
+      rect(ctx, ink, fx - 29, 151, 4, 23);
+      rect(ctx, ink, fx + 25, 151, 4, 23);
+      rect(ctx, '#f2e8dc', fx - 30, 138, 15, 6); rect(ctx, '#80bf8b', fx - 28, 136, 11, 3);
+      rect(ctx, '#f2e8dc', fx + 15, 138, 15, 6); rect(ctx, '#e89668', fx + 17, 136, 11, 3);
+      // 2-tier cake & 3 dancing candle flames
+      rect(ctx, '#fff0e6', fx - 10, 135, 20, 9);
+      rect(ctx, '#ff9cb5', fx - 10, 135, 20, 3);
+      rect(ctx, '#fff5ed', fx - 7, 130, 14, 5);
+      rect(ctx, '#ffd27a', fx - 7, 130, 14, 2);
+      for (const kx of [-4, 0, 4]) {
+        rect(ctx, '#7ce8d6', fx + kx - 1, 125, 2, 5);
+        const fl = Math.sin(seconds * 13 + kx) > 0 ? '#fff5b0' : '#ffbd59';
+        rect(ctx, fl, fx + kx - 1, 121, 2, 4);
+        if (inner) rect(emit, '#ffe07d', fx + kx - 2, 120, 4, 6);
+      }
+
+      if (inner) {
+        for (let i = 0; i < 6; i++) {
+          const rx = fx - 44 + i * 18 + Math.sin(seconds * 2.4 + i) * 5;
+          const ry = 114 - ((seconds * 11 + i * 15) % 44);
+          spark(ctx, rx, ry, 1, i % 2 ? '#ffe894' : '#ffb8cc', emit);
+        }
+        butterfly(ctx, emit, fx + 26 + Math.sin(seconds * 2) * 3, 94 + Math.sin(seconds * 2.7) * 3, seconds, false);
+      }
+    }
+
+    /* ---------- SCENE 10: 45岁 中年 (cx = 488) ---------- */
+    function sceneMidlife(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .52);
+      const act = Math.max(0, Math.min(1, d / 38.8));
+      const fx = Math.round(cx + d * .84);
+
+      grad(ctx, 0, 0, W, 149, inner ? '#1b313a' : '#1e252e', inner ? '#15252e' : '#181e26');
+      rect(ctx, '#11171f', 0, 0, W, 18);
+      for (const baseLx of [70, 230, 390, 570]) {
+        const lx = baseLx - Math.round(px * .55);
+        rect(ctx, '#2b3945', lx, 16, 62, 5);
+        rect(ctx, inner ? '#a8f2e0' : '#96adb5', lx + 4, 18, 54, 2);
+        if (inner) rect(emit, '#7ae8d4', lx + 6, 18, 50, 3);
+      }
+      // Garage concrete pillars & EXIT sign parallaxing smoothly
+      for (const basePx of [92, 278, 634]) {
+        const gx = basePx - px;
+        rect(ctx, '#2b3642', gx, 18, 28, 132);
+        rect(ctx, '#384654', gx + 2, 18, 8, 132);
+        for (let sy = 114; sy < 142; sy += 6) {
+          rect(ctx, sy % 12 === 0 ? '#d9b54e' : '#222830', gx, sy, 28, 3);
+        }
+      }
+      const exX = 164 - px;
+      rect(ctx, '#1b4a3e', exX, 34, 38, 14);
+      write(ctx, 'EXIT', exX + 5, 37, 2, inner ? '#8cffd8' : '#7ac2ad');
+      if (inner) rect(emit, '#6ef0c4', exX + 2, 36, 34, 10);
+
+      // Gentle breathing healing aurora drifting over car roof inside lens
+      if (inner) {
+        for (let i = 0; i < 16; i++) {
+          const ax = fx - 80 + i * 10;
+          const ay = 52 + Math.sin(seconds * 1.4 + i * .45 + d * .05) * 9;
+          const ah = 24 + Math.cos(seconds * 1.1 + i * .6) * 8;
+          rect(ctx, i % 2 ? '#6cf0d836' : '#8cb8ff30', ax, ay, 10, ah);
+          rect(emit, i % 2 ? '#59dbc4' : '#7aa6f0', ax, ay + 4, 8, 4);
+        }
+      }
+
+      floor(ctx, inner ? '#1b2833' : '#1b2029', '#0a0f1644', '#131921');
+      poly(ctx, '#ffffff28', [fx - 82, 150, fx - 78, 150, fx - 98, 200, fx - 104, 200]);
+      poly(ctx, '#ffffff28', [fx + 78, 150, fx + 82, 150, fx + 104, 200, fx + 98, 200]);
+
+      // Detailed side-cutaway of parked family sedan centered at fx!
+      poly(ctx, ink, [fx - 72, 166, fx - 72, 134, fx - 50, 128, fx - 32, 98, fx + 30, 98, fx + 52, 126, fx + 76, 132, fx + 76, 166]);
+      poly(ctx, inner ? '#334d5e' : '#313d4a', [fx - 69, 163, fx - 69, 136, fx - 49, 130, fx - 31, 101, fx + 29, 101, fx + 50, 128, fx + 73, 134, fx + 73, 163]);
+      rect(ctx, '#4f6d80', fx - 54, 132, 108, 2); // sleek body trim line
+      rect(ctx, inner ? '#ffe49c' : '#c9ba8e', fx + 68, 137, 6, 8);
+      rect(ctx, '#c94854', fx - 70, 139, 5, 8);
+      // Round pixel car wheels
+      for (const wx of [fx - 44, fx + 46]) {
+        poly(ctx, '#141922', [wx - 8, 152, wx + 8, 152, wx + 13, 157, wx + 13, 170, wx + 8, 175, wx - 8, 175, wx - 13, 170, wx - 13, 157]);
+        rect(ctx, '#6b7b8a', wx - 7, 158, 14, 12);
+        rect(ctx, '#a6b7c4', wx - 3, 162, 6, 4);
+      }
+      poly(ctx, '#1b2633', [fx - 38, 132, fx - 26, 105, fx + 26, 105, fx + 44, 132]);
+      rect(ctx, '#5c6d7d', fx + 14, 107, 8, 3); // rearview mirror
+      poly(ctx, '#2b3847', [fx - 25, 138, fx - 21, 114, fx - 12, 114, fx - 14, 138]);
+      poly(ctx, '#222e3d', [fx + 22, 136, fx + 46, 136, fx + 42, 124, fx + 26, 126]);
+      rect(ctx, inner ? '#7df5de' : '#6596a3', fx + 29, 127, 10, 4);
+      if (inner) rect(emit, '#6ff2d8', fx + 29, 127, 10, 4);
+      poly(ctx, '#5e6f80', [fx + 24, 130, fx + 16, 118, fx + 19, 116, fx + 27, 128]);
+
+      // 45yo Driver resting peacefully, smiling gently once battery recharges!
+      const breath = Math.sin(seconds * 1.9) * .8;
+      poly(ctx, ink, [fx - 14, 128 + breath, fx + 4, 128 + breath, fx + 8, 144, fx - 14, 144]);
+      poly(ctx, '#cad8e0', [fx - 12, 130 + breath, fx + 2, 130 + breath, fx + 5, 143, fx - 12, 143]);
+      rect(ctx, '#5c6e85', fx - 2, 132 + breath, 4, 10); // loosened necktie
+      charHead(ctx, fx - 7, 120 + breath, { hair: '#253145', hairHi: '#42526b', grayTemples: true, closed: act < .75, happy: act >= .75 });
+      poly(ctx, '#cad8e0', [fx - 2, 133, fx + 16, 124, fx + 16, 128, fx - 1, 137]);
+      rect(ctx, skinLt, fx + 13, 123, 5, 4);
+
+      if (inner) {
+        const bx = fx - 14, by = 82;
+        rect(ctx, '#1b363d', bx - 2, by - 2, 30, 11);
+        rect(ctx, '#8ef5d8', bx, by, 26, 7);
+        rect(ctx, '#152b32', bx + 1, by + 1, 24, 5);
+        rect(ctx, '#8ef5d8', bx + 26, by + 2, 3, 3);
+        // Battery charges smoothly from 1 to 5 bars with orb progress + gentle pulse!
+        const bars = Math.min(5, Math.max(1, Math.round(1 + act * 4)));
+        for (let b = 0; b < bars; b++) {
+          rect(ctx, b >= 3 ? '#c6ff9c' : '#7cf5d6', bx + 2 + b * 4.5, by + 2, 3.5, 3);
+          rect(emit, '#8cf5d8', bx + 2 + b * 4.5, by + 2, 3.5, 3);
+        }
+        rect(ctx, '#ffcaa6', fx + 30, 110, 14, 10);
+        pixelHeart(ctx, emit, fx + 37, 115, 1, '#ff6b84');
+        butterfly(ctx, emit, fx - 34 + Math.sin(seconds * 1.8) * 3, 86 + Math.sin(seconds * 2.4) * 3, seconds, false);
+      }
+    }
+
+    /* ---------- SCENE 11: 55岁 送娃 (cx = 526) ---------- */
+    function sceneFarewell(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .46);
+      const act = Math.max(0, Math.min(1, d / 38.8));
+      const fx = Math.round(cx + d * .74);
+
+      grad(ctx, 0, 0, W, 150, inner ? '#9c424c' : '#6e474e', inner ? '#ffbe7d' : '#c99375');
+      clouds(ctx, 20 - px * .3, 20, 640, seconds, inner ? '#ffd9a888' : '#d6b19a55');
+      skyline(ctx, 0, 74, W, 62, 11, false, [inner ? '#6b3847' : '#523d46', inner ? '#452838' : '#3a2d36'], ['#ffcf8a']);
+      rect(ctx, inner ? '#382430' : '#312730', 0, 134, W, 16);
+      rect(ctx, '#6b535e', 0, 134, W, 2);
+
+      // Station canopy roof & pillars parallaxing
+      rect(ctx, '#2f2533', 0, 16, W, 14);
+      rect(ctx, '#544252', 0, 28, W, 3);
+      for (const basePx of [120, 340, 560]) rect(ctx, '#3a2e3d', basePx - px, 30, 8, 120);
+      rect(ctx, '#262336', fx - 64, 42, 42, 16);
+      write(ctx, 'G55', fx - 58, 46, 2, inner ? '#ffe494' : '#d6c5a3');
+
+      // High-speed train truly gliding forward as the glass orb sweeps right!
+      const tx = fx + 8 + Math.round(act * 18 + Math.sin(seconds * 1.4) * 1.5);
+      poly(ctx, ink, [tx, 146, tx + 16, 104, tx + 42, 92, W + 40, 92, W + 40, 152, tx, 152]);
+      poly(ctx, '#e8eef2', [tx + 3, 144, tx + 18, 106, tx + 43, 95, W + 40, 95, W + 40, 148, tx + 3, 148]);
+      rect(ctx, inner ? '#fff1a8' : '#d6c89a', tx + 4, 138, 7, 4); // train headlight
+      if (inner) rect(emit, '#ffe594', tx + 3, 137, 9, 6);
+      rect(ctx, inner ? '#4898c9' : '#4f7a99', tx + 8, 130, W + 40 - tx, 7);
+      for (let wx = tx + 36; wx < W + 20; wx += 44) {
+        rect(ctx, '#28364a', wx, 104, 30, 19);
+        rect(ctx, inner ? '#ffe29c88' : '#b8c4c966', wx + 2, 106, 26, 15);
+      }
+      // Grown child smiling & waving from the departing train window
+      const childX = tx + 51;
+      charHead(ctx, childX, 114, { faceDir: -1, hair: '#212b3d', hairHi: '#425673', happy: true, scale: .75 });
+      const cw = Math.sin(seconds * 6.5) * 2;
+      rect(ctx, skinLt, childX - 10, 114 + cw, 4, 4);
+
+      floor(ctx, inner ? '#422c36' : '#382f38', '#140c1430', '#2b1d26');
+      rect(ctx, inner ? '#ffd46b' : '#bfa663', 0, 154, W, 3);
+
+      // Graying 55yo Parents waving warmly on the sunset platform!
+      standingChar(ctx, fx - 22, 174, {
+        scale: 1, dir: 1, top: '#785a56', topHi: '#a37e75', pants: '#3e4659',
+        hair: '#4f5766', hairHi: '#9ea8b8', grayTemples: true, waveArm: true, happy: true, seconds
+      });
+      standingChar(ctx, fx - 48, 173, {
+        scale: .94, dir: 1, top: '#b86c6e', topHi: '#de9594', pants: '#494e63',
+        hair: '#525563', hairHi: '#a4abb8', bun: true, waveArm: true, happy: true, seconds: seconds + .6
+      });
+
+      if (inner) {
+        for (let i = 0; i < 4; i++) {
+          const wy = 110 + i * 11;
+          const wx = fx - 4 + ((seconds * 28 + i * 18) % 58);
+          rect(ctx, '#ffcb8099', wx, wy, 18, 2);
+          rect(emit, '#ffbe6b', wx, wy, 14, 2);
+        }
+        paperPlane(ctx, emit, fx + 14 + Math.round(act * 14) + Math.sin(seconds * 2) * 4, 68 + Math.cos(seconds * 2.4) * 3, true, true, seconds);
+        butterfly(ctx, emit, fx - 2 + Math.round(act * 8) + Math.sin(seconds * 2.2) * 4, 92 + Math.sin(seconds * 2.8) * 3, seconds, false);
+      }
+    }
+
+    /* ---------- SCENE 12: 68岁 退休 (cx = 565) ---------- */
+    function sceneRetire(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .44);
+      const act = Math.max(0, Math.min(1, d / 38.8));
+      const fx = Math.round(cx + d * .82);
+
+      grad(ctx, 0, 0, W, 150, inner ? '#6eb8b5' : '#7b999c', inner ? '#ffe8a8' : '#e0d1b0');
+      rect(ctx, inner ? '#fff7c4' : '#f2e4bd', 180 - px * .3, 26, 30, 30);
+      clouds(ctx, 20 - px * .3, 22, 640, seconds, '#ffffffbb');
+      rect(ctx, inner ? '#4c8069' : '#4e6961', 0, 128, W, 22);
+      for (let tx = 20 - (px % 74); tx < W + 74; tx += 74) {
+        poly(ctx, inner ? '#579c7e' : '#5d7c72', [tx - 28, 136, tx - 14, 88, tx + 22, 86, tx + 38, 136]);
+        poly(ctx, inner ? '#84c99b' : '#769688', [tx - 16, 120, tx - 6, 94, tx + 16, 94, tx + 24, 118]);
+      }
+      // Balcony wrought-iron railing & parallax slats
+      rect(ctx, '#544a42', 0, 102, W, 5);
+      for (let rx = -(px % 18); rx < W; rx += 18) rect(ctx, '#544a42', rx, 107, 2, 42);
+      floor(ctx, inner ? '#695340' : '#574a40', '#24191026', '#45362c');
+      for (let i = 0; i < 3; i++) {
+        poly(ctx, inner ? '#ffe89c36' : '#ffe4ad1e', 140 + i * 190 - px, 20, 200 + i * 190 - px, 20, 90 + i * 190 - px, 200, 20 + i * 190 - px, 200);
+      }
+      plant(ctx, fx - 64, 152, '#c97c59', '#5ea680', '#3f785c', 1, inner, inner ? emit : null);
+      plant(ctx, fx + 68, 152, '#b87654', '#5ea680', '#3f785c', .95, inner, inner ? emit : null);
+      plant(ctx, 240 - px, 150, '#b5785c', '#5a9978', '#3e6e56', 1.05, inner, inner ? emit : null);
+
+      // Two side-by-side rattan armchairs with silver-haired elderly couple tracking fx!
+      for (const chairX of [fx - 26, fx + 26]) {
+        rect(ctx, ink, chairX - 15, 130, 30, 38);
+        rect(ctx, '#ba8c5d', chairX - 13, 132, 26, 32);
+        rect(ctx, '#e0b684', chairX - 11, 134, 22, 4);
+        rect(ctx, '#8f643e', chairX - 13, 162, 4, 10);
+        rect(ctx, '#8f643e', chairX + 9, 162, 4, 10);
+      }
+      // Grandpa & Grandma sipping warm tea!
+      const sip = Math.round(Math.max(0, Math.sin(seconds * 1.8)) * 2);
+      rect(ctx, '#6d8a7e', fx - 35, 136, 18, 18);
+      rect(ctx, '#4f5d6b', fx - 34, 152, 16, 14);
+      rect(ctx, '#f2e8dc', fx - 16, 139 - sip, 5, 5); // teacup
+      charHead(ctx, fx - 26, 126, { hair: '#d2dae3', hairHi: '#ffffff', happy: true, glasses: true, faceDir: 1 });
+
+      rect(ctx, '#c97e8c', fx + 17, 136, 18, 18);
+      rect(ctx, '#585469', fx + 18, 152, 16, 14);
+      rect(ctx, '#f2e8dc', fx + 11, 139 - (2 - sip), 5, 5);
+      charHead(ctx, fx + 26, 126, { hair: '#d2dae3', hairHi: '#ffffff', bun: true, happy: true, faceDir: -1 });
+
+      // Tea table + steaming teapot + vintage wooden radio with music notes!
+      rect(ctx, ink, fx - 14, 146, 28, 22);
+      rect(ctx, '#ad7d51', fx - 12, 148, 24, 18);
+      rect(ctx, '#8c4b42', fx - 5, 139, 10, 8);
+      rect(ctx, '#d9a482', fx - 3, 137, 6, 2);
+      for (let i = 0; i < 3; i++) {
+        const sy = 134 - ((seconds * 6 + i * 5) % 14);
+        rect(ctx, inner ? '#fff2c4cc' : '#f0e8d877', fx - 2 + i * 2 + Math.sin(seconds * 2 + i), sy, 2, 3);
+      }
+      rect(ctx, '#6e4938', fx - 52, 140, 16, 12);
+      rect(ctx, '#e6cf9e', fx - 50, 142, 8, 8);
+      rect(ctx, inner ? '#ffe082' : '#382a24', fx - 40, 143, 2, 2);
+      rect(ctx, '#382a24', fx - 40, 147, 2, 2);
+      if (inner) {
+        const ny = 132 - ((seconds * 9) % 18);
+        rect(ctx, '#ffe89c', fx - 46 + Math.sin(seconds * 3) * 2, ny, 3, 3);
+        rect(ctx, '#ffe89c', fx - 44 + Math.sin(seconds * 3) * 2, ny - 4, 1, 5);
+      }
+
+      // Curled-up sleeping orange tabby cat with gently swishing tail!
+      const catBreath = Math.sin(seconds * 2.3) * .6;
+      const tailSwish = Math.round(Math.sin(seconds * 2.6) * 2);
+      poly(ctx, ink, [fx - 10, 171, fx - 8, 163 - catBreath, fx + 8, 163 - catBreath, fx + 11, 171]);
+      poly(ctx, '#eb954b', [fx - 8, 170, fx - 6, 164 - catBreath, fx + 6, 164 - catBreath, fx + 9, 170]);
+      rect(ctx, '#ffd296', fx - 4, 166 - catBreath, 8, 3);
+      rect(ctx, '#eb954b', fx - 7, 161 - catBreath, 3, 3);
+      rect(ctx, '#eb954b', fx - 2, 161 - catBreath, 3, 3);
+      rect(ctx, '#eb954b', fx + 9, 167 + tailSwish, 5, 2); // swishing tail
+
+      // 3-frame memory filmstrip lighting up sequentially with orb progress!
+      if (inner) {
+        const fy = 82 + Math.sin(seconds * 1.8) * 3;
+        rect(ctx, '#382c42cc', fx - 32, fy, 64, 20);
+        rect(ctx, '#ffe49c', fx - 32, fy, 64, 2);
+        rect(ctx, '#ffe49c', fx - 32, fy + 18, 64, 2);
+        pixelHeart(ctx, emit, fx - 20, fy + 10, 1.3, '#ff8eb0');
+        rect(ctx, act >= .2 ? '#ffe07d' : '#a89668', fx - 3, fy + 7, 7, 7);
+        if (act >= .2) rect(emit, '#ffe07d', fx - 3, fy + 7, 7, 7);
+        poly(ctx, act >= .45 ? '#8ef5d8' : '#658f86', [fx + 14, fy + 11, fx + 20, fy + 5, fx + 26, fy + 11]);
+        rect(ctx, '#ffd296', fx + 16, fy + 11, 8, 5);
+        butterfly(ctx, emit, fx + 40 + Math.sin(seconds * 1.8) * 3, 98 + Math.sin(seconds * 2.4) * 3, seconds, false);
+      }
+    }
+
+    /* ---------- SCENE 13: 80岁 晚年 (cx = 604) ---------- */
+    function sceneStarlight(ctx, emit, cx, lensX, seconds, inner) {
+      const d = Math.max(-46, Math.min(46, lensX - cx));
+      const px = Math.round(d * .38);
+      const fx = Math.round(cx + d * .82);
+
+      grad(ctx, 0, 0, W, 149, inner ? '#1b2345' : '#1b2233', inner ? '#161d38' : '#161b29');
+      rect(ctx, '#0f1424', 0, 0, W, 16);
+      const winX = 56 - px;
+      windowBox(ctx, winX, 30, 392, 98, '#13192b', '#38466b', inner ? '#131d47' : '#141a30', inner ? '#293a6e' : '#242e47');
+      stars(ctx, inner ? emit : null, winX + 4, 34, 384, 58, seconds, inner ? '#e0eaff' : '#b2bdd6', 34);
+      // Luminous crescent moon & soft window curtains
+      poly(ctx, inner ? '#fff1b3' : '#d6cfad', [winX + 92, 46, winX + 102, 42, winX + 107, 44, winX + 99, 52, winX + 100, 62, winX + 108, 67, winX + 100, 71, winX + 90, 65, winX + 88, 54]);
+      if (inner) rect(emit, '#ffeaa0', winX + 90, 46, 14, 22);
+      skyline(ctx, winX, 86, 392, 42, 13, true, ['#151c36', '#0e1326'], ['#ffdca0', '#a8c8ff']);
+      for (const wx of [winX + 130, winX + 260]) rect(ctx, '#13192b', wx, 30, 4, 98);
+      const cSway = Math.round(Math.sin(seconds * 1.4) * 2);
+      poly(ctx, '#2b365999', [winX, 30, winX + 26, 30, winX + 20 + cSway, 128, winX, 128]);
+      poly(ctx, '#2b365999', [winX + 366, 30, winX + 392, 30, winX + 392, 128, winX + 372 - cSway, 128]);
+
+      floor(ctx, inner ? '#141b33' : '#151926', '#090c1738', '#0e1324');
+
+      // Nightstand with warm amber lamp & framed family photo tracking fx!
+      rect(ctx, ink, fx - 64, 134, 32, 36);
+      rect(ctx, '#3c4259', fx - 62, 136, 28, 32);
+      rect(ctx, '#997c6b', fx - 57, 128, 8, 6);
+      poly(ctx, inner ? '#ffe19c' : '#c9b48a', [fx - 60, 128, fx - 46, 128, fx - 49, 118, fx - 57, 118]);
+      if (inner) rect(emit, '#ffda85', fx - 58, 120, 10, 8);
+      rect(ctx, '#d4b483', fx - 42, 122, 11, 12);
+      rect(ctx, '#6e84a3', fx - 40, 124, 7, 8);
+      rect(ctx, '#ffd894', fx - 38, 127, 3, 3);
+
+      // Gently rocking wooden chair + 80yo silver-haired elder at fx!
+      const rock = Math.sin(seconds * 1.1) * .04;
+      ctx.save();
+      ctx.translate(fx, 166);
+      ctx.rotate(rock);
+      poly(ctx, ink, [-24, 6, 0, 10, 24, 6, 22, 2, 0, 6, -22, 2]);
+      poly(ctx, '#8c6046', [-22, 5, 0, 9, 22, 5, 20, 3, 0, 7, -20, 3]);
+      rect(ctx, '#734d38', -14, -14, 4, 20);
+      rect(ctx, '#734d38', 10, -14, 4, 20);
+      rect(ctx, '#8c6046', -18, -48, 6, 36);
+      rect(ctx, '#a67456', -18, -16, 34, 5);
+      poly(ctx, ink, [-14, -36, 8, -36, 16, -12, -14, -12]);
+      poly(ctx, '#586d8c', [-12, -34, 6, -34, 14, -14, -12, -14]);
+      // Cozy knitted patchwork blanket
+      poly(ctx, ink, [-10, -24, 16, -22, 20, -4, -10, -6]);
+      poly(ctx, inner ? '#8578ba' : '#585c78', [-8, -22, 14, -20, 18, -6, -8, -8]);
+      rect(ctx, inner ? '#b8a8eb' : '#7c82a3', -6, -20, 18, 3);
+      rect(ctx, '#ffe2a677', -6, -12, 20, 2);
+      charHead(ctx, -4, -44, { hair: '#e4eaf2', hairHi: '#ffffff', closed: true, happy: true, blush: true, faceDir: 1 });
+      ctx.restore();
+
+      if (inner) {
+        // Shimmering river of 18 multicolored memory stars spiraling up from all prior chapters!
+        for (let i = 0; i < 18; i++) {
+          const lift = (seconds * 11.5 + i * 10) % 134;
+          const sx = fx - 46 + ((i * 23) % 94) + Math.sin(seconds * 1.5 + i) * 7;
+          const sy = 158 - lift;
+          const col = ['#ffb8c8', '#ffd882', '#82f5d8', '#a6ccff', '#d6b4ff'][i % 5];
+          spark(ctx, sx, sy, i % 4 === 0 ? 2 : 1, col, emit);
+        }
+        const bx = fx - 18 + Math.sin(seconds * 1.6) * 14;
+        const by = 80 + Math.cos(seconds * 1.9) * 6;
+        butterfly(ctx, emit, bx, by, seconds, true);
+      }
+    }
+
+    // Subtle ambient sparkles tracking right inside the live glass orb!
+    function ambientSparks(ctx, emit, scene, seconds, anchorX) {
+      const warm = scene === 0 || scene === 1 || scene === 6 || scene === 7 || scene === 8 || scene === 9 || scene === 11 || scene === 12;
+      for (let i = 0; i < 6; i++) {
+        const ang = seconds * (.65 + (i % 3) * .22) + i * 1.5;
+        const px = anchorX + Math.sin(ang) * (32 + (i % 3) * 18);
+        const py = 154 - ((seconds * (6 + (i % 3) * 2.2) + i * 23) % 118);
+        const col = warm ? (i % 2 ? '#ffe8a8' : '#ffd1c2') : (i % 2 ? '#b8f7e4' : '#d6c4ff');
+        if (Math.sin(seconds * 3.4 + i * 1.9) > .45) {
+          spark(ctx, px, py, 1, col, emit);
+        } else {
+          rect(ctx, col + '88', px, py, 1, 1);
+        }
+      }
+    }
+
+    const painters = [
+      sceneBirth, sceneChildhood, sceneJuniorHigh, sceneGaokao,
+      sceneGraduation, sceneHustle, sceneRomance, sceneWedding, sceneNewborn,
+      sceneFamily, sceneMidlife, sceneFarewell, sceneRetire, sceneStarlight
+    ];
+
+    return function render(ctx, emit, sceneIndex, seconds, inner, lensX) {
+      const ep = episodes[sceneIndex];
+      const lx = typeof lensX === "number" ? lensX : ep.x;
+      painters[sceneIndex](ctx, inner ? emit : null, ep.x, lx, seconds, inner);
+      if (inner) ambientSparks(ctx, emit, sceneIndex, seconds, lx);
+    };
+  })();
+
+  /* ================================================================
+     ORIGINAL CINEMATIC LIFE-STAGE SOUNDTRACK (C MAJOR / A MINOR ARC)
+     Studio-Ghibli / Joe-Hisaishi inspired 8-bar emotional score
+     ================================================================ */
+  const LIFE_SCORE = {
+    stepSeconds: 60 / 82 / 4, // tender 82 BPM sixteenth-note pulse
+    swing: .006,
+    // 8-bar heartfelt Canon/Ghibli life progression: Cmaj7 -> G/B -> Am7 -> Em7 -> Fmaj7 -> C/E -> Dm9 -> G7sus4
+    chords: [
+      { bass: 48, keys: [60, 64, 67, 71], melody: [72, 74, 76, 79, 81, 83, 84, 86] }, // Cmaj7
+      { bass: 47, keys: [59, 62, 67, 71], melody: [71, 74, 76, 79, 81, 83, 86, 88] }, // G/B
+      { bass: 45, keys: [57, 60, 64, 67], melody: [69, 72, 74, 76, 79, 81, 84, 86] }, // Am7
+      { bass: 40, keys: [55, 59, 64, 67], melody: [67, 71, 72, 74, 76, 79, 83, 84] }, // Em7
+      { bass: 41, keys: [57, 60, 64, 65], melody: [69, 72, 74, 76, 77, 81, 84, 86] }, // Fmaj7
+      { bass: 40, keys: [55, 60, 64, 67], melody: [72, 74, 76, 79, 81, 84, 86, 88] }, // C/E
+      { bass: 38, keys: [57, 60, 62, 64], melody: [69, 72, 74, 76, 77, 81, 83, 86] }, // Dm9
+      { bass: 43, keys: [55, 60, 62, 65], melody: [71, 72, 74, 77, 79, 81, 83, 86] }  // G7sus4
+    ],
+    // Expressive 64-step (4-bar) Phrase A + Phrase B alternating across the 8-bar emotional arc
+    phraseA: [
+      2,-1, 3,-1, 4,-1,-1, 3,  2,-1, 0,-1, 1,-1,-1,-1,
+      3,-1, 2,-1, 1,-1, 0,-1,  2,-1,-1,-1,-1,-1,-1,-1,
+      4,-1, 3,-1, 2,-1, 3,-1,  5,-1, 4,-1, 2,-1,-1,-1,
+      3,-1, 2,-1, 1,-1, 2,-1,  0,-1,-1,-1,-1,-1,-1,-1
+    ],
+    phraseB: [
+      6,-1, 5,-1, 4,-1,-1, 3,  4,-1, 2,-1, 3,-1,-1,-1,
+      5,-1, 4,-1, 3,-1, 2,-1,  4,-1,-1,-1,-1,-1,-1,-1,
+      6,-1, 5,-1, 4,-1, 6,-1,  7,-1, 5,-1, 4,-1,-1,-1,
+      4,-1, 3,-1, 2,-1, 1,-1,  2,-1,-1,-1,-1,-1,-1,-1
+    ],
+    layers: ['celesta', 'piano', 'guitar', 'chimes', 'strings', 'cello', 'brush', 'starPad'],
+    mixes: [
+      [1.00, .55, .10, .35, .15, .15, 0.00, .25], // 0: 0–7岁 童谣八音盒
+      [.20,  .68, .92, .12, .25, .48, .58,  .10], // 1: 14–22岁 盛夏吉他风
+      [.08,  .74, .45, 0.0, .32, .56, .64,  .22], // 2: 25岁 深夜城市灯
+      [.32,  .94, .36, .78, .68, .44, .18,  .36], // 3: 26–38岁 幸福暖钢琴
+      [.06,  .78, .12, .10, .96, .88, .08,  .52], // 4: 45–55岁 岁月大提琴
+      [.62,  .88, 0.0, .28, .48, .32, 0.00, .95]  // 5: 68–80岁 星河摇篮曲
+    ],
+    names: [
+      ['Cradle Celesta', '童谣八音盒'],
+      ['Summer Guitar',  '盛夏吉他风'],
+      ['City Lo-Fi',     '深夜城市灯'],
+      ['Warm Romance',   '幸福暖钢琴'],
+      ['Autumn Strings', '岁月大提琴'],
+      ['Starlight Piano','星河摇篮曲']
+    ]
+  };
+
+  class LifeAudio {
+    constructor() {
+      this.enabled = false;
+      this.context = null;
+      this.timer = null;
+      this.weights = [1, 0, 0, 0, 0, 0];
+      this.tick = 0;
+      this.origin = null;
+      this.lastMix = -1;
+      this.layerValues = Array(LIFE_SCORE.layers.length).fill(0);
+      [this.mode, this.modeChinese] = LIFE_SCORE.names[0];
+    }
+    async toggle() {
+      if (this.enabled) {
+        this.enabled = false;
+        this.context && this.ramp(this.mute.gain, 0, .055);
+        clearInterval(this.timer);
+        this.timer = null;
+        return false;
+      }
+      const AudioEngine = window.AudioContext || window.webkitAudioContext;
+      if (!AudioEngine) return false;
+      this.enabled = true;
+      try {
+        if (!this.context) this.createGraph(new AudioEngine());
+        if (this.context.state !== 'running') await this.context.resume();
+        if (!this.enabled) return false;
+        this.refreshMix(true);
+        this.ramp(this.mute.gain, .78, .08);
+        this.origin ??= this.context.currentTime + .07;
+        this.schedule();
+        this.timer ??= setInterval(() => this.schedule(), 24);
+        return true;
+      } catch {
+        this.enabled = false;
+        return false;
+      }
+    }
+    createGraph(context) {
+      this.context = context;
+      this.tone = this.filter('lowpass', 7800, .42);
+      this.mute = this.gain(0);
+      const limiter = context.createDynamicsCompressor();
+      limiter.threshold.value = -16; limiter.ratio.value = 3.2;
+      this.tone.connect(this.mute).connect(limiter).connect(context.destination);
+
+      // Lush warm concert-hall stereo reverb delay network
+      this.roomSend = this.gain(.34);
+      const d1 = context.createDelay(1), d2 = context.createDelay(1), d3 = context.createDelay(1);
+      d1.delayTime.value = .21; d2.delayTime.value = .34; d3.delayTime.value = .47;
+      const rL = this.filter('lowpass', 2400, .28), rR = this.filter('lowpass', 1950, .28);
+      this.roomSend.connect(d1); this.roomSend.connect(d2); this.roomSend.connect(d3);
+      d1.connect(rL); d2.connect(rR); d3.connect(rL);
+      rL.connect(this.gain(.32)).connect(d2);
+      rR.connect(this.gain(.28)).connect(d1);
+      this.outlet(rL, -.72, .42); this.outlet(rR, .72, .38);
+
+      const pans = [-.18, .05, .26, -.28, -.16, .14, 0, .08];
+      this.layers = Object.fromEntries(LIFE_SCORE.layers.map((name, i) => {
+        const g = this.gain(0);
+        this.outlet(g, pans[i]);
+        const send = { cello: .22, brush: .14, strings: .78, starPad: .86, celesta: .62 }[name] ?? .48;
+        g.connect(this.gain(send)).connect(this.roomSend);
+        return [name, g];
+      }));
+      this.effects = this.gain(.66);
+      this.effects.connect(this.tone);
+      this.effects.connect(this.roomSend);
+
+      this.noiseBuffer = context.createBuffer(1, Math.ceil(1.5 * context.sampleRate), context.sampleRate);
+      let seed = 91827;
+      const buf = this.noiseBuffer.getChannelData(0);
+      for (let i = 0; i < buf.length; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        buf[i] = seed / 2147483648 - 1;
+      }
+    }
+    gain(v) { const n = this.context.createGain(); n.gain.value = v; return n; }
+    filter(t, f, q) { const n = this.context.createBiquadFilter(); n.type = t; n.frequency.value = f; n.Q.value = q; return n; }
+    outlet(input, pan, vol = 1) {
+      const out = this.gain(vol);
+      if (this.context.createStereoPanner) {
+        const p = this.context.createStereoPanner(); p.pan.value = pan; input.connect(p).connect(out);
+      } else input.connect(out);
+      out.connect(this.tone);
+    }
+    ramp(param, val, sec) {
+      const now = this.context.currentTime;
+      if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(now);
+      else param.cancelScheduledValues(now);
+      param.setTargetAtTime(val, now, sec);
+    }
+    update(score, nextScore = score, blend = 0, wrap = 0) {
+      for (let i = 0; i < this.weights.length; i++) {
+        const from = Math.max(0, 1 - Math.abs(score - i));
+        const to = Math.max(0, 1 - Math.abs(nextScore - i));
+        this.weights[i] = (from * (1 - blend) + to * blend) * (1 - wrap) + (i === 0 ? wrap : 0);
+      }
+      const idx = this.weights.indexOf(Math.max(...this.weights));
+      [this.mode, this.modeChinese] = LIFE_SCORE.names[idx];
+      if (this.context && this.enabled) this.refreshMix();
+    }
+    refreshMix(force = false) {
+      const now = this.context.currentTime;
+      if (!force && now - this.lastMix < .04) return;
+      this.lastMix = now;
+      const blend = LIFE_SCORE.layers.map((_, ch) =>
+        this.weights.reduce((s, w, i) => s + LIFE_SCORE.mixes[i][ch] * w, 0)
+      );
+      LIFE_SCORE.layers.forEach((name, i) => {
+        const target = Math.max(0, blend[i]);
+        if (force || Math.abs(target - this.layerValues[i]) > .008) {
+          this.ramp(this.layers[name].gain, target, .36);
+          this.layerValues[i] = target;
+        }
+      });
+    }
+    schedule() {
+      if (!this.enabled || this.context.state !== 'running') return;
+      const now = this.context.currentTime;
+      const { stepSeconds, swing } = LIFE_SCORE;
+      this.tick = Math.max(this.tick, Math.floor((now - this.origin) / stepSeconds));
+      for (;;) {
+        const at = this.origin + this.tick * stepSeconds + (this.tick % 2) * swing;
+        if (at > now + .12) break;
+        if (at >= now + .004) this.playStep(this.tick, at);
+        this.tick++;
+      }
+    }
+    pitch(midi) { return 440 * 2 ** ((midi - 69) / 12); }
+    toneVoice(target, midi, at, dur, amp, partials, atk = .012) {
+      if (amp < .001) return;
+      const freq = this.pitch(midi);
+      for (const [shape, ratio, lvl, tail] of partials) {
+        const osc = this.context.createOscillator();
+        const env = this.context.createGain();
+        const end = at + Math.max(atk + .04, dur * tail);
+        osc.type = shape; osc.frequency.value = freq * ratio;
+        env.gain.setValueAtTime(.0001, at);
+        env.gain.exponentialRampToValueAtTime(Math.max(.0002, amp * lvl), at + atk);
+        env.gain.exponentialRampToValueAtTime(.0001, end);
+        osc.connect(env).connect(target);
+        osc.start(at); osc.stop(end + .015);
+      }
+    }
+    noise(target, at, dur, amp, freq, q = .9) {
+      if (amp < .001) return;
+      const src = this.context.createBufferSource();
+      src.buffer = this.noiseBuffer;
+      const band = this.filter('bandpass', freq, q);
+      const env = this.gain(.0001);
+      env.gain.setValueAtTime(.0001, at);
+      env.gain.exponentialRampToValueAtTime(amp, at + .006);
+      env.gain.exponentialRampToValueAtTime(.0001, at + dur);
+      src.connect(band).connect(env).connect(target);
+      src.start(at, (at % 1) * .4); src.stop(at + dur);
+    }
+    playStep(tick, at) {
+      const pos = tick % 16;
+      const bar = Math.floor(tick / 16) % LIFE_SCORE.chords.length;
+      const harmony = LIFE_SCORE.chords[bar];
+      const phrase = bar < 4 ? LIFE_SCORE.phraseA : LIFE_SCORE.phraseB;
+      const deg = phrase[tick % 64];
+      const live = i => this.layerValues[i] > .022;
+      const { celesta, piano, guitar, chimes, strings, cello, brush, starPad } = this.layers;
+
+      // 1. Singing Melody — Celesta music-box + Warm Felt Piano
+      if (deg >= 0) {
+        const note = harmony.melody[deg];
+        const acc = pos % 4 === 0 ? 1.08 : .84;
+        if (live(0)) {
+          this.toneVoice(celesta, note + 12, at, .95, .085 * acc,
+            [['sine', 1, 1, 1], ['sine', 2.002, .22, .45], ['sine', 4.01, .08, .22]], .006);
+        }
+        if (live(1)) {
+          this.toneVoice(piano, note, at, 1.05, .105 * acc,
+            [['triangle', 1, .75, .92], ['sine', 1, .65, 1.0], ['sine', 2, .24, .42]], .012);
+        }
+      }
+      // 2. Flowing Felt-Piano Left-Hand Broken Arpeggio (Ghibli accompaniment!)
+      if (live(1) && pos % 2 === 0) {
+        const arpOrder = [0, 1, 2, 3, 2, 1, 2, 3];
+        const chordNote = harmony.keys[arpOrder[(pos >> 1) % 8]];
+        const vel = pos === 0 ? .072 : .046;
+        this.toneVoice(piano, chordNote, at, .88, vel,
+          [['sine', 1, 1, 1], ['triangle', 2, .14, .40]], .016);
+      }
+      // 3. Acoustic Nylon Guitar Picking (Youth & Summer Chapters)
+      if (live(2) && [0, 2, 4, 6, 8, 10, 12, 14].includes(pos)) {
+        const gNote = harmony.keys[(pos >> 1) % harmony.keys.length] + (pos >= 8 ? 12 : 0);
+        this.toneVoice(guitar, gNote, at, .52, pos % 4 === 0 ? .092 : .064,
+          [['triangle', 1, 1, .88], ['sine', 2, .28, .38], ['sine', 3, .10, .20]], .005);
+      }
+      // 4. Shimmering Romance / Wedding Chimes
+      if (live(3) && (pos === 0 || pos === 8)) {
+        const cNote = harmony.keys[pos === 0 ? 3 : 2] + 12;
+        this.toneVoice(chimes, cNote, at, 1.35, .068,
+          [['sine', 1, 1, 1], ['sine', 2.005, .30, .52], ['sine', 3.01, .10, .28]], .008);
+      }
+      // 5. Lush Warm Violin Strings Ensemble (Swells gently on bar downbeat)
+      if (live(4) && pos === 0) {
+        harmony.keys.slice(1, 4).forEach((n, idx) => {
+          this.toneVoice(strings, n + 12, at + idx * .03, 2.85, .036,
+            [['sawtooth', .998, .22, .95], ['triangle', 1.003, .62, 1.0], ['sine', 1, .50, 1.0]], .48);
+        });
+      }
+      // 6. Warm Expressive Cello Bassline
+      if (live(5) && (pos === 0 || pos === 8)) {
+        const bNote = pos === 0 ? harmony.bass : harmony.bass + 7;
+        this.toneVoice(cello, bNote, at, pos === 0 ? 1.55 : 1.15, pos === 0 ? .16 : .11,
+          [['sine', 1, 1, 1], ['triangle', 2, .20, .75], ['sine', .5, .18, .92]], .065);
+      }
+      // 7. Gentle Brushed Percussion (Only Youth & City Hustle)
+      if (live(6)) {
+        if (pos === 0 || pos === 10) this.toneVoice(brush, 36, at, .14, .11, [['sine', 1, 1, 1]], .005);
+        if (pos === 4 || pos === 12) this.noise(brush, at, .09, .048, 2200, .95);
+        if (pos % 4 === 2) this.noise(brush, at, .04, .024, 6200, 1.6);
+      }
+      // 8. Ethereal Starlight Pad (Retirement & 80yo Starry Night)
+      if (live(7) && pos === 0) {
+        [harmony.keys[0], harmony.keys[2], harmony.keys[0] + 12].forEach(n => {
+          this.toneVoice(starPad, n + 12, at, 3.1, .032,
+            [['sine', 1, 1, 1], ['sine', 2, .12, .85]], .65);
+        });
+      }
+    }
+    cue(kind) {
+      if (!this.enabled || !this.context || this.context.state !== 'running') return;
+      const at = this.context.currentTime + .012;
+      const harmony = LIFE_SCORE.chords[Math.floor(this.tick / 16) % LIFE_SCORE.chords.length];
+      const n = harmony.melody;
+      const bellP = [['sine', 1, 1, 1], ['sine', 2.005, .26, .48]];
+      const pianoP = [['triangle', 1, .72, .9], ['sine', 1, .65, 1.0]];
+      if (kind === 'bell') {
+        // Joyous 3-note wedding bell arpeggio
+        this.toneVoice(this.effects, n[0] + 12, at, .65, .09, bellP, .006);
+        this.toneVoice(this.effects, n[2] + 12, at + .09, .75, .095, bellP, .006);
+        this.toneVoice(this.effects, n[4] + 12, at + .18, .95, .10, bellP, .006);
+      } else if (kind === 'bike') {
+        // Bright crisp bicycle bell double-ring
+        this.toneVoice(this.effects, 88, at, .26, .085, bellP, .004);
+        this.toneVoice(this.effects, 88, at + .09, .32, .075, bellP, .004);
+      } else if (kind === 'train') {
+        // Warm nostalgic station departure chime
+        this.toneVoice(this.effects, n[3], at, .48, .085, pianoP, .01);
+        this.toneVoice(this.effects, n[1], at + .14, .65, .08, pianoP, .01);
+      } else if (kind === 'sleep') {
+        // Soft starlight octave harmonic
+        this.toneVoice(this.effects, n[4] + 12, at, 1.15, .07, bellP, .02);
+      } else {
+        // Tender warm 2-note felt-piano sparkle
+        this.toneVoice(this.effects, n[2], at, .46, .085, pianoP, .008);
+        this.toneVoice(this.effects, n[4], at + .11, .58, .085, pianoP, .008);
+      }
+    }
+  }
+
+  /* ================================================================
+     TIMELINE, SMOOTH CROSS-DISSOLVE, WEBGL2 CRYSTAL LENS & HUD
+     ================================================================ */
+  const audio = new LifeAudio();
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const viewport = document.getElementById("viewport");
+  const chapterButtons = [...document.querySelectorAll(".chapter")];
+  const firstX = episodes[0].x, lastX = episodes.at(-1).x;
+  const finalChapter = episodes.length - 1;
+  const DAY_SECONDS = episodes.length * CHAPTER_SECONDS;
+  const CYCLE_SECONDS = DAY_SECONDS + REBIRTH_SECONDS;
+  const TRACK_SPEED = (lastX - firstX) / DAY_SECONDS;
+
+  const hexToRgb = hex => {
+    const n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  };
+  const sceneThemesRgb = sceneThemes.map(r => r.map(hexToRgb));
+  const themeKeys = ["--page", "--air", "--glass", "--mint", "--warm"];
+  const currentThemeRgb = sceneThemesRgb[0].map(c => [...c]);
+
+  const bound = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const ease = t => t * t * (3 - 2 * t);
+  const smooth5 = t => { const u = bound(t, 0, 1); return u * u * u * (u * (u * 6 - 15) + 10); };
+  const wrapX = v => (v % ART_W + ART_W) % ART_W;
+
+  function trackXAtTime(time) {
+    if (time <= DAY_SECONDS) {
+      const idx = Math.min(finalChapter, Math.floor(time / CHAPTER_SECONDS));
+      const within = bound(time / CHAPTER_SECONDS - idx, 0, 1);
+      const nextIdx = Math.min(finalChapter, idx + 1);
+      return idx < finalChapter ? mix(episodes[idx].x, episodes[nextIdx].x, within) : lastX;
+    }
+    const t = bound((time - DAY_SECONDS) / REBIRTH_SECONDS, 0, 1);
+    return mix(lastX, ART_W + firstX, ease(t));
+  }
+
+  function timeAtTrackX(pos) {
+    if (pos <= lastX) {
+      const span = lastX - firstX;
+      const frac = bound((pos - firstX) / span, 0, 1);
+      return frac * (finalChapter * CHAPTER_SECONDS);
+    }
+    const t = bound((pos - lastX) / (ART_W + firstX - lastX), 0, 1);
+    return DAY_SECONDS + t * REBIRTH_SECONDS;
+  }
+
+  function ageAtTime(time) {
+    if (time >= DAY_SECONDS) return 80;
+    const ch = Math.min(finalChapter, Math.floor(time / CHAPTER_SECONDS));
+    const within = bound(time / CHAPTER_SECONDS - ch, 0, 1);
+    const nextAge = ch < finalChapter ? episodes[ch + 1].age : 80;
+    return mix(episodes[ch].age, nextAge, within);
+  }
+
+  function getFrame(time) {
+    if (time > DAY_SECONDS) {
+      const progress = bound((time - DAY_SECONDS) / REBIRTH_SECONDS, 0, 1);
+      return {
+        age: progress < .5 ? 80 : 0,
+        chapter: progress < .5 ? finalChapter : 0,
+        within: 1,
+        score: 5, nextScore: 0,
+        portal: progress, blend: smooth5(progress), transition: progress,
+        primary: finalChapter, secondary: 0
+      };
+    }
+    const ch = Math.min(finalChapter, Math.floor(time / CHAPTER_SECONDS));
+    const within = bound(time / CHAPTER_SECONDS - ch, 0, 1);
+    const remaining = (ch + 1) * CHAPTER_SECONDS - time;
+    if (ch < finalChapter && remaining < TRANSITION_SECONDS) {
+      const tr = bound(1 - remaining / TRANSITION_SECONDS, 0, 1);
+      return {
+        age: ageAtTime(time),
+        chapter: ch, within,
+        score: episodes[ch].score, nextScore: episodes[ch + 1].score,
+        portal: null, blend: smooth5(tr), transition: tr,
+        primary: ch, secondary: ch + 1
+      };
+    }
+    return {
+      age: ageAtTime(time),
+      chapter: ch, within,
+      score: episodes[ch].score, nextScore: episodes[ch].score,
+      portal: null, blend: 0, transition: 0,
+      primary: ch, secondary: null
+    };
+  }
+
+  function canvasLayer() {
+    const c = document.createElement("canvas");
+    c.width = ART_W; c.height = ART_H;
+    return c.getContext("2d");
+  }
+  const plates = [canvasLayer(), canvasLayer(), canvasLayer()];
+  const scratch = [canvasLayer(), canvasLayer(), canvasLayer()];
+
+  function clearLayers(ls) {
+    for (const l of ls) {
+      l.setTransform(1, 0, 0, 1, 0, 0);
+      l.globalAlpha = 1;
+      l.globalCompositeOperation = "source-over";
+      l.imageSmoothingEnabled = false;
+      l.clearRect(0, 0, ART_W, ART_H);
+    }
+  }
+
+  function paintScene(ls, sceneIdx, seconds, lensX) {
+    clearLayers(ls);
+    const [outer, inner, glow] = ls;
+    renderLifeLayer(outer, null, sceneIdx, seconds, false, lensX);
+    renderLifeLayer(inner, glow, sceneIdx, seconds, true, lensX);
+  }
+
+  function blendGlow(target, source, alpha) {
+    target.globalCompositeOperation = "destination-in";
+    target.fillStyle = `rgba(0,0,0,${(1 - alpha).toFixed(4)})`;
+    target.fillRect(0, 0, ART_W, ART_H);
+    target.globalCompositeOperation = "lighter";
+    target.globalAlpha = alpha;
+    target.drawImage(source.canvas, 0, 0);
+    target.globalAlpha = 1;
+    target.globalCompositeOperation = "source-over";
+  }
+
+  function mergePlates(frame, seconds, lensX) {
+    paintScene(plates, frame.primary, seconds, lensX);
+    if (frame.secondary === null) return;
+    const alpha = frame.blend;
+    paintScene(scratch, frame.secondary, seconds, lensX);
+    for (let i = 0; i < plates.length; i++) {
+      if (i === 2) blendGlow(plates[2], scratch[2], alpha);
+      else {
+        plates[i].globalAlpha = alpha;
+        plates[i].drawImage(scratch[i].canvas, 0, 0);
+        plates[i].globalAlpha = 1;
+      }
+    }
+  }
+
+  // WebGL2 Full-Height Optical Crystal Lens Renderer
+  const vertexShader = `#version 300 es
+precision highp float;
+out vec2 uv;
+void main() {
+  vec2 p = vec2(float(gl_VertexID & 1), float((gl_VertexID >> 1) & 1));
+  uv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}`;
+  const materialShader = `#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 frag;
+uniform sampler2D albedo;
+uniform sampler2D emission;
+uniform float truth;
+const vec2 px = vec2(1.0/704.0, 1.0/200.0);
+const int bayer[16] = int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);
+vec3 glow(vec2 q) {
+  vec4 s = texture(emission, clamp(q, vec2(0.0), vec2(1.0)));
+  return s.rgb * s.a;
+}
+void main() {
+  vec3 c = texture(albedo, uv).rgb;
+  float luma = dot(c, vec3(.2126,.7152,.0722));
+  vec3 ink = mix(vec3(luma), c, .72) * vec3(.952,.977,.991);
+  vec3 color = mix(ink, c, truth);
+  if (truth > 0.5) {
+    vec3 aura = glow(uv) * .36;
+    aura += (glow(uv + px*vec2(2,0)) + glow(uv - px*vec2(2,0)) +
+             glow(uv + px*vec2(0,2)) + glow(uv - px*vec2(0,2))) * .075;
+    aura += (glow(uv + px*vec2(5,2)) + glow(uv - px*vec2(5,2)) +
+             glow(uv + px*vec2(-3,5)) + glow(uv - px*vec2(-3,5))) * .047;
+    color += aura * (vec3(1.0) - color * .42);
+  }
+  ivec2 grid = ivec2(gl_FragCoord.xy) & 3;
+  float jitter = (float(bayer[grid.x + grid.y * 4]) + .5) / 16.0;
+  frag = vec4(clamp(floor(color * 63.0 + jitter) / 63.0, 0.0, 1.0), 1.0);
+}`;
+  const lensShader = `#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 frag;
+uniform sampler2D ordinary;
+uniform sampler2D revealed;
+uniform float center;
+uniform float radius;
+uniform float height;
+uniform vec2 jelly;
+uniform float pulse;
+const vec2 size = vec2(704.0, 200.0);
+vec3 truth(vec2 p) {
+  return texture(revealed, clamp(p / size, .5 / size, 1.0 - .5 / size)).rgb;
+}
+float gaussian(float x) { return exp(-x*x); }
+void main() {
+  vec2 p = vec2(uv.x, 1.0 - uv.y) * size;
+  vec2 local = p - vec2(center, height);
+  local.x = mod(local.x + size.x*.5, size.x) - size.x*.5;
+  vec2 d = local / (radius * jelly);
+  float rr = length(d);
+  vec3 real = texture(ordinary, p / size).rgb;
+  float falloff = 1.0 - smoothstep(.88, 1.35, rr);
+  vec3 room = real + vec3(.018,.048,.054) * falloff;
+  if (rr > 1.13) { frag = vec4(room,1); return; }
+  float feather = max(fwidth(rr) * .8, .002);
+  float bevel = smoothstep(.83, .995, rr);
+  float cover = 1.0 - smoothstep(1.0-feather, 1.0+feather, rr);
+  vec2 focus = p + local * (-.107143 + bevel * .099);
+  vec3 inside = truth(focus);
+  if (bevel > 0.0) {
+    vec2 along = normalize(d + vec2(.0002));
+    vec2 prism = along * bevel * 1.35;
+    inside.r = truth(focus + prism).r;
+    inside.b = truth(focus - prism).b;
+  }
+  float angle = dot(normalize(d + vec2(.0001)), normalize(vec2(-.6,-.85)));
+  float ring = gaussian((rr-.985)/.011);
+  float fresnel = pow(bevel, 2.35);
+  float catchLight = gaussian((rr-.914)/.025) * pow(max(0.0, angle), 11.0);
+  float reflected = gaussian((rr-.95)/.022) * pow(max(0.0, -angle), 8.0);
+  inside = mix(inside, vec3(.72,1.0,.93), fresnel * (.15 + .12 * max(0.0, angle)));
+  vec3 color = mix(room, inside, cover);
+  color += vec3(.57,.95,.84) * ring * (.30 + .33 * max(0.0,angle));
+  color += vec3(.96,1.0,.91) * catchLight * .53;
+  color += vec3(.67,.50,.94) * reflected * .29;
+  color += vec3(.50,1.0,.74) * pulse * gaussian((rr-1.018)/.057) * .12;
+  frag = vec4(clamp(color,0.0,1.0),1);
+}`;
+
+  function makeWebGL(canvas) {
+    const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, powerPreference: "low-power" });
+    if (!gl) return null;
+    function shader(type, src) {
+      const h = gl.createShader(type);
+      gl.shaderSource(h, src); gl.compileShader(h);
+      if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(h));
+      return h;
+    }
+    const vert = shader(gl.VERTEX_SHADER, vertexShader);
+    function program(code, uniforms) {
+      const h = gl.createProgram();
+      const frag = shader(gl.FRAGMENT_SHADER, code);
+      gl.attachShader(h, vert); gl.attachShader(h, frag); gl.linkProgram(h);
+      gl.deleteShader(frag);
+      if (!gl.getProgramParameter(h, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(h));
+      return { handle: h, ...Object.fromEntries(uniforms.map(k => [k, gl.getUniformLocation(h, k)])) };
+    }
+    const material = program(materialShader, ["albedo", "emission", "truth"]);
+    const optical = program(lensShader, ["ordinary", "revealed", "center", "radius", "height", "jelly", "pulse"]);
+    gl.deleteShader(vert);
+    gl.bindVertexArray(gl.createVertexArray());
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
+    function texture() {
+      const h = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, h);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, ART_W, ART_H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      return h;
+    }
+    const sources = plates.map(texture);
+    const buffers = [0, 1].map(() => {
+      const target = texture();
+      const fbo = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, target, 0);
+      return { target, fbo };
+    });
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const bind = (i, h) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, h); };
+    return {
+      canvas,
+      bake() {
+        sources.forEach((s, i) => { bind(0, s); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, plates[i].canvas); });
+        gl.viewport(0, 0, ART_W, ART_H);
+        gl.useProgram(material.handle);
+        gl.uniform1i(material.albedo, 0); gl.uniform1i(material.emission, 1);
+        bind(1, sources[2]);
+        buffers.forEach(({ fbo }, i) => {
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+          bind(0, sources[i]);
+          gl.uniform1f(material.truth, i);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        });
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      },
+      draw(center, xScale, yScale, pulse) {
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.useProgram(optical.handle);
+        bind(0, buffers[0].target); bind(1, buffers[1].target);
+        gl.uniform1i(optical.ordinary, 0); gl.uniform1i(optical.revealed, 1);
+        gl.uniform1f(optical.center, center);
+        gl.uniform1f(optical.radius, LENS_R);
+        gl.uniform1f(optical.height, LENS_Y);
+        gl.uniform2f(optical.jelly, xScale, yScale);
+        gl.uniform1f(optical.pulse, pulse);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+    };
+  }
+
+  function makeCanvasFallback(oldCanvas) {
+    const canvas = oldCanvas.cloneNode(false);
+    oldCanvas.replaceWith(canvas);
+    const ctx = canvas.getContext("2d", { alpha: false });
+    return {
+      canvas,
+      bake() {},
+      draw(center, xScale, yScale, pulse = 0) {
+        ctx.setTransform(canvas.width / ART_W, 0, 0, canvas.height / ART_H, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(plates[0].canvas, 0, 0);
+        for (const cx of [center - ART_W, center, center + ART_W]) {
+          if (cx < -LENS_R * xScale - 16 || cx > ART_W + LENS_R * xScale + 16) continue;
+          const rx = LENS_R * xScale, ry = LENS_R * yScale;
+          ctx.save();
+          ctx.beginPath(); ctx.ellipse(cx, LENS_Y, rx, ry, 0, 0, Math.PI * 2); ctx.clip();
+          ctx.translate(cx, LENS_Y); ctx.scale(1.11, 1.11); ctx.translate(-cx, -LENS_Y);
+          ctx.drawImage(plates[1].canvas, 0, 0);
+          ctx.globalCompositeOperation = "screen"; ctx.globalAlpha = .34;
+          ctx.drawImage(plates[2].canvas, 0, 0);
+          ctx.restore();
+          ctx.save();
+          ctx.beginPath(); ctx.ellipse(cx, LENS_Y, rx, ry, 0, 0, Math.PI * 2);
+          ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(184, 248, 224, .78)"; ctx.stroke();
+          ctx.restore();
+        }
+      }
+    };
+  }
+
+  const artCanvas = document.querySelector("#art");
+  let renderer;
+  try { renderer = makeWebGL(artCanvas); } catch (e) { console.warn("Life Switch WebGL", e); }
+  if (!renderer) renderer = makeCanvasFallback(artCanvas);
+  artCanvas.addEventListener("webglcontextlost", e => {
+    e.preventDefault();
+    if (renderer.canvas === artCanvas) { renderer = makeCanvasFallback(artCanvas); fitCanvas(); lastBake = -Infinity; }
+  });
+
+  const elements = Object.fromEntries([
+    "view-cn", "view-en", "view-hint", "time", "rail", "rail-fill", "rail-ticks", "rail-thumb",
+    "brand", "day-pill", "phase-tag", "title-spark", "scene-shout", "mood-box", "mood-cn", "mood-en", "current-bar",
+    "play", "play-cn", "play-en", "sound", "sound-cn", "sound-en"
+  ].map(id => [id, document.getElementById(id)]));
+
+  {
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < episodes.length; i++) {
+      const tick = document.createElement("i");
+      tick.style.left = `${(i / finalChapter * 100).toFixed(3)}%`;
+      frag.appendChild(tick);
+    }
+    elements["rail-ticks"].appendChild(frag);
+    elements["rail-fill"].style.left = "0%";
+  }
+
+  const writeText = (node, val) => { if (node.textContent !== val) node.textContent = val; };
+  const writeAttr = (node, k, v) => { if (node.getAttribute(k) !== v) node.setAttribute(k, v); };
+  function popText(node, val) {
+    if (node.textContent === val) return;
+    node.textContent = val;
+    if (reduceMotion.matches) return;
+    node.classList.remove("is-pop"); void node.offsetWidth; node.classList.add("is-pop");
+  }
+
+  let rippleTimer = 0, switchTimer = 0, kickTimer = 0, currentHeroText = episodes[0].heroCn;
+  function rippleTitle() {
+    if (reduceMotion.matches) return;
+    const shout = elements["scene-shout"];
+    if (shout.classList.contains("is-switching")) return;
+    shout.classList.remove("is-rippling"); void shout.offsetWidth; shout.classList.add("is-rippling");
+    clearTimeout(rippleTimer);
+    rippleTimer = setTimeout(() => shout.classList.remove("is-rippling"), 760);
+  }
+  function kickHeader() {
+    if (reduceMotion.matches) return;
+    const targets = [elements["mood-box"], elements["day-pill"], elements["title-spark"], elements.brand];
+    targets.forEach(n => n.classList.remove("is-kicking"));
+    void elements["mood-box"].offsetWidth;
+    targets.forEach(n => n.classList.add("is-kicking"));
+    clearTimeout(kickTimer);
+    kickTimer = setTimeout(() => targets.forEach(n => n.classList.remove("is-kicking")), 620);
+  }
+  function switchHeadline(cnText) {
+    if (cnText === currentHeroText) return;
+    currentHeroText = cnText;
+    const shout = elements["scene-shout"];
+    shout.setAttribute("aria-label", cnText);
+    const frag = document.createDocumentFragment();
+    Array.from(cnText).forEach((ch, idx) => {
+      const sp = document.createElement("span");
+      sp.className = "ch"; sp.style.setProperty("--i", String(idx));
+      sp.setAttribute("aria-hidden", "true"); sp.textContent = ch;
+      frag.appendChild(sp);
+    });
+    shout.replaceChildren(frag);
+    if (reduceMotion.matches) return;
+    shout.classList.remove("is-rippling", "is-switching");
+    void shout.offsetWidth;
+    shout.classList.add("is-switching");
+    clearTimeout(switchTimer);
+    switchTimer = setTimeout(() => shout.classList.remove("is-switching"), 380);
+    kickHeader();
+  }
+  elements["scene-shout"].addEventListener("pointerenter", rippleTitle);
+
+  let playing = false, playTime = 0;
+  let x = firstX, aimX = firstX, velocity = 0, pulse = 0, lastBake = -Infinity, lastArtX = x;
+  let previous = performance.now(), previousChapter = 0, lastCue = -Infinity;
+  let drag = null;
+  document.addEventListener("visibilitychange", () => { previous = performance.now(); });
+
+  function setPlaying(active) {
+    if (active !== playing) {
+      if (x <= lastX) playTime = Math.min(DAY_SECONDS - .001, timeAtTrackX(x));
+      previous = performance.now();
+      velocity = 0;
+    }
+    playing = active;
+    document.body.classList.toggle("is-playing", active);
+    writeAttr(elements.play, "aria-pressed", String(active));
+    writeText(elements["play-cn"], active ? "暂停循环" : "循环播放");
+    writeText(elements["play-en"], active ? "Pause life" : "Play life");
+  }
+
+  function snapPortalToLife() {
+    if (x <= lastX) return;
+    x = x < (lastX + ART_W + firstX) / 2 ? lastX : firstX;
+    aimX = x; velocity = 0;
+  }
+
+  function seekChapter(index, jump = true) {
+    snapPortalToLife();
+    setPlaying(false);
+    const i = bound(index, 0, finalChapter);
+    playTime = i * CHAPTER_SECONDS;
+    aimX = episodes[i].x;
+    if (jump) { x = aimX; velocity = 0; lastBake = -Infinity; }
+  }
+
+  function mixPalette(a, b, t) {
+    return a.map((c, i) => [mix(c[0], b[i][0], t), mix(c[1], b[i][1], t), mix(c[2], b[i][2], t)]);
+  }
+  function targetPalette(frame) {
+    if (frame.portal !== null) return mixPalette(sceneThemesRgb[finalChapter], sceneThemesRgb[0], frame.blend);
+    const base = sceneThemesRgb[frame.chapter];
+    if (frame.secondary !== null) return mixPalette(base, sceneThemesRgb[frame.secondary], frame.blend);
+    return base;
+  }
+  function updateTheme(frame, dt, snap = false) {
+    const aim = targetPalette(frame);
+    const k = snap || reduceMotion.matches ? 1 : 1 - Math.exp(-6.5 * dt);
+    const css = document.documentElement.style;
+    for (let i = 0; i < themeKeys.length; i++) {
+      const cur = currentThemeRgb[i], dst = aim[i];
+      cur[0] += (dst[0] - cur[0]) * k;
+      cur[1] += (dst[1] - cur[1]) * k;
+      cur[2] += (dst[2] - cur[2]) * k;
+      css.setProperty(themeKeys[i], `rgb(${Math.round(cur[0])},${Math.round(cur[1])},${Math.round(cur[2])})`);
+    }
+  }
+  updateTheme({ portal: null, chapter: 0, secondary: null, blend: 0 }, 1, true);
+
+  function updateHud(frame, center, now, dt) {
+    const crossingRebirth = frame.portal !== null;
+    const portalDawn = crossingRebirth && frame.portal >= .72;
+    const inPortal = crossingRebirth && !portalDawn;
+    const visualChapter = crossingRebirth
+      ? (portalDawn ? 0 : finalChapter)
+      : (frame.secondary !== null && frame.blend >= .45 ? frame.secondary : frame.chapter);
+
+    const ep = episodes[visualChapter];
+    if ((!crossingRebirth || portalDawn) && visualChapter !== previousChapter && now - lastCue > 150) {
+      audio.cue(ep.cue);
+      lastCue = now;
+      pulse = reduceMotion.matches ? 0 : 1;
+    }
+    previousChapter = visualChapter;
+
+    const shownAge = inPortal ? "新生" : `${Math.round(frame.age)}岁`;
+    const shownScene = inPortal ? "生命接力" : ep.cn;
+    const shownEn = inPortal ? "NEW LIFE LOOP" : ep.en.toUpperCase();
+    const detail = inPortal ? "蝴蝶飞向新摇篮" : ep.hint;
+    const shownHeroCn = inPortal ? "新生命来啦！" : ep.heroCn;
+    const liveMoodCn = inPortal ? "星海化作早春柔光，新的一生悄悄亮起" : ep.moodCn;
+    const liveMoodEn = inPortal ? "Starlight fades into dawn — a brand new life begins." : ep.moodEn;
+    const phaseLabel = inPortal
+      ? "LOOP · NEW LIFE"
+      : `${String(visualChapter + 1).padStart(2, "0")}/${episodes.length} · ${ep.phase}`;
+
+    switchHeadline(shownHeroCn);
+    popText(elements["view-cn"], shownScene);
+    writeText(elements["view-en"], shownEn);
+    popText(elements["view-hint"], detail);
+    popText(elements["mood-cn"], liveMoodCn);
+    writeText(elements["mood-en"], liveMoodEn);
+    writeText(elements["phase-tag"], phaseLabel);
+    writeText(elements["time"], shownAge);
+    writeAttr(viewport, "aria-valuenow", String(Math.round(frame.age)));
+    writeAttr(viewport, "aria-valuetext", `${shownAge} ${shownScene}，${detail}`);
+
+    const continuousIdx = inPortal ? -99 : (frame.chapter + frame.within - .5);
+    chapterButtons.forEach((btn, i) => {
+      const active = !inPortal && visualChapter === i;
+      writeAttr(btn, "aria-current", String(active));
+      if (active) btn.style.setProperty("--progress", (visualChapter === frame.chapter ? frame.within : 0).toFixed(3));
+      const dist = Math.abs(i - continuousIdx);
+      const wave = inPortal ? 0 : Math.max(active ? 1 : 0, Math.exp(-dist * dist * 1.15));
+      btn.style.setProperty("--lift", wave.toFixed(3));
+    });
+
+    const lensPct = (center / ART_W * 100).toFixed(3);
+    const railPct = crossingRebirth
+      ? (frame.portal < .5 ? 100 : 0)
+      : bound((center - firstX) / (lastX - firstX) * 100, 0, 100);
+    elements["rail-thumb"].style.left = `${railPct.toFixed(3)}%`;
+    elements["rail-fill"].style.width = `${railPct.toFixed(3)}%`;
+    document.documentElement.style.setProperty("--lens-x", `${lensPct}%`);
+    const wingSpeed = playing || Math.abs(velocity) > 8 ? "1.35s" : "2.8s";
+    if (document.documentElement.style.getPropertyValue("--wing-speed") !== wingSpeed) {
+      document.documentElement.style.setProperty("--wing-speed", wingSpeed);
+    }
+    if (audio.enabled) {
+      writeText(elements["sound-cn"], audio.modeChinese);
+      writeText(elements["sound-en"], audio.mode);
+    }
+    updateTheme(frame, dt);
+  }
+
+  function fitCanvas() {
+    const c = renderer.canvas;
+    const dpr = Math.min(devicePixelRatio || 1, 2.2);
+    const w = Math.max(1, Math.round(viewport.clientWidth * dpr));
+    const h = Math.max(1, Math.round(viewport.clientHeight * dpr));
+    if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  }
+  new ResizeObserver(fitCanvas).observe(viewport);
+  fitCanvas();
+
+  function tick(now) {
+    const elapsed = Math.max(0, (now - previous) / 1000);
+    const dt = bound(elapsed, .001, .05);
+    previous = now;
+    if (playing && !document.hidden) {
+      const step = Math.min(elapsed, .12);
+      const before = playTime;
+      playTime = (playTime + step) % CYCLE_SECONDS;
+      const nextX = trackXAtTime(playTime);
+      const traveled = nextX - x + (playTime < before ? ART_W : 0);
+      velocity = traveled / Math.max(step, .001);
+      x = nextX; aimX = x;
+    } else if (!playing && x <= lastX) {
+      if (reduceMotion.matches) { x = aimX; velocity = 0; }
+      else {
+        const disp = aimX - x;
+        velocity = (velocity + disp * 234 * dt) * Math.exp(-23 * dt);
+        x = bound(x + velocity * dt, firstX, lastX);
+        if (Math.abs(disp) < .18 && Math.abs(velocity) < 1.7) { x = aimX; velocity = 0; }
+      }
+      if (Math.abs(velocity) > .01 || Math.abs(x - trackXAtTime(playTime)) > .2) {
+        playTime = timeAtTrackX(x);
+      }
+    }
+    pulse *= Math.exp(-4.4 * dt);
+    const center = wrapX(x);
+    const frame = getFrame(playTime);
+    const stretch = reduceMotion.matches ? 0 : bound(Math.abs(velocity) * .0004, 0, .085) + Math.sin(now / 27) * pulse * .023;
+    const xScale = 1 + stretch, yScale = 1 - stretch * .62;
+    const bakeInterval = (playing || Math.abs(velocity) > 1 || frame.secondary !== null) ? 16 : 26;
+    if (now - lastBake >= bakeInterval || Math.abs(x - lastArtX) >= .35) {
+      lastBake = now; lastArtX = x;
+      mergePlates(frame, reduceMotion.matches ? 0 : now / 1000, center);
+      renderer.bake();
+    }
+    renderer.draw(center, xScale, yScale, pulse);
+    audio.update(frame.score, frame.nextScore, frame.blend, frame.portal ?? 0);
+    updateHud(frame, center, now, dt);
+    requestAnimationFrame(tick);
+  }
+
+  function aimAtPointer(clientX, surface = viewport) {
+    const r = surface.getBoundingClientRect();
+    if (surface === elements.rail) {
+      const frac = bound((clientX - r.left) / r.width, 0, 1);
+      aimX = mix(firstX, lastX, frac);
+    } else {
+      aimX = bound((clientX - r.left) * ART_W / r.width, firstX, lastX);
+    }
+    playTime = timeAtTrackX(aimX);
+  }
+  function attachScrub(surface) {
+    surface.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      snapPortalToLife(); setPlaying(false);
+      surface.setPointerCapture(e.pointerId);
+      drag = { id: e.pointerId, surface, touch: e.pointerType === "touch", startX: e.clientX };
+      if (!drag.touch || surface !== viewport) aimAtPointer(e.clientX, surface);
+    });
+    surface.addEventListener("pointermove", e => {
+      if (drag?.id !== e.pointerId || drag.surface !== surface) return;
+      if (drag.touch && surface === viewport && Math.abs(e.clientX - drag.startX) < 4) return;
+      aimAtPointer(e.clientX, surface);
+    });
+    surface.addEventListener("pointerup", e => {
+      if (drag?.id === e.pointerId && drag.surface === surface) aimAtPointer(e.clientX, surface);
+      drag = null;
+    });
+    surface.addEventListener("pointercancel", () => { drag = null; });
+    surface.addEventListener("lostpointercapture", () => { drag = null; });
+  }
+  attachScrub(viewport);
+  attachScrub(elements.rail);
+
+  viewport.addEventListener("wheel", e => {
+    if (e.ctrlKey) return;
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (!delta) return;
+    e.preventDefault();
+    snapPortalToLife(); setPlaying(false);
+    const units = e.deltaMode === 1 ? 13 : e.deltaMode === 2 ? 95 : 1;
+    aimX = bound(aimX + bound(delta * units * .32, -82, 82), firstX, lastX);
+    playTime = timeAtTrackX(aimX);
+  }, { passive: false });
+
+  function handleKeyScrub(e) {
+    const curIdx = bound(Math.round((aimX - firstX) / ((lastX - firstX) / finalChapter)), 0, finalChapter);
+    if (e.key === "ArrowLeft" || e.key === "ArrowDown") { e.preventDefault(); seekChapter(curIdx - 1, false); return true; }
+    if (e.key === "ArrowRight" || e.key === "ArrowUp") { e.preventDefault(); seekChapter(curIdx + 1, false); return true; }
+    if (e.key === "Home") { e.preventDefault(); seekChapter(0, true); return true; }
+    if (e.key === "End") { e.preventDefault(); seekChapter(finalChapter, true); return true; }
+    if (e.key === " ") { e.preventDefault(); setPlaying(!playing); return true; }
+    return false;
+  }
+  viewport.addEventListener("keydown", handleKeyScrub);
+  window.addEventListener("keydown", e => {
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = e.target?.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+    if (e.key === "m" || e.key === "M") { e.preventDefault(); elements.sound.click(); return; }
+    if (e.target === viewport || tag === "BUTTON") return;
+    handleKeyScrub(e);
+  });
+
+  chapterButtons.forEach((btn, idx) => btn.addEventListener("click", () => {
+    seekChapter(idx, true);
+    pulse = reduceMotion.matches ? 0 : .75;
+  }));
+  elements.play.addEventListener("click", () => setPlaying(!playing));
+  elements.sound.addEventListener("click", async () => {
+    elements.sound.disabled = true;
+    try {
+      const on = await audio.toggle();
+      writeAttr(elements.sound, "aria-pressed", String(on));
+      writeText(elements["sound-cn"], on ? audio.modeChinese : "声音关闭");
+      writeText(elements["sound-en"], on ? audio.mode : "Sound off");
+    } catch (err) {
+      writeText(elements["sound-cn"], "声音不可用");
+      writeText(elements["sound-en"], "Audio unavailable");
+      console.warn("Life Switch audio", err);
+    } finally {
+      elements.sound.disabled = false;
+    }
+  });
+
+  requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
