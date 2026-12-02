@@ -3,6 +3,8 @@ node_modules/
 
 # Build tool cache
 .vite/
+__pycache__/
+*.pyc
 
 # OS / editor files
 .DS_Store
