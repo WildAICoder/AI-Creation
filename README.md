@@ -62,16 +62,6 @@ Remotion 全代码生成的动态歌词 MV。126 BPM、1 分 52 秒，频谱、�
 - **运行**：`cd 06_英伟达逼空大阳线 && npm install && npm run studio`
 - **详细**：[项目 README](./06_英伟达逼空大阳线/README.md)
 
-## 07 · 爆款短视频创作插件
-
-![07 爆款短视频创作插件 · 横版预览](./07_爆款短视频创作插件/assets/banner.svg)
-
-爆款短视频 MV 创作插件：把 Suno 洗脑提示词、0.1 秒级卡点 Remotion MV、3:4 / 4:3 封面与发布文案打包成一条流水线。
-
-- **技术**：Agent Skills · Python · Remotion
-- **安装**：解压 zip 后放入 `~/.gemini/config/plugins/`
-- **详细**：[插件 README](./07_爆款短视频创作插件/README.md) · [下载 v1.2.1](./viral-mv-studio-v1.2.1.zip)
-
 ## 08 · 龙猫雨夜站台
 
 ![08 龙猫雨夜站台 · 横版预览](./08_龙猫雨夜站台/outputs/龙猫雨夜站台-横版4比3.png)
