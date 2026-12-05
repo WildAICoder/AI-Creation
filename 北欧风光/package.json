@@ -1,0 +1,18 @@
+{
+  "name": "nordic-aurora-night-threejs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Cinematic Nordic Lofoten Fjord Aurora Night 3D Interactive Scene (Vite + Three.js + GLSL Shaders)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0"
+  }
+}

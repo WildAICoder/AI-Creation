@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>原木奶油风 · 双人电竞书房 3D 空间展厅</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body data-mood="day">
+    <div id="canvas-wrap"></div>
+
+    <!-- 3D Projected Overlay Layer (Dimensions & Hotspots) -->
+    <div id="overlay-layer"></div>
+
+    <!-- Loading Curtain -->
+    <div id="loader">
+      <div class="loader-card">
+        <div class="loader-eyebrow">BLENDER 5.3 × THREE.JS · 1:1 实景还原</div>
+        <h1>双人电竞书房 · 3D 空间</h1>
+        <p class="loader-sub">原木奶油风 · 3.25m 悬浮双人桌 · 3D打印飘窗 · 客卧一体化</p>
+        <div class="loader-bar-track">
+          <div class="loader-bar-fill" id="loader-bar"></div>
+        </div>
+        <div class="loader-status" id="loader-text">正在加载 3D 空间模型与高清材质…</div>
+      </div>
+    </div>
+
+    <!-- Top Architectural Header Bar -->
+    <header class="hud-top">
+      <div class="brand-pill">
+        <span class="brand-dot"></span>
+        <div class="brand-copy">
+          <div class="brand-title">双人电竞书房 <span class="brand-tag">1:1 实景还原</span></div>
+          <div class="brand-meta">
+            <span>3150 × 3250 × 2850 mm</span>
+            <span class="sep">·</span>
+            <span>+750 mm 飘窗</span>
+            <span class="sep">·</span>
+            <span>原木奶油风</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <!-- Lighting Mood Switcher -->
+        <div class="segmented" role="group" aria-label="光照氛围模式">
+          <button class="seg-btn active" data-mood="day" title="日光原木 (还原实拍)">
+            <span class="icon">☀</span>日光
+          </button>
+          <button class="seg-btn" data-mood="dusk" title="落日暖光氛围">
+            <span class="icon">◐</span>落日
+          </button>
+          <button class="seg-btn" data-mood="night" title="深夜开黑模式">
+            <span class="icon">✦</span>开黑夜
+          </button>
+        </div>
+
+        <!-- Interactive Feature Toggles -->
+        <button class="pill-btn" id="btn-dims" title="切换 3D 毫米规格标注 (快捷键 D)">
+          <span class="pill-ico">📐</span><span>尺寸标注</span>
+        </button>
+        <button class="pill-btn active" id="btn-hotspots" title="显示/隐藏空间细节热点">
+          <span class="pill-ico">◉</span><span>细节热点</span>
+        </button>
+        <button class="pill-btn active" id="btn-cutaway" title="外部观察时自动隐藏遮挡墙体与屋顶 (快捷键 C)">
+          <span class="pill-ico">◧</span><span>剖切外墙</span>
+        </button>
+        <button class="pill-btn" id="btn-door" title="滑动长虹玻璃移门 (快捷键 O)">
+          <span class="pill-ico">🚪</span><span id="door-label">关闭移门</span>
+        </button>
+        <button class="pill-btn icon-only" id="btn-hud" title="纯净沉浸模式 (快捷键 H)">
+          <span>⤢</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Hotspot Editorial Detail Card -->
+    <aside class="detail-card hidden" id="detail-card">
+      <button class="detail-close" id="detail-close" aria-label="关闭详情">×</button>
+      <div class="detail-kicker" id="detail-kicker">ZONE 01</div>
+      <h2 class="detail-title" id="detail-title">3.0m 悬浮榉木双人桌</h2>
+      <div class="detail-spec" id="detail-spec">3000 × 650 × 60 mm · 距地 700 mm</div>
+      <p class="detail-desc" id="detail-desc"></p>
+      <div class="detail-swatches" id="detail-swatches"></div>
+    </aside>
+
+    <!-- Bottom Camera View Dock -->
+    <footer class="hud-bottom">
+      <nav class="camera-dock" id="camera-dock" aria-label="视角切换">
+        <button class="cam-btn active" data-cam="wide">
+          <span class="cam-idx">01</span><span>全景总览</span>
+        </button>
+        <button class="cam-btn" data-cam="deskAngle">
+          <span class="cam-idx">02</span><span>双人桌面</span>
+        </button>
+        <button class="cam-btn" data-cam="deskFront">
+          <span class="cam-idx">03</span><span>3m 正视图</span>
+        </button>
+        <button class="cam-btn" data-cam="rightDesk">
+          <span class="cam-idx">04</span><span>右桌装备</span>
+        </button>
+        <button class="cam-btn" data-cam="window3d">
+          <span class="cam-idx">05</span><span>3D打印飘窗</span>
+        </button>
+        <button class="cam-btn" data-cam="pegboard">
+          <span class="cam-idx">06</span><span>洞洞板墙</span>
+        </button>
+        <button class="cam-btn" data-cam="doorway">
+          <span class="cam-idx">07</span><span>长虹移门</span>
+        </button>
+        <button class="cam-btn" data-cam="outside">
+          <span class="cam-idx">08</span><span>外部鸟瞰</span>
+        </button>
+        <button class="cam-btn" data-cam="plan">
+          <span class="cam-idx">09</span><span>平面俯视</span>
+        </button>
+      </nav>
+
+      <div class="hint-pill">
+        <span>左键旋转</span>
+        <span class="sep">·</span>
+        <span>滚轮缩放</span>
+        <span class="sep">·</span>
+        <span>右键平移</span>
+        <span class="sep">·</span>
+        <span>点击移门可开关</span>
+        <span class="sep">·</span>
+        <span>C 剖切外墙</span>
+      </div>
+    </footer>
+
+    <!-- Floating Restore HUD Button when Hidden -->
+    <button class="restore-hud hidden" id="btn-restore-hud">显示控制栏 (H)</button>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
