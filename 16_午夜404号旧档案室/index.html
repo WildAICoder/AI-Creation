@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050607" />
+  <title>午夜 404 号旧档案室 · 1998 红星无线电厂</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231d2820'/%3E%3Ctext x='16' y='22' font-size='14' font-family='serif' fill='%23e8c66a' text-anchor='middle'%3E404%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./vendor/three/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="scene" aria-label="404 号档案室 3D 场景"></canvas>
+    <div id="uvVignette"></div>
+
+    <!-- 沉浸式 HUD -->
+    <div id="hud" class="hidden">
+      <div id="crosshair"><span></span></div>
+      <div id="targetLabel"></div>
+      <div id="objective"></div>
+      <div id="subtitle"></div>
+      <div id="toast"></div>
+
+      <div id="quick">
+        <button id="btnJournal" title="线索手记（J）">手记</button>
+        <button id="btnHint" title="渐进提示（H）">提示</button>
+        <button id="btnMute" title="静音（M）">静音</button>
+        <button id="btnHelp" title="操作说明">帮助</button>
+        <button id="btnTouch" title="切换触控界面">触控</button>
+      </div>
+
+      <div id="itemCard" class="hidden">
+        <div class="ic-name"></div>
+        <div class="ic-desc"></div>
+        <button id="icAct" class="btn hidden">开 / 关紫外灯</button>
+      </div>
+      <div id="inventory"></div>
+
+      <div id="lockHint" class="hidden">点击画面锁定鼠标视角 · Esc 释放</div>
+
+      <!-- 移动端触控层 -->
+      <div id="touch" class="hidden">
+        <div id="joystick"><div id="joyKnob"></div></div>
+        <div id="touchBtns">
+          <button id="tUV">UV</button>
+          <button id="tExit">退出</button>
+          <button id="tAct">交互</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 特写交互面板 -->
+    <div id="panel" class="hidden">
+      <div class="panel-inner">
+        <div class="panel-title"></div>
+        <div class="panel-body"></div>
+        <button class="panel-close btn ghost">关闭</button>
+      </div>
+    </div>
+
+    <!-- 模态：文档 / 手记 / 提示 / 帮助 -->
+    <div id="modal" class="hidden"><div class="modal-card"></div></div>
+
+    <!-- 封面 -->
+    <div id="start">
+      <div class="start-card">
+        <div class="stamp">封存</div>
+        <p class="start-no">红星无线电厂 · 档案室 404</p>
+        <h1>午夜 404 号旧档案室</h1>
+        <p class="start-date">1998 年 10 月 17 日　夜</p>
+        <p class="start-lead">
+          值班登记簿停在 23:40。<br />
+          日光灯忽明忽暗，铁皮柜后面有东西在响。<br />
+          天亮之前，把门打开。
+        </p>
+        <ul class="howto">
+          <li><b>电脑</b>：WASD 移动 · 点击锁定视角 · 点击物体交互 · F 紫外灯</li>
+          <li><b>手机 / 平板</b>：左下摇杆移动 · 右侧划屏转视角 · 点触物体交互</li>
+          <li>卡住时点右上角「提示」，会逐级给出方向。</li>
+        </ul>
+        <button id="btnStart" class="btn big">进入 404 室</button>
+        <p class="start-tip">建议佩戴耳机。全程零突发惊吓。</p>
+      </div>
+    </div>
+
+    <!-- 逃脱结算 -->
+    <div id="win" class="hidden"></div>
+  </div>
+
+  <script>
+    // 原生 ES Modules 无法通过 file:// 直接加载 —— 给出明确指引
+    if (location.protocol === 'file:') {
+      document.getElementById('start').innerHTML =
+        '<div class="start-card"><div class="stamp">提示</div><h1>请通过本地服务打开</h1>' +
+        '<p class="start-lead">浏览器禁止直接双击打开模块化脚本。<br/>请双击项目根目录的 <b>start-game.bat</b>，它会自动启动本地服务并打开浏览器。</p>' +
+        '<p class="start-tip">若未安装 Python，也可在该目录执行：<code>python -m http.server 8040</code></p></div>';
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

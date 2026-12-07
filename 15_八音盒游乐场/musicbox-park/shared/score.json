@@ -1,0 +1,2891 @@
+{
+ "title": "《童话镇》 Fairytale Town (暗杠)",
+ "bpm": 72,
+ "loopSeconds": 86,
+ "tuneSeconds": 82.917,
+ "teeth": [
+  62,
+  64,
+  65,
+  67,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  76,
+  77,
+  79,
+  81,
+  82,
+  83,
+  84,
+  86
+ ],
+ "notes": [
+  {
+   "t": 0,
+   "midi": 76,
+   "vel": 0.8,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 0.2083,
+   "midi": 77,
+   "vel": 0.84,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 0.4167,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 0.4167,
+   "midi": 76,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 0.8333,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 0.8333,
+   "midi": 74,
+   "vel": 0.86,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 1.25,
+   "midi": 62,
+   "vel": 0.44,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 1.6667,
+   "midi": 69,
+   "vel": 0.42,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 2.0833,
+   "midi": 69,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 2.5,
+   "midi": 64,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 2.9167,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 3.3333,
+   "midi": 76,
+   "vel": 0.8,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 3.5417,
+   "midi": 77,
+   "vel": 0.84,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 3.75,
+   "midi": 70,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 3.75,
+   "midi": 76,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 4.1667,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 4.375,
+   "midi": 74,
+   "vel": 0.86,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 4.5833,
+   "midi": 70,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 5,
+   "midi": 72,
+   "vel": 0.84,
+   "voice": "melody",
+   "tooth": 7
+  },
+  {
+   "t": 5.4167,
+   "midi": 65,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 5.4167,
+   "midi": 69,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 4
+  },
+  {
+   "t": 5.8333,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 6.25,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 6.6667,
+   "midi": 76,
+   "vel": 0.82,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 6.875,
+   "midi": 77,
+   "vel": 0.85,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 7.0833,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 7.0833,
+   "midi": 76,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 7.5,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 7.5,
+   "midi": 74,
+   "vel": 0.85,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 7.9167,
+   "midi": 74,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 9
+  },
+  {
+   "t": 8.3333,
+   "midi": 77,
+   "vel": 0.5,
+   "voice": "accompaniment",
+   "tooth": 11
+  },
+  {
+   "t": 8.75,
+   "midi": 69,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 9.1667,
+   "midi": 64,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 9.5833,
+   "midi": 69,
+   "vel": 0.44,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 9.5833,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 10,
+   "midi": 76,
+   "vel": 0.82,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 10.2083,
+   "midi": 77,
+   "vel": 0.85,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 10.4167,
+   "midi": 70,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 10.4167,
+   "midi": 76,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 10.8333,
+   "midi": 62,
+   "vel": 0.44,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 10.8333,
+   "midi": 74,
+   "vel": 0.85,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 10.8333,
+   "midi": 77,
+   "vel": 0.46,
+   "voice": "accompaniment",
+   "tooth": 11
+  },
+  {
+   "t": 11.25,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 11.6667,
+   "midi": 67,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 12.0833,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 12.5,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 12.9167,
+   "midi": 74,
+   "vel": 0.46,
+   "voice": "accompaniment",
+   "tooth": 9
+  },
+  {
+   "t": 12.9167,
+   "midi": 77,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 11
+  },
+  {
+   "t": 13.3333,
+   "midi": 74,
+   "vel": 0.84,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 13.5417,
+   "midi": 76,
+   "vel": 0.86,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 13.75,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 13.75,
+   "midi": 77,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 13.9583,
+   "midi": 76,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 14.1667,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 14.1667,
+   "midi": 77,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 14.375,
+   "midi": 76,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 14.5833,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 14.5833,
+   "midi": 74,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 15,
+   "midi": 81,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 15.2083,
+   "midi": 79,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 15.4167,
+   "midi": 69,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 15.8333,
+   "midi": 64,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 16.25,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 16.6667,
+   "midi": 74,
+   "vel": 0.84,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 16.875,
+   "midi": 76,
+   "vel": 0.86,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 17.0833,
+   "midi": 70,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 17.0833,
+   "midi": 77,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 17.2917,
+   "midi": 76,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 17.5,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 17.5,
+   "midi": 77,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 17.7083,
+   "midi": 76,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 17.9167,
+   "midi": 70,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 17.9167,
+   "midi": 74,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 18.3333,
+   "midi": 76,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 18.5417,
+   "midi": 69,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 4
+  },
+  {
+   "t": 18.75,
+   "midi": 65,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 19.1667,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 19.5833,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 20,
+   "midi": 74,
+   "vel": 0.84,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 20.2083,
+   "midi": 76,
+   "vel": 0.86,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 20.4167,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 20.4167,
+   "midi": 77,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 20.625,
+   "midi": 76,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 20.8333,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 20.8333,
+   "midi": 77,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 21.0417,
+   "midi": 76,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 21.25,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 21.25,
+   "midi": 74,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 21.6667,
+   "midi": 81,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 21.875,
+   "midi": 84,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 22.0833,
+   "midi": 69,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 22.5,
+   "midi": 64,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 22.9167,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 23.3333,
+   "midi": 81,
+   "vel": 0.86,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 23.5417,
+   "midi": 81,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 23.75,
+   "midi": 70,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 23.75,
+   "midi": 79,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 23.9583,
+   "midi": 79,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 24.1667,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 24.1667,
+   "midi": 79,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 24.375,
+   "midi": 79,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 24.5833,
+   "midi": 70,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 24.5833,
+   "midi": 79,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 25,
+   "midi": 77,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 25.2083,
+   "midi": 76,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 25.4167,
+   "midi": 69,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 25.8333,
+   "midi": 64,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 26.25,
+   "midi": 67,
+   "vel": 0.46,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 26.25,
+   "midi": 73,
+   "vel": 0.5,
+   "voice": "accompaniment",
+   "tooth": 8
+  },
+  {
+   "t": 26.6667,
+   "midi": 74,
+   "vel": 0.84,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 26.875,
+   "midi": 76,
+   "vel": 0.86,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 27.0833,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 27.0833,
+   "midi": 77,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 27.2917,
+   "midi": 76,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 27.5,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 27.5,
+   "midi": 77,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 27.7083,
+   "midi": 76,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 27.9167,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 27.9167,
+   "midi": 74,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 28.3333,
+   "midi": 81,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 28.5417,
+   "midi": 79,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 28.75,
+   "midi": 69,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 29.1667,
+   "midi": 64,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 29.5833,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 30,
+   "midi": 74,
+   "vel": 0.84,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 30.2083,
+   "midi": 76,
+   "vel": 0.86,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 30.4167,
+   "midi": 70,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 30.4167,
+   "midi": 77,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 30.625,
+   "midi": 76,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 30.8333,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 30.8333,
+   "midi": 77,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 31.0417,
+   "midi": 76,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 31.25,
+   "midi": 70,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 31.25,
+   "midi": 74,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 31.6667,
+   "midi": 76,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 31.875,
+   "midi": 69,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 4
+  },
+  {
+   "t": 32.0833,
+   "midi": 65,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 32.5,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 32.9167,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 33.3333,
+   "midi": 74,
+   "vel": 0.84,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 33.5417,
+   "midi": 76,
+   "vel": 0.86,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 33.75,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 33.75,
+   "midi": 77,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 33.9583,
+   "midi": 76,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 34.1667,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 34.1667,
+   "midi": 77,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 34.375,
+   "midi": 76,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 34.5833,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 34.5833,
+   "midi": 74,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 34.7917,
+   "midi": 81,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 35.2083,
+   "midi": 84,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 35.4167,
+   "midi": 69,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 35.8333,
+   "midi": 64,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 36.25,
+   "midi": 67,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 36.4583,
+   "midi": 81,
+   "vel": 0.85,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 36.6667,
+   "midi": 81,
+   "vel": 0.87,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 36.875,
+   "midi": 84,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 37.0833,
+   "midi": 67,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 37.0833,
+   "midi": 83,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 15
+  },
+  {
+   "t": 37.2917,
+   "midi": 83,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 15
+  },
+  {
+   "t": 37.5,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 37.5,
+   "midi": 83,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 15
+  },
+  {
+   "t": 37.7083,
+   "midi": 83,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 15
+  },
+  {
+   "t": 37.9167,
+   "midi": 71,
+   "vel": 0.5,
+   "voice": "accompaniment",
+   "tooth": 6
+  },
+  {
+   "t": 37.9167,
+   "midi": 83,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 15
+  },
+  {
+   "t": 38.125,
+   "midi": 81,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 38.3333,
+   "midi": 83,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 15
+  },
+  {
+   "t": 38.5417,
+   "midi": 83,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 15
+  },
+  {
+   "t": 38.75,
+   "midi": 69,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 38.9583,
+   "midi": 81,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 39.1667,
+   "midi": 64,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 39.5833,
+   "midi": 67,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 40,
+   "midi": 69,
+   "vel": 0.82,
+   "voice": "melody",
+   "tooth": 4
+  },
+  {
+   "t": 40.2083,
+   "midi": 69,
+   "vel": 0.84,
+   "voice": "melody",
+   "tooth": 4
+  },
+  {
+   "t": 40.4167,
+   "midi": 70,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 40.4167,
+   "midi": 74,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 40.625,
+   "midi": 72,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 7
+  },
+  {
+   "t": 40.8333,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 40.8333,
+   "midi": 74,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 41.0417,
+   "midi": 72,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 7
+  },
+  {
+   "t": 41.25,
+   "midi": 65,
+   "vel": 0.44,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 41.25,
+   "midi": 70,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 5
+  },
+  {
+   "t": 41.4583,
+   "midi": 74,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 41.875,
+   "midi": 72,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 7
+  },
+  {
+   "t": 42.0833,
+   "midi": 65,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 42.5,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 42.9167,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 43.125,
+   "midi": 69,
+   "vel": 0.82,
+   "voice": "melody",
+   "tooth": 4
+  },
+  {
+   "t": 43.3333,
+   "midi": 69,
+   "vel": 0.84,
+   "voice": "melody",
+   "tooth": 4
+  },
+  {
+   "t": 43.5417,
+   "midi": 72,
+   "vel": 0.87,
+   "voice": "melody",
+   "tooth": 7
+  },
+  {
+   "t": 43.75,
+   "midi": 67,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 43.75,
+   "midi": 71,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 6
+  },
+  {
+   "t": 43.9583,
+   "midi": 71,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 6
+  },
+  {
+   "t": 44.1667,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 44.1667,
+   "midi": 71,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 6
+  },
+  {
+   "t": 44.375,
+   "midi": 71,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 6
+  },
+  {
+   "t": 44.5833,
+   "midi": 62,
+   "vel": 0.46,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 44.5833,
+   "midi": 71,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 6
+  },
+  {
+   "t": 44.7917,
+   "midi": 69,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 4
+  },
+  {
+   "t": 45,
+   "midi": 67,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 45,
+   "midi": 71,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 6
+  },
+  {
+   "t": 45.2083,
+   "midi": 71,
+   "vel": 0.89,
+   "voice": "melody",
+   "tooth": 6
+  },
+  {
+   "t": 45.4167,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 45.625,
+   "midi": 69,
+   "vel": 0.86,
+   "voice": "melody",
+   "tooth": 4
+  },
+  {
+   "t": 45.8333,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 46.25,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 46.6667,
+   "midi": 81,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 46.875,
+   "midi": 81,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 47.0833,
+   "midi": 70,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 47.0833,
+   "midi": 86,
+   "vel": 0.97,
+   "voice": "melody",
+   "tooth": 17
+  },
+  {
+   "t": 47.2917,
+   "midi": 84,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 47.5,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 47.5,
+   "midi": 86,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 17
+  },
+  {
+   "t": 47.7083,
+   "midi": 84,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 47.9167,
+   "midi": 70,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 47.9167,
+   "midi": 82,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 14
+  },
+  {
+   "t": 48.125,
+   "midi": 86,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 17
+  },
+  {
+   "t": 48.3333,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 48.5417,
+   "midi": 84,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 48.75,
+   "midi": 65,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 49.1667,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 49.5833,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 49.5833,
+   "midi": 81,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 50,
+   "midi": 81,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 50.4167,
+   "midi": 62,
+   "vel": 0.44,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 50.4167,
+   "midi": 67,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 50.4167,
+   "midi": 79,
+   "vel": 0.96,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 50.8333,
+   "midi": 79,
+   "vel": 0.91,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 51.25,
+   "midi": 67,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 51.25,
+   "midi": 79,
+   "vel": 0.91,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 51.6667,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 51.6667,
+   "midi": 77,
+   "vel": 0.91,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 52.0833,
+   "midi": 64,
+   "vel": 0.5,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 52.0833,
+   "midi": 73,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 8
+  },
+  {
+   "t": 52.0833,
+   "midi": 76,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 52.9167,
+   "midi": 81,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 53.3333,
+   "midi": 79,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 53.75,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 53.75,
+   "midi": 77,
+   "vel": 0.98,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 53.9583,
+   "midi": 69,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 54.1667,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 54.1667,
+   "midi": 74,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 54.375,
+   "midi": 69,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 54.5833,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 54.5833,
+   "midi": 77,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 54.7917,
+   "midi": 69,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 55,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 55,
+   "midi": 79,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 55.2083,
+   "midi": 69,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 55.4167,
+   "midi": 69,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 55.4167,
+   "midi": 81,
+   "vel": 0.98,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 55.625,
+   "midi": 76,
+   "vel": 0.39,
+   "voice": "accompaniment",
+   "tooth": 10
+  },
+  {
+   "t": 55.8333,
+   "midi": 64,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 55.8333,
+   "midi": 84,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 56.0417,
+   "midi": 84,
+   "vel": 0.38,
+   "voice": "accompaniment",
+   "tooth": 16
+  },
+  {
+   "t": 56.25,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 56.25,
+   "midi": 81,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 56.4583,
+   "midi": 84,
+   "vel": 0.38,
+   "voice": "accompaniment",
+   "tooth": 16
+  },
+  {
+   "t": 56.6667,
+   "midi": 79,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 56.875,
+   "midi": 84,
+   "vel": 0.38,
+   "voice": "accompaniment",
+   "tooth": 16
+  },
+  {
+   "t": 57.0833,
+   "midi": 70,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 57.0833,
+   "midi": 77,
+   "vel": 0.98,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 57.2917,
+   "midi": 65,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 57.5,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 57.5,
+   "midi": 74,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 57.7083,
+   "midi": 65,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 57.9167,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 57.9167,
+   "midi": 74,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 58.125,
+   "midi": 65,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 58.3333,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 58.3333,
+   "midi": 72,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 7
+  },
+  {
+   "t": 58.5417,
+   "midi": 65,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 58.75,
+   "midi": 65,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 58.75,
+   "midi": 69,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 4
+  },
+  {
+   "t": 59.1667,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 59.5833,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 59.5833,
+   "midi": 69,
+   "vel": 0.45,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 60,
+   "midi": 77,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 60.2083,
+   "midi": 76,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 60.4167,
+   "midi": 67,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 60.4167,
+   "midi": 74,
+   "vel": 0.98,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 60.625,
+   "midi": 70,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 60.8333,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 60.8333,
+   "midi": 74,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 61.0417,
+   "midi": 70,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 61.25,
+   "midi": 67,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 61.25,
+   "midi": 74,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 61.4583,
+   "midi": 70,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 61.6667,
+   "midi": 77,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 61.875,
+   "midi": 69,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 62.0833,
+   "midi": 65,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 62.0833,
+   "midi": 77,
+   "vel": 0.98,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 62.2917,
+   "midi": 69,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 62.5,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 62.5,
+   "midi": 84,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 62.7083,
+   "midi": 74,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 9
+  },
+  {
+   "t": 62.9167,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 62.9167,
+   "midi": 81,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 63.125,
+   "midi": 74,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 9
+  },
+  {
+   "t": 63.3333,
+   "midi": 81,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 63.5417,
+   "midi": 79,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 63.75,
+   "midi": 67,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 63.75,
+   "midi": 77,
+   "vel": 0.98,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 63.9583,
+   "midi": 70,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 64.1667,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 64.1667,
+   "midi": 77,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 64.375,
+   "midi": 70,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 64.5833,
+   "midi": 67,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 64.5833,
+   "midi": 77,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 64.7917,
+   "midi": 70,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 65,
+   "midi": 70,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 65,
+   "midi": 74,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 65.2083,
+   "midi": 70,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 65.4167,
+   "midi": 69,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 65.4167,
+   "midi": 76,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 65.8333,
+   "midi": 64,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 66.25,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 66.25,
+   "midi": 81,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 66.6667,
+   "midi": 79,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 67.0833,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 67.0833,
+   "midi": 81,
+   "vel": 0.98,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 67.2917,
+   "midi": 74,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 9
+  },
+  {
+   "t": 67.5,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 67.5,
+   "midi": 79,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 67.7083,
+   "midi": 74,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 9
+  },
+  {
+   "t": 67.9167,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 67.9167,
+   "midi": 81,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 68.125,
+   "midi": 74,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 9
+  },
+  {
+   "t": 68.3333,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 68.3333,
+   "midi": 84,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 68.5417,
+   "midi": 74,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 9
+  },
+  {
+   "t": 68.75,
+   "midi": 69,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 68.75,
+   "midi": 86,
+   "vel": 0.98,
+   "voice": "melody",
+   "tooth": 17
+  },
+  {
+   "t": 68.9583,
+   "midi": 76,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 10
+  },
+  {
+   "t": 69.1667,
+   "midi": 64,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 69.1667,
+   "midi": 84,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 69.375,
+   "midi": 76,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 10
+  },
+  {
+   "t": 69.5833,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 69.5833,
+   "midi": 84,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 69.7917,
+   "midi": 76,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 10
+  },
+  {
+   "t": 70,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 70,
+   "midi": 84,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 70.2083,
+   "midi": 81,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 70.4167,
+   "midi": 70,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 70.4167,
+   "midi": 86,
+   "vel": 0.98,
+   "voice": "melody",
+   "tooth": 17
+  },
+  {
+   "t": 70.625,
+   "midi": 77,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 11
+  },
+  {
+   "t": 70.8333,
+   "midi": 65,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 70.8333,
+   "midi": 84,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 71.0417,
+   "midi": 77,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 11
+  },
+  {
+   "t": 71.25,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 71.25,
+   "midi": 84,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 16
+  },
+  {
+   "t": 71.4583,
+   "midi": 77,
+   "vel": 0.41,
+   "voice": "accompaniment",
+   "tooth": 11
+  },
+  {
+   "t": 71.6667,
+   "midi": 70,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 71.6667,
+   "midi": 82,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 14
+  },
+  {
+   "t": 71.875,
+   "midi": 77,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 72.0833,
+   "midi": 65,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 72.0833,
+   "midi": 81,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 72.5,
+   "midi": 72,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 7
+  },
+  {
+   "t": 72.9167,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 72.9167,
+   "midi": 79,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 73.3333,
+   "midi": 81,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 73.75,
+   "midi": 70,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 5
+  },
+  {
+   "t": 73.75,
+   "midi": 77,
+   "vel": 0.44,
+   "voice": "accompaniment",
+   "tooth": 11
+  },
+  {
+   "t": 73.75,
+   "midi": 82,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 14
+  },
+  {
+   "t": 74.1667,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 74.1667,
+   "midi": 81,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 74.5833,
+   "midi": 67,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 74.5833,
+   "midi": 79,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 75.2083,
+   "midi": 74,
+   "vel": 0.88,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 75.4167,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 75.4167,
+   "midi": 81,
+   "vel": 0.98,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 75.8333,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 75.8333,
+   "midi": 79,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 12
+  },
+  {
+   "t": 76.25,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 76.25,
+   "midi": 77,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 76.4583,
+   "midi": 77,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 76.6667,
+   "midi": 77,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 76.875,
+   "midi": 74,
+   "vel": 0.93,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 77.0833,
+   "midi": 62,
+   "vel": 0.56,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 77.0833,
+   "midi": 76,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 77.3611,
+   "midi": 76,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 77.5,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 77.6389,
+   "midi": 76,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 77.9167,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 77.9167,
+   "midi": 76,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 78.1944,
+   "midi": 62,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 78.1944,
+   "midi": 77,
+   "vel": 0.95,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 78.4722,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 78.4722,
+   "midi": 74,
+   "vel": 0.92,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 78.75,
+   "midi": 67,
+   "vel": 0.5,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 78.75,
+   "midi": 76,
+   "vel": 0.94,
+   "voice": "melody",
+   "tooth": 10
+  },
+  {
+   "t": 79.1667,
+   "midi": 64,
+   "vel": 0.46,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 79.375,
+   "midi": 69,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 79.5833,
+   "midi": 64,
+   "vel": 0.46,
+   "voice": "accompaniment",
+   "tooth": 1
+  },
+  {
+   "t": 79.7917,
+   "midi": 67,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 80,
+   "midi": 73,
+   "vel": 0.52,
+   "voice": "accompaniment",
+   "tooth": 8
+  },
+  {
+   "t": 80.2083,
+   "midi": 67,
+   "vel": 0.48,
+   "voice": "accompaniment",
+   "tooth": 3
+  },
+  {
+   "t": 80.4167,
+   "midi": 62,
+   "vel": 0.54,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 80.4167,
+   "midi": 74,
+   "vel": 0.9,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 80.8333,
+   "midi": 69,
+   "vel": 0.46,
+   "voice": "accompaniment",
+   "tooth": 4
+  },
+  {
+   "t": 80.8333,
+   "midi": 77,
+   "vel": 0.8,
+   "voice": "melody",
+   "tooth": 11
+  },
+  {
+   "t": 81.25,
+   "midi": 62,
+   "vel": 0.46,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 81.25,
+   "midi": 81,
+   "vel": 0.84,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 81.6667,
+   "midi": 86,
+   "vel": 0.82,
+   "voice": "melody",
+   "tooth": 17
+  },
+  {
+   "t": 82.0833,
+   "midi": 62,
+   "vel": 0.46,
+   "voice": "accompaniment",
+   "tooth": 0
+  },
+  {
+   "t": 82.0833,
+   "midi": 81,
+   "vel": 0.64,
+   "voice": "melody",
+   "tooth": 13
+  },
+  {
+   "t": 82.5,
+   "midi": 65,
+   "vel": 0.4,
+   "voice": "accompaniment",
+   "tooth": 2
+  },
+  {
+   "t": 82.5,
+   "midi": 74,
+   "vel": 0.58,
+   "voice": "melody",
+   "tooth": 9
+  },
+  {
+   "t": 82.9167,
+   "midi": 69,
+   "vel": 0.36,
+   "voice": "accompaniment",
+   "tooth": 4
+  }
+ ]
+}

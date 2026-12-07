@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>午夜 404 号旧档案室 · 30秒宣传片渲染器</title>
+  <style>
+    @font-face {
+      font-family: 'PromoSans';
+      src: url('/fonts/NotoSansSC-VF.ttf') format('truetype');
+      font-weight: 100 900;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'PromoSerif';
+      src: url('/fonts/NotoSerifSC-VF.ttf') format('truetype');
+      font-weight: 100 900;
+      font-display: block;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #050607;
+      overflow: hidden;
+      width: 1920px;
+      height: 1080px;
+    }
+    canvas {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      display: block;
+    }
+    #gl { visibility: hidden; }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="gl" width="1920" height="1080"></canvas>
+  <canvas id="comp" width="1920" height="1080"></canvas>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { SceneManager } from '../js/engine/SceneManager.js';
+    import { UV_UNIFORMS } from '../js/engine/UVShader.js';
+    import { createTextures } from '../js/assets/Textures.js';
+    import { RoomBuilder } from '../js/assets/RoomBuilder.js';
+
+    const W = 1920;
+    const H = 1080;
+    const FPS = 30;
+    const TOTAL_FRAMES = 900; // 30.00s
+
+    const glCanvas = document.getElementById('gl');
+    const compCanvas = document.getElementById('comp');
+    const ctx = compCanvas.getContext('2d');
+
+    const sceneMgr = new SceneManager(glCanvas);
+    sceneMgr.flickerEnabled = false;
+    sceneMgr.renderer.setPixelRatio(1);
+    sceneMgr.renderer.setSize(W, H, false);
+    sceneMgr.camera.aspect = W / H;
+    sceneMgr.camera.fov = 56;
+    sceneMgr.camera.updateProjectionMatrix();
+
+    const T = createTextures();
+    const builder = new RoomBuilder(sceneMgr, T);
+    const room = builder.build();
+
+    // 记录初始尘埃位置以便完全确定性推进
+    const dustPosAttr = sceneMgr.dust ? sceneMgr.dust.geometry.attributes.position : null;
+    const dustBase = dustPosAttr ? new Float32Array(dustPosAttr.array) : null;
+
+    const baseFogColor = sceneMgr.scene.fog.color.clone();
+    const dawnFogColor = new THREE.Color(0x523f27);
+
+    const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const smooth = (t) => {
+      const k = clamp(t);
+      return k * k * (3 - 2 * k);
+    };
+    const easeOut = (t) => 1 - Math.pow(1 - clamp(t), 3);
+    const easeInOut = (t) => {
+      const k = clamp(t);
+      return k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+    };
+
+    const _vA = new THREE.Vector3();
+    const _vB = new THREE.Vector3();
+    const _uvP = new THREE.Vector3();
+    const _uvT = new THREE.Vector3();
+
+    function setCam(posA, posB, lookA, lookB, k, fov = 56) {
+      const e = easeInOut(k);
+      _vA.set(lerp(posA[0], posB[0], e), lerp(posA[1], posB[1], e), lerp(posA[2], posB[2], e));
+      _vB.set(lerp(lookA[0], lookB[0], e), lerp(lookA[1], lookB[1], e), lerp(lookA[2], lookB[2], e));
+      sceneMgr.camera.position.copy(_vA);
+      sceneMgr.camera.lookAt(_vB);
+      if (sceneMgr.camera.fov !== fov) {
+        sceneMgr.camera.fov = fov;
+        sceneMgr.camera.updateProjectionMatrix();
+      }
+      sceneMgr.camera.updateMatrixWorld(true);
+    }
+
+    function setLights({ mainK = 1, emK = 0, uvK = 0, uvOrigin = null, uvTarget = null, exposure = 1.08, dawnK = 0, darkRed = 5.2 }) {
+      sceneMgr.mainSpot.intensity = 36 * mainK;
+      sceneMgr.fillA.intensity = 9 * mainK;
+      sceneMgr.fillB.intensity = 9 * mainK;
+      sceneMgr.hemi.intensity = 0.055 + 0.06 * mainK + 0.08 * dawnK;
+      sceneMgr.emergency.intensity = 10.5 * emK;
+      sceneMgr.darkRed.intensity = darkRed;
+      sceneMgr.renderer.toneMappingExposure = exposure + 0.45 * dawnK;
+
+      room.tubeMat.color.setRGB(0.07 + 0.86 * mainK, 0.08 + 0.89 * mainK, 0.09 + 0.91 * mainK);
+      room.emMat.color.setRGB(0.14 + 0.86 * emK, 0.02 + 0.1 * emK, 0.02 + 0.05 * emK);
+      room.calendar.red.material.opacity = emK * 0.95;
+
+      room.dawn.sun.intensity = 95 * dawnK;
+      sceneMgr.scene.fog.color.copy(baseFogColor).lerp(dawnFogColor, dawnK);
+
+      sceneMgr.uvSpot.intensity = 17 * uvK;
+      if (uvOrigin && uvTarget) {
+        sceneMgr.camera.worldToLocal(_uvP.set(...uvOrigin));
+        sceneMgr.camera.worldToLocal(_uvT.set(...uvTarget));
+        sceneMgr.uvSpot.position.copy(_uvP);
+        sceneMgr.uvSpot.target.position.copy(_uvT);
+      } else {
+        sceneMgr.uvSpot.position.set(0.2, -0.15, 0);
+        sceneMgr.uvSpot.target.position.set(0, 0, -4);
+      }
+      sceneMgr.camera.updateMatrixWorld(true);
+      sceneMgr.uvSpot.getWorldPosition(_uvP);
+      sceneMgr.uvSpot.target.getWorldPosition(_uvT);
+      UV_UNIFORMS.uUvPos.value.copy(_uvP);
+      UV_UNIFORMS.uUvDir.value.copy(_uvT).sub(_uvP).normalize();
+      UV_UNIFORMS.uUvActive.value = uvK;
+    }
+
+    function resetProps() {
+      room.cabB.group.position.x = 0;
+      room.phone.dial.rotation.z = 0;
+      room.lightSwitch.lever.rotation.x = -0.5;
+      room.scopeDrawer.group.position.x = room.scopeDrawer.baseX;
+      room.door.hinge.rotation.y = 0;
+      room.door.keyMesh.visible = false;
+      room.door.lampMat.color.setHex(0xff2a1a);
+      room.door.doorLight.color.setHex(0xff2a1a);
+      room.door.doorLight.intensity = 0.5;
+      for (const cab of [room.cabA, room.cabB, room.cabC]) {
+        for (const d of Object.values(cab.drawers)) d.group.position.z = 0.24;
+      }
+      room.door.wheels.wheels.forEach((w) => (w.group.rotation.x = 0));
+    }
+
+    function updateDust(t) {
+      if (!dustPosAttr || !dustBase) return;
+      const meta = sceneMgr.dustMeta;
+      for (let i = 0; i < meta.length; i++) {
+        const m = meta[i];
+        const bx = dustBase[i * 3];
+        const by = dustBase[i * 3 + 1];
+        const bz = dustBase[i * 3 + 2];
+        const span = m.r.y1 - m.r.y0;
+        const y = m.r.y0 + ((by - m.r.y0 + m.sp * t) % span);
+        const x = bx + Math.sin(t * 0.6 + m.ph) * 0.03;
+        dustPosAttr.setXYZ(i, x, y, bz);
+      }
+      dustPosAttr.needsUpdate = true;
+    }
+
+    function drawSubtitle(tag, mainText, subText, alpha, uvGlow = false) {
+      if (alpha <= 0.01) return;
+      ctx.save();
+      ctx.globalAlpha = clamp(alpha);
+
+      // 底部自然暗渐变（确保文字清晰同时不遮主体）
+      const bg = ctx.createLinearGradient(0, H - 300, 0, H);
+      bg.addColorStop(0, 'rgba(8, 10, 14, 0)');
+      bg.addColorStop(0.55, 'rgba(8, 10, 14, 0.72)');
+      bg.addColorStop(1, 'rgba(8, 10, 14, 0.94)');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, H - 300, W, 300);
+
+      // 细分隔线
+      ctx.fillStyle = 'rgba(245, 243, 239, 0.26)';
+      ctx.fillRect(88, H - 196, W - 176, 1);
+
+      // 标签方块 + 标签文字
+      ctx.fillStyle = uvGlow ? '#a97bff' : '#FF5A1F';
+      ctx.fillRect(88, H - 166, 10, 10);
+      ctx.font = '600 26px "PromoSans", sans-serif';
+      ctx.fillStyle = uvGlow ? '#d8c2ff' : '#FF7A45';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText(tag, 110, H - 161);
+
+      // 主字幕
+      ctx.font = '800 50px "PromoSans", sans-serif';
+      ctx.fillStyle = '#F5F3EF';
+      ctx.shadowColor = 'rgba(0,0,0,0.75)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 2;
+      ctx.fillText(mainText, 88, H - 104);
+
+      if (subText) {
+        ctx.shadowBlur = 0;
+        ctx.font = '400 26px "PromoSans", sans-serif';
+        ctx.fillStyle = '#A8ABB4';
+        ctx.fillText(subText, 88, H - 54);
+      }
+      ctx.restore();
+    }
+
+    function drawTopHud(t, roomTag = 'ARCHIVE 404') {
+      ctx.save();
+      // 顶部柔和暗角
+      const tg = ctx.createLinearGradient(0, 0, 0, 160);
+      tg.addColorStop(0, 'rgba(6, 8, 10, 0.76)');
+      tg.addColorStop(1, 'rgba(6, 8, 10, 0)');
+      ctx.fillStyle = tg;
+      ctx.fillRect(0, 0, W, 160);
+
+      // 左上角档案编号标
+      ctx.fillStyle = '#FF5A1F';
+      ctx.fillRect(88, 52, 10, 10);
+      ctx.font = '600 24px "PromoSans", sans-serif';
+      ctx.fillStyle = 'rgba(245, 243, 239, 0.9)';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left';
+      ctx.fillText('午夜 404 号旧档案室  ·  1998 红星无线电厂', 110, 57);
+
+      // 右上角时间戳（动态测量宽度，确保录制红点永不压字）
+      const blink = Math.floor(t * 2) % 2 === 0;
+      const stamp = `1998.10.17  23:40  ${roomTag}`;
+      ctx.textAlign = 'right';
+      ctx.font = '600 22px "Courier New", monospace';
+      ctx.fillStyle = 'rgba(245, 243, 239, 0.72)';
+      const stampW = ctx.measureText(stamp).width;
+      ctx.fillText(stamp, W - 88, 57);
+      if (blink) {
+        ctx.fillStyle = '#e03526';
+        ctx.beginPath();
+        ctx.arc(W - 88 - stampW - 18, 57, 6, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawVignette(uvK = 0, redK = 0) {
+      ctx.save();
+      const rg = ctx.createRadialGradient(W / 2, H / 2, H * 0.34, W / 2, H / 2, W * 0.66);
+      rg.addColorStop(0, 'rgba(0,0,0,0)');
+      if (uvK > 0.05) {
+        rg.addColorStop(1, `rgba(68, 22, 150, ${0.42 * uvK + 0.25})`);
+      } else if (redK > 0.05) {
+        rg.addColorStop(1, `rgba(95, 10, 8, ${0.38 * redK + 0.25})`);
+      } else {
+        rg.addColorStop(1, 'rgba(4, 6, 8, 0.56)');
+      }
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H);
+      ctx.restore();
+    }
+
+    function drawEndCard(k) {
+      const a = smooth(k * 2.4);
+      ctx.save();
+      ctx.globalAlpha = a;
+      // 深墨底
+      const bg = ctx.createRadialGradient(W / 2, H * 0.42, 80, W / 2, H / 2, W * 0.72);
+      bg.addColorStop(0, '#161d18');
+      bg.addColorStop(0.55, '#0b0e0d');
+      bg.addColorStop(1, '#060708');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // 细框
+      ctx.strokeStyle = 'rgba(245, 243, 239, 0.16)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(88, 72, W - 176, H - 144);
+
+      // 红色印章（盖章弹入）
+      const st = easeOut(clamp((k - 0.18) / 0.24));
+      if (st > 0.01) {
+        ctx.save();
+        ctx.translate(W - 240, 210);
+        ctx.rotate(0.14);
+        const sc = lerp(1.55, 1.0, st);
+        ctx.scale(sc, sc);
+        ctx.globalAlpha = a * st * 0.9;
+        ctx.strokeStyle = '#c83428';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(-72, -36, 144, 72);
+        ctx.font = '800 38px "PromoSerif", serif';
+        ctx.fillStyle = '#c83428';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('启 封', 0, 2);
+        ctx.restore();
+      }
+
+      // 顶部厂名
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '500 28px "PromoSans", sans-serif';
+      ctx.fillStyle = '#FF5A1F';
+      ctx.fillText('红星无线电厂 · 档案室 404', W / 2, 325);
+
+      // 主标题
+      ctx.font = '800 108px "PromoSans", sans-serif';
+      ctx.fillStyle = '#F5F3EF';
+      ctx.fillText('午夜 404 号旧档案室', W / 2, 448);
+
+      // 副标题
+      ctx.font = '400 34px "PromoSans", sans-serif';
+      ctx.fillStyle = '#A8ABB4';
+      ctx.fillText('纯 HTML + Three.js  ·  零外链离线双室 3D 中式密室', W / 2, 548);
+
+      // 4 个卖点胶囊
+      const tags = ['365nm 紫外灯实景显影', '8 步双室环环相扣', '零突发贴脸跳吓', 'PC / 手机双端可玩'];
+      const pillW = 330;
+      const gap = 28;
+      const startX = W / 2 - (tags.length * pillW + (tags.length - 1) * gap) / 2;
+      const pillY = 660;
+      tags.forEach((label, idx) => {
+        const px = startX + idx * (pillW + gap);
+        ctx.fillStyle = 'rgba(30, 42, 34, 0.85)';
+        ctx.strokeStyle = 'rgba(130, 175, 140, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(px, pillY - 30, pillW, 60);
+        ctx.strokeRect(px, pillY - 30, pillW, 60);
+        ctx.font = '500 24px "PromoSans", sans-serif';
+        ctx.fillStyle = '#e6efe2';
+        ctx.fillText(label, px + pillW / 2, pillY + 1);
+      });
+
+      // 底部钩子
+      ctx.font = '600 36px "PromoSerif", serif';
+      ctx.fillStyle = '#e8c66a';
+      ctx.fillText('「天亮之前，你能走出这间 1998 年的档案室吗？」', W / 2, 825);
+      ctx.restore();
+    }
+
+    function renderAtTime(t) {
+      UV_UNIFORMS.uTime.value = t;
+      updateDust(t);
+      resetProps();
+
+      let uvVignette = 0;
+      let redVignette = 0;
+      let roomTag = 'ARCHIVE 404';
+      let sub = null;
+      let cutBlack = 0;
+
+      // 切镜柔和黑闪辅助
+      const fadeEdges = (start, end, fadeIn = 0.22, fadeOut = 0.2) => {
+        let a = 1;
+        if (t - start < fadeIn) a = Math.min(a, smooth((t - start) / fadeIn));
+        if (end - t < fadeOut) a = Math.min(a, smooth((end - t) / fadeOut));
+        return clamp(a);
+      };
+
+      if (t < 3.5) {
+        // SHOT 1: 1998 主档案室冷白日光灯推进 + 频闪
+        const k = t / 3.5;
+        setCam([-1.95, 1.66, 2.05], [-0.25, 1.50, 1.05], [1.15, 1.25, -1.1], [0.35, 1.18, -2.15], k, 56);
+        let flick = 1.0;
+        if (t > 1.1 && t < 1.38) flick = 0.42 + 0.58 * Math.abs(Math.sin(t * 72));
+        if (t > 2.55 && t < 2.82) flick = 0.35 + 0.65 * Math.abs(Math.sin(t * 88));
+        setLights({ mainK: flick, emK: 0, uvK: 0, exposure: 1.1 });
+        cutBlack = 1 - fadeEdges(0, 3.5, 0.45, 0.18);
+        sub = ['纯 HTML + THREE.JS', '打开网页即玩的 3D 中式悬疑密室', '90 年代水磨石地砖 · 草绿墙裙 · 程序化实景光影', fadeEdges(0.25, 3.35, 0.4, 0.25), false];
+      } else if (t < 7.5) {
+        // SHOT 2: 关主灯切换应急红光 → 1998 挂历浮现 174
+        const k = (t - 3.5) / 4.0;
+        setCam([0.45, 1.56, 0.65], [1.55, 1.54, 1.38], [1.35, 1.48, 2.59], [1.60, 1.55, 2.59], k, 52);
+        const switchK = smooth((t - 4.55) / 0.42);
+        room.lightSwitch.lever.rotation.x = lerp(-0.5, 0.5, switchK);
+        setLights({ mainK: 1 - switchK, emK: switchK, uvK: 0, exposure: 1.12 });
+        redVignette = switchK;
+        cutBlack = 1 - fadeEdges(3.5, 7.5, 0.18, 0.18);
+        sub = ['光影机关', '切断主灯 · 应急红光显露 1998 挂历暗码', '红光滤镜下隐藏数字「174」浮现', fadeEdges(3.65, 7.35, 0.3, 0.25), false];
+      } else if (t < 11.8) {
+        // SHOT 3: 365nm 紫外手电实时 GLSL 显影西墙《保密守则》4048（避开 A 柜遮挡，完整呈现海报与荧光字）
+        const k = (t - 7.5) / 4.3;
+        setCam([-1.48, 1.58, -1.68], [-1.62, 1.56, -1.78], [-3.19, 1.82, -1.68], [-3.19, 1.52, -1.80], k, 48);
+        const uvOn = smooth((t - 7.95) / 0.32);
+        // 紫光手电扫过海报：从上方扫向中心「4048」
+        const sweep = smooth((t - 8.15) / 2.4);
+        const targetZ = lerp(-1.58, -1.82, sweep);
+        const targetY = lerp(1.86, 1.50, sweep);
+        setLights({
+          mainK: 0.10,
+          emK: 0,
+          uvK: uvOn,
+          uvOrigin: [lerp(-1.48, -1.62, k) + 0.14, 1.44, lerp(-1.68, -1.78, k)],
+          uvTarget: [-3.19, targetY, targetZ],
+          exposure: 1.12
+        });
+        uvVignette = uvOn;
+        cutBlack = 1 - fadeEdges(7.5, 11.8, 0.18, 0.18);
+        sub = ['365nm 紫外手电 · 自定义 GLSL SHADER', '紫光照到哪里，隐形荧光字迹就实时显影', '《红星无线电厂保密守则》内线号 4048', fadeEdges(7.7, 11.6, 0.3, 0.25), true];
+      } else if (t < 15.0) {
+        // SHOT 4: 转盘电话拨号 + 北墙铁皮柜暗扣联动
+        if (t < 13.45) {
+          const k = (t - 11.8) / 1.65;
+          setCam([2.10, 1.28, 0.38], [2.25, 1.20, 0.22], [2.88, 0.90, 0.20], [2.88, 0.90, 0.20], k, 46);
+          // 拨盘真实回弹转动两次
+          const spin1 = smooth((t - 11.95) / 0.35) * (1 - smooth((t - 12.35) / 0.35));
+          const spin2 = smooth((t - 12.75) / 0.32) * (1 - smooth((t - 13.10) / 0.32));
+          room.phone.dial.rotation.z = -(spin1 * 2.2 + spin2 * 3.1);
+          let flick = t > 13.05 ? 0.55 + 0.45 * Math.sin(t * 95) : 0.85;
+          setLights({ mainK: flick, emK: 0, uvK: 0, exposure: 1.15 });
+          cutBlack = 1 - fadeEdges(11.8, 13.45, 0.15, 0.1);
+        } else {
+          const k = (t - 13.45) / 1.55;
+          setCam([-0.75, 1.38, -0.58], [0.0, 1.44, -0.62], [-0.45, 1.18, -2.25], [0.0, 1.22, -2.25], k, 54);
+          // 模拟 A1, C3, A3, B2 抽屉暗扣依次缩进
+          const pulse = (t0) => {
+            const p = (t - t0) / 0.3;
+            return p >= 0 && p <= 1 ? Math.sin(p * Math.PI) * 0.05 : 0;
+          };
+          room.cabA.drawers[1].group.position.z = 0.24 - pulse(13.55);
+          room.cabC.drawers[3].group.position.z = 0.24 - pulse(13.85);
+          room.cabA.drawers[3].group.position.z = 0.24 - pulse(14.15);
+          room.cabB.drawers[2].group.position.z = 0.24 - pulse(14.45);
+          setLights({ mainK: 0.92, emK: 0, uvK: 0, exposure: 1.1 });
+          cutBlack = 1 - fadeEdges(13.45, 15.0, 0.1, 0.05);
+        }
+        sub = ['物理实景机关', '老式转盘电话拨号 · 解锁铁皮档案柜暗扣', '听筒电流语音提示：A 上 → C 下 → A 下 → B 中', fadeEdges(11.95, 14.9, 0.25, 0.2), false];
+      } else if (t < 19.6) {
+        // SHOT 5 (HERO): B 号铁皮柜沿地面滑轨移开 → 推镜头穿门洞步入 404-B 暗房！
+        const k = (t - 15.0) / 4.6;
+        const slideK = easeInOut(clamp((t - 15.05) / 2.2));
+        room.cabB.group.position.x = -1.25 * slideK;
+        if (t < 17.35) {
+          const k1 = (t - 15.0) / 2.35;
+          setCam([0.0, 1.44, -0.58], [0.0, 1.48, -1.45], [0.0, 1.25, -2.6], [0.0, 1.35, -4.4], k1, 56);
+        } else {
+          const k2 = (t - 17.35) / 2.25;
+          setCam([0.0, 1.48, -1.45], [0.0, 1.50, -3.72], [0.0, 1.35, -4.4], [0.0, 1.46, -6.19], k2, 58);
+          roomTag = 'DARKROOM 404-B';
+        }
+        const darkMix = smooth((t - 16.8) / 1.8);
+        setLights({ mainK: lerp(0.82, 0.28, darkMix), emK: 0, uvK: 0, exposure: 1.15, darkRed: lerp(5.2, 6.2, darkMix) });
+        redVignette = darkMix * 0.65;
+        cutBlack = 1 - fadeEdges(15.0, 19.6, 0.08, 0.16);
+        sub = ['双室联通结构', 'B 号铁皮柜沿滑轨移开 · 步入 404-B 隐藏暗房', '柜体背后的监听暗间 · 全程零突发贴脸跳吓', fadeEdges(15.15, 19.4, 0.3, 0.25), false];
+      } else if (t < 23.6) {
+        // SHOT 6: 暗房老挂镜 UV 镜像密码 + CRT 绿光示波器调频锁波
+        room.cabB.group.position.x = -1.25;
+        roomTag = 'DARKROOM 404-B';
+        if (t < 21.55) {
+          const k = (t - 19.6) / 1.95;
+          setCam([0.16, 1.52, -4.48], [-0.06, 1.50, -4.68], [0.22, 1.46, -6.19], [0.0, 1.50, -6.19], k, 50);
+          const uvOn = smooth((t - 19.72) / 0.25);
+          const sw = smooth((t - 19.8) / 1.4);
+          setLights({
+            mainK: 0.1,
+            emK: 0,
+            uvK: uvOn,
+            uvOrigin: [0.1, 1.42, -4.55],
+            uvTarget: [lerp(0.65, -0.02, sw), lerp(1.22, 1.50, sw), -6.18],
+            exposure: 1.16,
+            darkRed: 4.5
+          });
+          uvVignette = uvOn;
+          cutBlack = 1 - fadeEdges(19.6, 21.55, 0.15, 0.12);
+          sub = ['心理悬疑解谜', '老挂镜「真言在反」· 紫光照出左右反写密码', '镜中 925 翻转还原 529 · 照片墙暗字同步显现', fadeEdges(19.72, 21.45, 0.22, 0.18), true];
+        } else {
+          const k = (t - 21.55) / 2.05;
+          setCam([-0.82, 1.18, -4.64], [-1.06, 1.07, -4.76], [-1.62, 0.97, -4.77], [-1.64, 0.97, -4.77], k, 46);
+          const tune = smooth((t - 21.65) / 1.15);
+          const freq = Math.round(lerp(62, 74, tune));
+          const phase = Math.round(lerp(0, 3, tune));
+          const locked = freq === 74 && phase === 3;
+          T.scope.draw(freq, phase, locked, t);
+          room.scope.knobs[0].rotation.y = -((freq - 60) / 30) * 2.6;
+          room.scope.knobs[1].rotation.y = -(phase / 5) * 2.6;
+          const drawerPop = smooth((t - 22.85) / 0.45);
+          room.scopeDrawer.group.position.x = room.scopeDrawer.baseX + 0.27 * drawerPop;
+          setLights({ mainK: 0.1, emK: 0, uvK: 0, exposure: 1.2, darkRed: 4.8 });
+          redVignette = 0.35;
+          cutBlack = 1 - fadeEdges(21.55, 23.6, 0.12, 0.16);
+          sub = ['实时 CRT 示波器', '双旋钮调频 74MHz / 相位 3 · 实虚绿波重合锁定', '暗格自动弹开 · 取出 404 值班铜钥匙与封存真相', fadeEdges(21.65, 23.45, 0.22, 0.2), false];
+        }
+      } else {
+        // SHOT 7 (23.6s–27.2s): 门楣 UV 2340 → 通电转绿 → 铁门推开晨光涌入 + SHOT 8 (27.0s–30.0s): 片尾定版卡
+        room.cabB.group.position.x = -1.25;
+        const k = clamp((t - 23.6) / 3.6);
+        setCam([0.0, 1.40, 0.55], [0.0, 1.46, 1.05], [0.0, 1.85, 2.58], [0.0, 1.32, 2.62], k, 54);
+
+        const uvPhase = t < 25.05 ? 1 - smooth((t - 24.75) / 0.3) : 0;
+        const powered = t >= 24.6;
+        if (powered) {
+          room.door.lampMat.color.setHex(0x35ff6a);
+          room.door.doorLight.color.setHex(0x35ff6a);
+          room.door.doorLight.intensity = 1.6;
+          room.door.keyMesh.visible = true;
+          const code = [2, 3, 4, 0];
+          const wK = smooth((t - 24.6) / 0.4);
+          room.door.wheels.wheels.forEach((w, idx) => {
+            w.group.rotation.x = code[idx] * ((Math.PI * 2) / 10) * wK;
+          });
+        }
+        const openK = easeInOut(clamp((t - 25.0) / 2.0));
+        room.door.hinge.rotation.y = 1.85 * openK;
+        setLights({
+          mainK: lerp(0.25, 0.65, openK),
+          emK: 0,
+          uvK: uvPhase,
+          uvOrigin: [0.12, 1.36, 0.72],
+          uvTarget: [0.0, 2.15, 2.58],
+          exposure: 1.12,
+          dawnK: openK
+        });
+        uvVignette = uvPhase;
+        cutBlack = 1 - fadeEdges(23.6, 30.0, 0.16, 0.01);
+        sub = ['天亮之前把门打开', '紫外终极码 2340 · 推开防盗铁门迎向晨光', '8 步环环相扣 · 全部线索自洽且首尾呼应', fadeEdges(23.75, 26.85, 0.25, 0.35), uvPhase > 0.3];
+      }
+
+      // 渲染 Three.js 3D 帧
+      sceneMgr.renderer.render(sceneMgr.scene, sceneMgr.camera);
+
+      // 合成到 1920x1080 2D 画布
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(glCanvas, 0, 0, W, H);
+      drawVignette(uvVignette, redVignette);
+      if (t < 27.15) {
+        drawTopHud(t, roomTag);
+        if (sub) drawSubtitle(...sub);
+      }
+      if (cutBlack > 0.005 && t < 27.0) {
+        ctx.fillStyle = `rgba(5, 6, 7, ${clamp(cutBlack)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+      if (t >= 26.95) {
+        drawEndCard(clamp((t - 26.95) / 3.05));
+      }
+    }
+
+    // 预渲染首帧供调试预览
+    await document.fonts.ready;
+    renderAtTime(0);
+
+    // 供本地渲染服务调用：批量流式推送 900 帧到 /frame
+    window.__renderAllFrames = async () => {
+      await document.fonts.ready;
+      for (let i = 0; i < TOTAL_FRAMES; i++) {
+        renderAtTime(i / FPS);
+        const blob = await new Promise((res) => compCanvas.toBlob(res, 'image/jpeg', 0.94));
+        const r = await fetch(`/frame?i=${i}`, { method: 'POST', body: blob });
+        if (!r.ok) throw new Error(`Frame ${i} upload failed: ${r.status}`);
+      }
+      await fetch('/done', { method: 'POST' });
+      return TOTAL_FRAMES;
+    };
+
+    window.__previewAt = (t) => renderAtTime(t);
+    window.__ready = true;
+  </script>
+</body>
+</html>

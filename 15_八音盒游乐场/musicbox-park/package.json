@@ -1,0 +1,23 @@
+{
+  "name": "musicbox-park",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "score": "node tools/gen-score.mjs",
+    "model": "blender -b --python blender/build.py -- --out public/models/musicbox.glb",
+    "shot": "node tools/shot.mjs",
+    "qa": "node tools/qa.mjs",
+    "showcase": "node tools/render-showcase.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "vite": "^8.4.1"
+  }
+}

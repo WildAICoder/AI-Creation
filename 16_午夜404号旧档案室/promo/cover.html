@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>午夜 404 号旧档案室 · 3D 密室逃脱游戏封面</title>
+  <style>
+    @font-face {
+      font-family: 'PosterSans';
+      src: url('/fonts/NotoSansSC-VF.ttf') format('truetype');
+      font-weight: 100 900;
+      font-display: block;
+    }
+    @font-face {
+      font-family: 'PosterSerif';
+      src: url('/fonts/NotoSerifSC-VF.ttf') format('truetype');
+      font-weight: 100 900;
+      font-display: block;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: #06080b;
+      overflow: hidden;
+      font-family: 'PosterSans', sans-serif;
+      color: #fffdf7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #gl {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+    }
+
+    .poster {
+      position: relative;
+      overflow: hidden;
+      background: #06080b;
+    }
+    .poster.vertical {
+      width: 1200px;
+      height: 1600px;
+    }
+    .poster.horizontal {
+      width: 1600px;
+      height: 1200px;
+    }
+
+    .hero-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* 可读性暗角（只压暗文字安全区，保留实机 3D 画面质感） */
+    .vig-top, .vig-bot, .vig-left {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .poster.vertical .vig-top {
+      background: linear-gradient(
+        180deg,
+        rgba(5, 7, 10, 0.93) 0%,
+        rgba(5, 7, 10, 0.80) 23%,
+        rgba(5, 7, 10, 0.30) 36%,
+        rgba(5, 7, 10, 0) 46%
+      );
+    }
+    .poster.vertical .vig-bot {
+      background: linear-gradient(
+        180deg,
+        rgba(5, 7, 10, 0) 60%,
+        rgba(5, 7, 10, 0.72) 75%,
+        rgba(5, 7, 10, 0.96) 100%
+      );
+    }
+    .poster.horizontal .vig-left {
+      background: linear-gradient(
+        90deg,
+        rgba(5, 7, 10, 0.95) 0%,
+        rgba(5, 7, 10, 0.88) 38%,
+        rgba(5, 7, 10, 0.42) 52%,
+        rgba(5, 7, 10, 0) 64%
+      );
+    }
+    .poster.horizontal .vig-bot {
+      background: linear-gradient(
+        180deg,
+        rgba(5, 7, 10, 0) 78%,
+        rgba(5, 7, 10, 0.78) 92%,
+        rgba(5, 7, 10, 0.95) 100%
+      );
+    }
+
+    /* 第一人称游戏准星 + 交互提示（核心游戏感锚点） */
+    .hud-reticle {
+      position: absolute;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .poster.vertical .hud-reticle {
+      left: 64%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+    }
+    .poster.horizontal .hud-reticle {
+      left: 77%;
+      top: 57%;
+      transform: translate(-50%, -50%);
+    }
+    .reticle-ring {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(190, 255, 200, 0.92);
+      box-shadow: 0 0 18px rgba(93, 255, 150, 0.65), 0 0 0 4px rgba(10, 16, 12, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .reticle-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e8ffe8;
+      box-shadow: 0 0 8px #5dff96;
+    }
+    .reticle-tag {
+      padding: 6px 16px;
+      border-radius: 6px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: #e8f8e8;
+      background: rgba(8, 16, 12, 0.86);
+      border: 1.5px solid rgba(93, 255, 150, 0.7);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+    }
+    .reticle-key {
+      display: inline-block;
+      margin-right: 7px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-family: 'Consolas', monospace;
+      font-size: 18px;
+      color: #0b140d;
+      background: #5dff96;
+      font-weight: 900;
+    }
+
+    .layer {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .poster.vertical .layer {
+      padding: 40px 54px 30px;
+    }
+    .poster.horizontal .layer {
+      padding: 38px 58px 28px;
+    }
+
+    /* 顶部胶囊标签 */
+    .top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .pills {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: nowrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      white-space: nowrap;
+      backdrop-filter: blur(12px);
+    }
+    .pill-uv {
+      color: #f3e8ff;
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.76), rgba(88, 28, 135, 0.88));
+      border: 1.5px solid rgba(196, 181, 253, 0.68);
+      box-shadow: 0 6px 24px rgba(124, 58, 237, 0.45);
+    }
+    .pill-red {
+      color: #ffe4e6;
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.78), rgba(127, 29, 29, 0.88));
+      border: 1.5px solid rgba(252, 165, 165, 0.55);
+      box-shadow: 0 6px 24px rgba(185, 28, 28, 0.35);
+    }
+    .dot-pulse {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff4d4f;
+      box-shadow: 0 0 12px #ff4d4f;
+    }
+
+    /* 印章 */
+    .stamp {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 22px 7px;
+      border: 4px solid #ef4444;
+      border-radius: 8px;
+      background: rgba(24, 6, 10, 0.80);
+      backdrop-filter: blur(6px);
+      transform: rotate(7deg);
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35) inset, 0 10px 28px rgba(0, 0, 0, 0.75);
+      flex-shrink: 0;
+    }
+    .stamp-main {
+      font-family: 'PosterSerif', serif;
+      font-size: 35px;
+      font-weight: 900;
+      letter-spacing: 5px;
+      color: #ff5757;
+      line-height: 1.05;
+      text-shadow: 0 2px 10px rgba(239, 68, 68, 0.45);
+      white-space: nowrap;
+    }
+    .stamp-sub {
+      margin-top: 3px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: rgba(254, 202, 202, 0.92);
+    }
+
+    /* 超大品类主标题：第一眼秒懂是 3D 密室逃脱游戏 */
+    .headline-wrap {
+      margin-top: 20px;
+    }
+    .poster.horizontal .headline-wrap {
+      margin-top: 10px;
+      width: 740px;
+    }
+    .h-line-1 {
+      display: block;
+      font-weight: 900;
+      letter-spacing: -2px;
+      line-height: 1.06;
+      white-space: nowrap;
+      color: #fffdf7;
+      text-shadow: 0 6px 0 rgba(8, 10, 16, 0.94), 0 14px 36px rgba(0, 0, 0, 0.85);
+    }
+    .poster.vertical .h-line-1 { font-size: 114px; }
+    .poster.horizontal .h-line-1 { font-size: 104px; }
+
+    /* Chromium 安全液态金渐变大字 */
+    .h-line-2 {
+      display: inline-block;
+      margin-top: 6px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1.06;
+      white-space: nowrap;
+      background: linear-gradient(180deg, #fffde6 0%, #ffe169 36%, #f59e0b 76%, #f97316 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: none;
+      filter: drop-shadow(0 6px 0 rgba(8, 10, 16, 0.96)) drop-shadow(0 0 28px rgba(250, 204, 21, 0.58));
+    }
+    .poster.vertical .h-line-2 { font-size: 132px; }
+    .poster.horizontal .h-line-2 { font-size: 118px; }
+
+    /* 悬念反差钩子行 */
+    .hook-row {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .poster.horizontal .hook-row {
+      margin-top: 18px;
+      justify-content: flex-start;
+      gap: 14px;
+    }
+    .hook-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 10px 24px;
+      border-radius: 12px;
+      transform: rotate(-2deg);
+      font-size: 30px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      color: #ffffff;
+      white-space: nowrap;
+      background: linear-gradient(135deg, #ff2e55 0%, #ff5a1f 100%);
+      border: 1.5px solid rgba(255, 228, 230, 0.55);
+      box-shadow: 0 10px 28px rgba(255, 46, 85, 0.45), 0 4px 0 rgba(15, 10, 14, 0.85);
+    }
+
+    /* 真实游戏背包道具栏预览条（直接取自 Inventory.js 道具图标） */
+    .inv-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: rgba(10, 17, 13, 0.86);
+      border: 1.5px solid rgba(110, 165, 125, 0.55);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+    .poster.horizontal .inv-strip {
+      margin-top: 18px;
+      width: 710px;
+      padding: 9px 16px;
+    }
+    .inv-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .inv-label b {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fde047;
+      white-space: nowrap;
+    }
+    .inv-label span {
+      font-size: 16px;
+      color: #b7cbb9;
+      white-space: nowrap;
+    }
+    .inv-slots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .inv-slot {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      background: rgba(26, 38, 30, 0.92);
+      border: 1.5px solid rgba(150, 195, 158, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45) inset;
+    }
+    .inv-slot.active {
+      border-color: #fde047;
+      box-shadow: 0 0 14px rgba(253, 224, 71, 0.35), 0 0 0 1px #fde047 inset;
+    }
+    .inv-slot svg {
+      width: 40px;
+      height: 40px;
+    }
+    .poster.horizontal .inv-slot {
+      width: 50px;
+      height: 50px;
+    }
+    .poster.horizontal .inv-slot svg {
+      width: 36px;
+      height: 36px;
+    }
+
+    /* 实机解谜三部曲特写卡（找暗码 → 照紫光 → 密码锁逃脱） */
+    .snaps-v {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(7, 11, 16, 0.80);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.72);
+    }
+    .snaps-h {
+      margin-top: 14px;
+      width: 710px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding: 11px;
+      border-radius: 15px;
+      background: rgba(7, 11, 16, 0.84);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+    }
+    .snap-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      border-radius: 10px;
+      overflow: hidden;
+      background: rgba(16, 22, 20, 0.94);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+    }
+    .snap-card.red { border-color: rgba(248, 113, 113, 0.6); }
+    .snap-card.uv { border-color: rgba(192, 132, 252, 0.65); }
+    .snap-card.crt { border-color: rgba(74, 222, 128, 0.65); }
+
+    .step-badge {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      padding: 2px 9px;
+      border-radius: 5px;
+      font-family: 'Consolas', monospace;
+      font-size: 14px;
+      font-weight: 900;
+      color: #090d0b;
+      background: rgba(253, 224, 71, 0.94);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+    .snap-thumb {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      display: block;
+    }
+    .snap-cap {
+      padding: 8px 10px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .snap-t {
+      font-size: 21px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .snap-s {
+      font-size: 15px;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .poster.horizontal .snap-t { font-size: 18px; }
+    .poster.horizontal .snap-s { font-size: 14px; }
+    .c-red { color: #fca5a5; }
+    .c-uv { color: #d8b4fe; }
+    .c-crt { color: #5dff96; }
+
+    /* 底部警示黄金句带 + CRT 绿波 */
+    .bottom-anchor {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .ribbon {
+      height: 54px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 20px;
+      background: linear-gradient(90deg, #fde047 0%, #facc15 52%, #f59e0b 100%);
+      color: #0f172a;
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      white-space: nowrap;
+      box-shadow: 0 10px 30px rgba(250, 204, 21, 0.3), 0 4px 0 rgba(120, 53, 15, 0.55);
+    }
+    .poster.horizontal .ribbon {
+      height: 50px;
+      font-size: 25px;
+    }
+    .crt-bar {
+      width: 100%;
+      height: 18px;
+      display: block;
+    }
+  </style>
+  <script type="importmap">
+    { "imports": { "three": "../vendor/three/three.module.min.js" } }
+  </script>
+</head>
+<body>
+  <canvas id="gl"></canvas>
+  <div id="root"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { SceneManager } from '../js/engine/SceneManager.js';
+    import { UV_UNIFORMS } from '../js/engine/UVShader.js';
+    import { createTextures } from '../js/assets/Textures.js';
+    import { RoomBuilder } from '../js/assets/RoomBuilder.js';
+    import { ITEMS } from '../js/game/Inventory.js';
+
+    const params = new URLSearchParams(location.search);
+    const mode = params.get('mode') === 'horizontal' ? 'horizontal' : 'vertical';
+    const W = mode === 'vertical' ? 1200 : 1600;
+    const H = mode === 'vertical' ? 1600 : 1200;
+    document.body.style.width = W + 'px';
+    document.body.style.height = H + 'px';
+
+    // 启动游戏本体真实的 Three.js 场景（100% 原生实机渲染）
+    const glCanvas = document.getElementById('gl');
+    const sceneMgr = new SceneManager(glCanvas);
+    sceneMgr.flickerEnabled = false;
+    sceneMgr.renderer.setPixelRatio(1);
+
+    const T = createTextures();
+    const builder = new RoomBuilder(sceneMgr, T);
+    const room = builder.build();
+
+    const spillRed = new THREE.PointLight(0xff2616, 0, 5.8, 1.3);
+    spillRed.position.set(0.0, 1.55, -2.92);
+    sceneMgr.scene.add(spillRed);
+
+    const cam = sceneMgr.camera;
+    const _uvP = new THREE.Vector3();
+    const _uvT = new THREE.Vector3();
+
+    function captureShot(w, h, setupFn) {
+      glCanvas.width = w;
+      glCanvas.height = h;
+      sceneMgr.renderer.setSize(w, h, false);
+      cam.clearViewOffset();
+      cam.aspect = w / h;
+      setupFn();
+      cam.updateProjectionMatrix();
+      cam.updateMatrixWorld(true);
+      sceneMgr.renderer.render(sceneMgr.scene, cam);
+      return glCanvas.toDataURL('image/png');
+    }
+
+    function setUV(origin, target, intensity = 22, active = 1, range = 6.8, angle = 0.44) {
+      sceneMgr.uvSpot.intensity = intensity;
+      sceneMgr.uvSpot.angle = angle;
+      sceneMgr.uvSpot.penumbra = 0.55;
+      cam.updateMatrixWorld(true);
+      sceneMgr.uvSpot.position.copy(cam.worldToLocal(_uvP.set(...origin).clone()));
+      sceneMgr.uvSpot.target.position.copy(cam.worldToLocal(_uvT.set(...target).clone()));
+      cam.updateMatrixWorld(true);
+      UV_UNIFORMS.uUvPos.value.set(...origin);
+      UV_UNIFORMS.uUvDir.value.set(...target).sub(UV_UNIFORMS.uUvPos.value).normalize();
+      UV_UNIFORMS.uUvActive.value = active;
+      UV_UNIFORMS.uUvCosOuter.value = Math.cos(angle);
+      UV_UNIFORMS.uUvCosInner.value = Math.cos(angle * 0.52);
+      UV_UNIFORMS.uUvRange.value = range;
+      UV_UNIFORMS.uTime.value = 1.2;
+    }
+
+    // 实机 1：应急红光找暗码（1998 挂历「174」）
+    const snapRed = captureShot(480, 300, () => {
+      room.cabB.group.position.x = 0;
+      room.door.hinge.rotation.y = 0;
+      sceneMgr.mainSpot.intensity = 0;
+      sceneMgr.fillA.intensity = 0;
+      sceneMgr.fillB.intensity = 0;
+      sceneMgr.hemi.intensity = 0.05;
+      sceneMgr.emergency.intensity = 11.5;
+      spillRed.intensity = 0;
+      room.calendar.red.material.opacity = 0.96;
+      room.dawn.sun.intensity = 0;
+      sceneMgr.renderer.toneMappingExposure = 1.15;
+      setUV([0, 1.5, 0], [0, 1.5, -1], 0, 0);
+      cam.fov = 48;
+      cam.position.set(1.56, 1.55, 1.48);
+      cam.lookAt(1.60, 1.57, 2.59);
+    });
+
+    // 实机 2：365nm 紫外手电照暗文（《保密守则》「4048」）
+    const snapUV = captureShot(480, 300, () => {
+      room.cabB.group.position.x = 0;
+      sceneMgr.mainSpot.intensity = 4;
+      sceneMgr.fillA.intensity = 2;
+      sceneMgr.fillB.intensity = 2;
+      sceneMgr.hemi.intensity = 0.06;
+      sceneMgr.emergency.intensity = 0;
+      spillRed.intensity = 0;
+      room.calendar.red.material.opacity = 0;
+      room.dawn.sun.intensity = 0;
+      sceneMgr.renderer.toneMappingExposure = 1.14;
+      cam.fov = 44;
+      cam.position.set(-1.68, 1.54, -1.78);
+      cam.lookAt(-3.19, 1.52, -1.80);
+      setUV([-1.58, 1.48, -1.75], [-3.19, 1.46, -1.82], 16, 1.0, 5.5, 0.42);
+    });
+
+    // 实机 3：防盗铁门四位机械密码锁 + 铜钥匙解锁逃脱（核心「密室逃脱」辨识度！）
+    const snapEscape = captureShot(480, 300, () => {
+      room.cabB.group.position.x = -1.25;
+      room.door.lampMat.color.setHex(0x35ff6a);
+      room.door.doorLight.color.setHex(0x35ff6a);
+      room.door.doorLight.intensity = 2.0;
+      room.door.keyMesh.visible = true;
+      [2, 3, 4, 0].forEach((v, idx) => {
+        room.door.wheels.wheels[idx].group.rotation.x = v * ((Math.PI * 2) / 10);
+      });
+      room.door.hinge.rotation.y = 0.32;
+      room.dawn.sun.intensity = 72;
+      room.calendar.red.material.opacity = 0;
+      sceneMgr.mainSpot.intensity = 18;
+      sceneMgr.fillA.intensity = 6;
+      sceneMgr.fillB.intensity = 6;
+      sceneMgr.hemi.intensity = 0.14;
+      sceneMgr.emergency.intensity = 0;
+      spillRed.intensity = 0;
+      sceneMgr.renderer.toneMappingExposure = 1.24;
+      setUV([0, 1.5, 0], [0, 1.5, -1], 0, 0);
+      cam.fov = 48;
+      cam.position.set(0.05, 1.32, 1.08);
+      cam.lookAt(0.0, 1.26, 2.60);
+    });
+
+    // 4. 全画幅 100% 实机主背景：滑开的 B 号铁皮柜 + 404-B 红光暗房 + 紫外老挂镜显影
+    const heroDataUrl = captureShot(W, H, () => {
+      room.cabB.group.position.x = -1.25;
+      room.door.hinge.rotation.y = 0;
+      room.dawn.sun.intensity = 0;
+      room.calendar.red.material.opacity = 0;
+      sceneMgr.scene.fog = new THREE.FogExp2(0x070a0d, 0.032);
+      sceneMgr.mainSpot.intensity = 16;
+      sceneMgr.fillA.intensity = 5.2;
+      sceneMgr.fillB.intensity = 4.5;
+      sceneMgr.hemi.intensity = 0.095;
+      sceneMgr.emergency.intensity = 0;
+      sceneMgr.darkRed.intensity = 11.5;
+      sceneMgr.darkRed.distance = 10.5;
+      sceneMgr.scopeGreen.intensity = 2.8;
+      spillRed.intensity = 8.2;
+      sceneMgr.renderer.toneMappingExposure = 1.22;
+
+      if (mode === 'vertical') {
+        cam.fov = 58;
+        cam.setViewOffset(W, H, 0, Math.round(-H * 0.01), W, H);
+        cam.position.set(0.36, 1.48, 0.76);
+        cam.lookAt(-0.40, 1.24, -2.65);
+        setUV([0.08, 1.48, -2.05], [0.0, 1.48, -6.18], 26, 1.0, 6.8, 0.45);
+      } else {
+        cam.fov = 54;
+        cam.setViewOffset(W, H, Math.round(-W * 0.21), Math.round(H * 0.02), W, H);
+        cam.position.set(0.38, 1.48, 0.65);
+        cam.lookAt(-0.36, 1.26, -2.65);
+        setUV([0.08, 1.48, -2.05], [0.0, 1.48, -6.18], 26, 1.0, 6.8, 0.45);
+      }
+    });
+
+    function makeCrtWaveSvg(width) {
+      let d1 = '';
+      let d2 = '';
+      for (let x = 0; x <= width; x += 6) {
+        const u = x / width;
+        const env = Math.sin(u * Math.PI);
+        const y1 = 9 + Math.sin(u * Math.PI * 22) * (6.5 * (0.35 + 0.65 * env));
+        const y2 = 9 + Math.sin(u * Math.PI * 22 + 0.55) * (5.2 * (0.3 + 0.7 * env));
+        d1 += (x === 0 ? 'M' : 'L') + x + ',' + y1.toFixed(1) + ' ';
+        d2 += (x === 0 ? 'M' : 'L') + x + ',' + y2.toFixed(1) + ' ';
+      }
+      return `
+        <svg class="crt-bar" viewBox="0 0 ${width} 18" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="wg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#a855f7" stop-opacity="0.75"/>
+              <stop offset="35%" stop-color="#ef4444" stop-opacity="0.9"/>
+              <stop offset="70%" stop-color="#5dff96" stop-opacity="1"/>
+              <stop offset="100%" stop-color="#fde047" stop-opacity="0.85"/>
+            </linearGradient>
+          </defs>
+          <line x1="0" y1="9" x2="${width}" y2="9" stroke="rgba(93,255,150,0.22)" stroke-width="1"/>
+          <path d="${d2}" fill="none" stroke="rgba(168,85,247,0.45)" stroke-width="1.5" stroke-dasharray="6 5"/>
+          <path d="${d1}" fill="none" stroke="url(#wg)" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    const itemOrder = ['desk_key', 'uv_light', 'tape_1998', 'ceramic_fuse', 'master_key'];
+    const invHtml = `
+      <div class="inv-strip">
+        <div class="inv-label">
+          <b>搜证背包 · 5 大关键道具</b>
+          <span>钥匙 / 紫外手电 / 磁带 / 保险丝</span>
+        </div>
+        <div class="inv-slots">
+          ${itemOrder
+            .map((id, i) => `<div class="inv-slot${i === 1 ? ' active' : ''}">${ITEMS[id].icon}</div>`)
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    const snapCardsHtml = `
+      <div class="snap-card red">
+        <span class="step-badge">线索 01</span>
+        <img class="snap-thumb" src="${snapRed}" alt="实机应急红光挂历" />
+        <div class="snap-cap">
+          <span class="snap-t c-red">关灯找暗码</span>
+          <span class="snap-s">红光挂历浮现 174</span>
+        </div>
+      </div>
+      <div class="snap-card uv">
+        <span class="step-badge">线索 02</span>
+        <img class="snap-thumb" src="${snapUV}" alt="实机365nm紫外手电显影" />
+        <div class="snap-cap">
+          <span class="snap-t c-uv">紫外照暗文</span>
+          <span class="snap-s">365nm 扫出 4048</span>
+        </div>
+      </div>
+      <div class="snap-card crt">
+        <span class="step-badge">终极逃脱</span>
+        <img class="snap-thumb" src="${snapEscape}" alt="实机防盗铁门密码锁解锁" />
+        <div class="snap-cap">
+          <span class="snap-t c-crt">密码锁开门</span>
+          <span class="snap-s">四位密码轮 + 钥匙逃生</span>
+        </div>
+      </div>
+    `;
+
+    const reticleHtml = `
+      <div class="hud-reticle">
+        <div class="reticle-ring"><div class="reticle-dot"></div></div>
+        <div class="reticle-tag"><span class="reticle-key">E</span>调查 404-B 暗房挂镜</div>
+      </div>
+    `;
+
+    const svgPad = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M6 12h4M8 10v4M15.5 11h.01M18 13h.01"/></svg>`;
+    const svgKey = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="12" r="4"/><path d="M11.5 12H21M18 12v3.5M15 12v2.5"/></svg>`;
+
+    const root = document.getElementById('root');
+    if (mode === 'vertical') {
+      root.innerHTML = `
+        <div class="poster vertical">
+          <img class="hero-img" src="${heroDataUrl}" alt="午夜404号旧档案室 3D密室逃脱实机" />
+          <div class="vig-top"></div>
+          <div class="vig-bot"></div>
+          ${reticleHtml}
+          <div class="layer">
+            <div class="top-section">
+              <div class="top-bar">
+                <div class="pills">
+                  <div class="pill pill-uv">${svgPad}网页3D游戏 · 打开直接玩</div>
+                </div>
+                <div class="pill pill-red"><span class="dot-pulse"></span>零贴脸跳吓 · 中式微恐</div>
+              </div>
+
+              <div class="headline-wrap">
+                <span class="h-line-1">我用HTML做了</span>
+                <span class="h-line-2">3D密室逃脱</span>
+              </div>
+
+              <div class="hook-row">
+                <div class="hook-pill">推开铁皮柜竟藏着红光暗房！</div>
+                <div class="stamp">
+                  <span class="stamp-main">逃脱挑战</span>
+                  <span class="stamp-sub">ROOM 404 · 实机</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="bottom-anchor">
+              ${invHtml}
+              <div class="snaps-v">${snapCardsHtml}</div>
+              <div class="ribbon">${svgKey}<span style="margin-left:8px">8步双室解谜 · PC/手机零下载 · 天亮前你能逃出 404 室吗？</span></div>
+              ${makeCrtWaveSvg(1092)}
+            </div>
+          </div>
+        </div>
+      `;
+    } else {
+      root.innerHTML = `
+        <div class="poster horizontal">
+          <img class="hero-img" src="${heroDataUrl}" alt="午夜404号旧档案室 3D密室逃脱实机" />
+          <div class="vig-left"></div>
+          <div class="vig-bot"></div>
+          ${reticleHtml}
+          <div class="layer">
+            <div class="top-bar">
+              <div class="pills">
+                <div class="pill pill-uv">${svgPad}网页3D游戏 · 打开直接玩</div>
+                <div class="pill pill-red"><span class="dot-pulse"></span>零贴脸跳吓 · 中式微恐</div>
+              </div>
+              <div class="stamp">
+                <span class="stamp-main">逃脱挑战</span>
+                <span class="stamp-sub">ROOM 404 · 实机</span>
+              </div>
+            </div>
+
+            <div class="mid-section">
+              <div class="headline-wrap">
+                <span class="h-line-1">我用HTML做了</span>
+                <span class="h-line-2">3D密室逃脱</span>
+              </div>
+
+              <div class="hook-row">
+                <div class="hook-pill">推开铁皮柜竟藏着红光暗房！</div>
+              </div>
+
+              ${invHtml}
+              <div class="snaps-h">${snapCardsHtml}</div>
+            </div>
+
+            <div class="bottom-anchor">
+              <div class="ribbon">${svgKey}<span style="margin-left:8px">8步双室连锁解谜 · PC键鼠/手机触控打开网页即玩 · 你能逃出 404 室吗？</span></div>
+              ${makeCrtWaveSvg(1484)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    window.__ready = true;
+  </script>
+</body>
+</html>

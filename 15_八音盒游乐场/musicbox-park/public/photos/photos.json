@@ -1,0 +1,10 @@
+{
+  "photos": [
+    { "src": "living-room.jpg", "caption": "圣诞夜的客厅" },
+    { "src": "cocoa.jpg", "caption": "窗边的热可可" },
+    { "src": "street.jpg", "caption": "雪夜的小镇" },
+    { "src": "gingerbread.jpg", "caption": "姜饼屋" },
+    { "src": "snowman.jpg", "caption": "院子里的雪人" },
+    { "src": "dinner.jpg", "caption": "平安夜的餐桌" }
+  ]
+}

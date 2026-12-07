@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>八音盒 · 圣诞游园</title>
+    <meta name="description" content="拧动发条，打开一只胡桃木八音盒——盒中是一座飘着雪的微缩圣诞游乐园。" />
+    <link rel="icon" href="data:," />
+    <script type="module" crossorigin src="./assets/index-BNEwqpDz.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CU8YZsWU.css">
+  </head>
+  <body>
+    <div id="app"></div>
+    <div class="vignette"></div>
+
+    <header class="brand">
+      <span class="brand-mark">八音盒 · 圣诞游园</span>
+      <span class="brand-sub">暗杠 · 《童话镇》 Fairytale Town</span>
+    </header>
+
+    <section id="intro" class="intro">
+      <div class="intro-head">
+        <p class="intro-kicker">一只胡桃木八音盒 · 圣诞夜</p>
+        <h1 class="intro-title">拧动发条，盒中有一座圣诞游乐园</h1>
+      </div>
+      <div class="intro-foot">
+        <button id="start" class="start" type="button" aria-label="拧动发条">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="start-aura" cx="60" cy="60" r="56" />
+            <circle class="start-ring" cx="60" cy="60" r="52" />
+            <g class="start-key">
+              <circle cx="60" cy="60" r="9" />
+              <path d="M60 51 V30" />
+              <ellipse cx="60" cy="22" rx="13" ry="9" />
+              <ellipse cx="60" cy="22" rx="6" ry="4" class="hole" />
+            </g>
+          </svg>
+          <span class="start-label">拧动发条</span>
+        </button>
+        <p id="hint" class="hint">点击按钮上弦 · 建议打开声音</p>
+      </div>
+    </section>
+
+    <p id="caption" class="caption" aria-live="polite"></p>
+    <p id="tip" class="tip">点击游乐设施或盒盖里旋转的照片，可以放大细看</p>
+    <div id="hover-tag" class="hover-tag" aria-hidden="true"></div>
+
+    <aside id="ride" class="ride" aria-live="polite">
+      <div class="ride-top">
+        <span id="ride-badge" class="ride-badge">01 / 06</span>
+        <span class="ride-dot"></span>
+        <span class="ride-tag">圣诞游园 · 细节漫赏</span>
+      </div>
+      <p id="ride-name" class="ride-name"></p>
+      <p id="ride-desc" class="ride-desc"></p>
+      <div class="ride-actions">
+        <button id="ride-prev" class="ride-nav" type="button" title="上一个设施" aria-label="上一个设施">‹</button>
+        <button id="ride-next" class="ride-nav" type="button" title="下一个设施" aria-label="下一个设施">›</button>
+        <button id="ride-back" class="ride-back" type="button">返回全景</button>
+      </div>
+    </aside>
+
+    <nav id="hud" class="hud" aria-label="控制">
+      <button type="button" data-act="sound" class="on" title="声音">声音</button>
+      <button type="button" data-act="night" title="切换夜灯">夜灯</button>
+      <button type="button" data-act="spin" class="on" title="自动旋转">环绕</button>
+      <button type="button" data-act="tour" title="自动导览游园">漫游</button>
+      <span class="sep"></span>
+      <button type="button" data-view="hero" title="全景">全景</button>
+      <button type="button" data-view="park" title="游乐园近景">游园</button>
+      <button type="button" data-view="album" title="盒盖里的旋转相册">相册</button>
+      <button type="button" data-view="top" title="俯视">俯瞰</button>
+      <button type="button" data-view="mech" title="机芯">机芯</button>
+      <span class="sep"></span>
+      <button type="button" data-act="replay" title="重新开始">重播</button>
+    </nav>
+
+    <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="照片">
+      <figure>
+        <div class="lightbox-tape"></div>
+        <img id="lightbox-img" alt="" />
+        <figcaption id="lightbox-cap"></figcaption>
+      </figure>
+      <p class="lightbox-hint">点击任意处关闭</p>
+    </div>
+
+    <div id="ripples" class="ripples" aria-hidden="true"></div>
+    <div id="tour-cursor" class="tour-cursor" aria-hidden="true">
+      <svg viewBox="0 0 28 28" width="26" height="26">
+        <path d="M5 3.5 L5 21.5 L10.2 16.8 L14.4 24.2 L17.2 22.7 L13.0 15.4 L19.8 15.0 Z" />
+      </svg>
+    </div>
+
+    <div id="loading" class="loading"><span></span>正在点亮圣诞游乐园…</div>
+  </body>
+</html>

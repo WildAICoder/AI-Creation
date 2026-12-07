@@ -1,0 +1,11 @@
+{
+  "name": "room404",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "午夜404号旧档案室 —— 零构建、完全离线的 HTML + Three.js 第一人称 3D 双室密室逃脱",
+  "scripts": {
+    "start": "python -m http.server 8040",
+    "test": "node tests/puzzle-flow.test.mjs && node tests/collision.test.mjs"
+  }
+}
