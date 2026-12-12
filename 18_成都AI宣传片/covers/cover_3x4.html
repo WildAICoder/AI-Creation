@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<style>
+  @font-face {
+    font-family: 'NotoSansSC';
+    src: url('./fonts/NotoSansSC-VF.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: block;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 1080px;
+    height: 1440px;
+    overflow: hidden;
+    font-family: 'NotoSansSC', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .canvas {
+    position: relative;
+    width: 1080px;
+    height: 1440px;
+    overflow: hidden;
+  }
+
+  /* 100% Full-Screen Panda Image — zero black bars! */
+  .hero-img {
+    position: absolute;
+    inset: 0;
+    width: 1080px;
+    height: 1440px;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Very light transparent scrims ONLY for text legibility (keeps panda & bamboo bright & full-screen) */
+  .grad-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1080px;
+    height: 240px;
+    background: linear-gradient(to bottom, rgba(10,16,12,0.52) 0%, rgba(10,16,12,0.16) 58%, rgba(10,16,12,0) 100%);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .grad-bottom {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 1080px;
+    height: 540px;
+    background: linear-gradient(to top, rgba(12,18,14,0.62) 0%, rgba(12,18,14,0.28) 55%, rgba(12,18,14,0) 100%);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  /* Top Brand + Flow Operating Badge */
+  .brand-bar {
+    position: absolute;
+    top: 56px;
+    left: 64px;
+    right: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 20;
+  }
+
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .brand-sq {
+    width: 11px;
+    height: 11px;
+    background: #FF5A1F;
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    font-size: 32px;
+    line-height: 44px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #F5F3EF;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+  }
+
+  .flow-pip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px 7px 7px;
+    border-radius: 12px;
+    background: rgba(12, 16, 14, 0.72);
+    border: 1.5px solid rgba(255, 90, 31, 0.85);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.40);
+  }
+
+  .flow-pip img {
+    width: 88px;
+    height: 50px;
+    border-radius: 7px;
+    object-fit: cover;
+    object-position: left top;
+    display: block;
+  }
+
+  .flow-pip-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 20px;
+    font-weight: 700;
+    color: #F5F3EF;
+  }
+
+  .flow-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #FF5A1F;
+    box-shadow: 0 0 8px #FF5A1F;
+  }
+
+  .flow-pip-sub {
+    font-size: 16px;
+    font-weight: 500;
+    color: #E2E5EA;
+  }
+
+  /* Bottom Typography (social-cover-series tokens directly over full-screen panda) */
+  .text-block {
+    position: absolute;
+    left: 64px;
+    right: 64px;
+    bottom: 60px;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .divider {
+    width: 100%;
+    height: 1.5px;
+    background: rgba(245, 243, 239, 0.45);
+  }
+
+  .tag-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .tag-sq {
+    width: 10px;
+    height: 10px;
+    background: #FF5A1F;
+    flex-shrink: 0;
+  }
+
+  .tag-text {
+    font-size: 34px;
+    line-height: 46px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #FF6B2C;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+  }
+
+  .headline {
+    font-size: 120px;
+    line-height: 132px;
+    font-weight: 900;
+    letter-spacing: -1px;
+    color: #F5F3EF;
+    text-shadow: 0 6px 24px rgba(0, 0, 0, 0.72);
+  }
+
+  .subtitle {
+    font-size: 44px;
+    line-height: 58px;
+    font-weight: 600;
+    color: #F5F3EF;
+    text-shadow: 0 3px 14px rgba(0, 0, 0, 0.72);
+  }
+</style>
+</head>
+<body>
+  <div class="canvas">
+    <img class="hero-img" src="./assets/panda_fullbleed_3x4.jpg" alt="大熊猫基地" />
+    <div class="grad-top"></div>
+    <div class="grad-bottom"></div>
+
+    <!-- Top Brand + Flow Operating Badge -->
+    <div class="brand-bar">
+      <div class="brand-left">
+        <div class="brand-sq"></div>
+        <div class="brand-text">ANTIGRAVITY × FLOW</div>
+      </div>
+      <div class="flow-pip">
+        <img src="./assets/flow_ui_clean.png" alt="Flow" />
+        <div>
+          <div class="flow-pip-top">
+            <span class="flow-dot"></span>
+            <span>Flow 自动生片</span>
+          </div>
+          <div class="flow-pip-sub">28镜圆弧 · 1080P</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Typography (no black box!) -->
+    <div class="text-block">
+      <div class="divider"></div>
+      <div class="tag-row">
+        <div class="tag-sq"></div>
+        <div class="tag-text">AI自动制片</div>
+      </div>
+      <div class="headline">
+        自动操控Flow<br />直出成都大片
+      </div>
+      <div class="subtitle">28镜圆弧卡点 · 全自动生成剪辑</div>
+    </div>
+  </div>
+</body>
+</html>
