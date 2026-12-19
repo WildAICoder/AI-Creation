@@ -1,0 +1,37 @@
+{
+  "note": "Exact lossless post-edit alignment applied identically to every video frame at 1920x1080 during final assembly (and previewed on stills in images_aligned/). scale > 1.0 zooms uniformly around center BEFORE vertical shift dy (positive dy shifts image DOWN).",
+  "transforms": {
+    "5":  {"dy": 15,  "scale": 1.15, "pad": "mirror"},
+    "7":  {"dy": 75,  "scale": 1.08, "pad": "black"},
+    "8":  {"dy": 10,  "scale": 1.14, "pad": "mirror"},
+    "11": {"dy": 0,   "scale": 1.05, "pad": "mirror"},
+    "12": {"dy": 20,  "scale": 1.14, "pad": "black"},
+    "14": {"dy": 165, "scale": 1.00, "pad": "mirror"},
+    "22": {"dy": 42,  "scale": 1.00, "pad": "mirror"},
+    "24": {"dy": 25,  "scale": 1.15, "pad": "black"},
+    "25": {"dy": 95,  "scale": 1.00, "pad": "black"},
+    "27": {"dy": 0,   "scale": 1.15, "pad": "black"},
+    "29": {"dy": 190, "scale": 1.00, "pad": "black"},
+    "34": {"dy": 105, "scale": 1.08, "pad": "black"}
+  },
+  "title_style": {
+    "preset": "C",
+    "cn_font": "NotoSerifSC-VF.ttf (wght=600 SemiBold)",
+    "en_font": "palab.ttf (Palatino Linotype Bold)",
+    "y_cn": 212,
+    "y_en": 268,
+    "cn_size": 47,
+    "en_size": 16.5,
+    "finale_cn_size": 80,
+    "finale_en_size": 22,
+    "color": "#FFFEFA",
+    "stroke_color": "rgba(15,18,24,0.51)",
+    "stroke_width_cn": 0.5,
+    "stroke_width_en": 0.4,
+    "shadow": "double soft cinema shadow (r=3.5 a=0.62 + r=12 a=0.34, +1px y)",
+    "note": "User selected Option C: refined smaller airy movie-poster white text with ultra-light hairline edge & soft double shadow, elevated to y=215/262."
+  },
+  "title_overrides": {
+    "36": {"y_cn": 155, "y_en": 225}
+  }
+}
